@@ -81,6 +81,18 @@ if ($onWindows) {
     }
 }
 
+Check 'The app builds into one readable ASCII script' {
+    & (Join-Path $root 'build.ps1') | Out-Null
+    foreach ($name in 'easy-util.ps1', 'easy-util.lib.ps1') {
+        $path = Join-Path $root "dist/$name"
+        $errors = $null; $tokens = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$tokens, [ref]$errors)
+        if ($errors.Count) { throw "$($name): $($errors[0].Message) line $($errors[0].Extent.StartLineNumber)" }
+        $m = [regex]::Match([IO.File]::ReadAllText($path), '[^\x00-\x7F]')
+        if ($m.Success) { throw "$name has a non-ASCII character at position $($m.Index)" }
+    }
+}
+
 $pesterFiles = @(Get-ChildItem -Path $PSScriptRoot -Recurse -Filter '*.Tests.ps1')
 if ($pesterFiles.Count) {
     Check 'Pester tests' {
@@ -92,6 +104,15 @@ if ($pesterFiles.Count) {
         foreach ($t in $r.Failed) { Say "      - $($t.ExpandedPath): $($t.ErrorRecord[0].Exception.Message)" }
         if ($r.FailedCount -or $r.FailedContainersCount) { throw "$($r.FailedCount) of $($r.TotalCount) failed" }
         "$($r.PassedCount) passed, $($r.SkippedCount) skipped"
+    }
+}
+
+if ($onWindows) {
+    Check 'Every screen can be pictured' {
+        $ErrorActionPreference = 'Continue'
+        $text = & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $PSScriptRoot 'screens.ps1') -Out $Out 2>&1 | ForEach-Object { "$_" }
+        if ($LASTEXITCODE -ne 0) { throw ("exit code $LASTEXITCODE`n" + ($text -join "`n")) }
+        "$(@(Get-ChildItem (Join-Path $Out 'screens') -Filter '*.png').Count) pictures"
     }
 }
 

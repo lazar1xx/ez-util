@@ -30,10 +30,10 @@ Two global hashtables, both removed when the app closes.
 | `Get-EuData <tweaks/apps/debloat/repairs/content>` | The parsed JSON |
 | `Get-EuXaml <name>` | The XAML text, for example `Window`, `Controls`, `Theme.Dark` |
 | `Invoke-EuWrite -Kind -Target -Do {}` | **The only place that changes Windows.** Records `Kind` and `Target` in `Eu.Writes`. In Preview it stops there. It refuses while `Eu.Restore` is `none`, except for `-Kind restore` and `-Kind scan` |
-| `Invoke-EuNative -File -Arguments [-Ok 0,3010] [-Target text]` | Runs a tool through `Invoke-EuWrite`, throws with the exit code when it is not in `-Ok`, returns the exit code and output |
+| `Invoke-EuNative -File -Arguments [-Ok 0,3010] [-Target text] [-Kind native]` | Runs a tool through `Invoke-EuWrite`, throws with the exit code when it is not in `-Ok`, returns the exit code and output |
 | `Get-EuUser` | `Sid`, `Root` (`HKCU:` or `Registry::HKEY_USERS\<sid>`), `Profile`, `LocalAppData`, `Same` |
 | `Resolve-EuPath <path>` | Turns `HKCU:\...` into the signed-in user's key |
-| `New-EuResult -Name -Status done/skipped/failed [-Detail] [-Group setting/app/clean/install/fix/restore] [-Restart]` | One line of the outcome |
+| `New-EuResult -Name -Status done/skipped/failed [-Detail] [-Group setting/app/clean/install/fix/restore] [-Restart] [-Id tweak id]` | One line of the outcome. `-Id` lets the last step read a setting back |
 | `Invoke-EuTweak -Id -Way Apply/Default` | Runs every action of one tweak, returns one result |
 | `Test-EuTweak -Id -Way` | Reads back what was just written. Returns the names that do not match, or nothing |
 | `New-EuRestorePoint` | Makes and checks the point. Returns a result; `failed` when no new point with our name exists |
@@ -41,6 +41,7 @@ Two global hashtables, both removed when the app closes.
 | `Start-EuJob -Plan` | Runs the plan in a background runspace, sets `Eu.Job`, returns at once |
 | `Set-EuProgress [-Part 0..1] [-Detail text]` | Called by slow work to move the bar inside the current item |
 | `Send-EuAnswer retry/stop/continue`, `Stop-EuJob` | Answer the restore point question; stop after the current item |
+| `Close-EuJob [-Force]` | Frees the background runspace. The window calls it once the job is `finished` or `stopped` |
 
 **Plans**
 

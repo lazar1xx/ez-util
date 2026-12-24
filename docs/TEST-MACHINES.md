@@ -24,7 +24,14 @@ Read on December 24, 2026 with a check that changed nothing. Use these facts bef
 
 ## Installs
 
-WinGet found all eight apps, plus `Microsoft.Edge` and `Microsoft.OneDrive`. Searching the Store for Copilot by name does not find Microsoft's Copilot app, so an exact Store ID is needed.
+WinGet found all eight apps, plus `Microsoft.Edge` and `Microsoft.OneDrive`. Searching the Store for Copilot by name does not find Microsoft's Copilot app. The exact ID does: `9NHT9RB2F4HD`, "Microsoft Copilot on Windows" (package `Microsoft.Copilot`), with `--source msstore`.
+
+When WinGet is installed but not on the path, this makes `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` work a few seconds later, tested on both machines:
+`Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe`
+
+## Fonts from memory
+
+WPF can load a `GlyphTypeface` from memory, but not a `FontFamily`, so normal text controls cannot use a font that is not installed.
 
 ## Update tasks Windows keeps off by itself
 
