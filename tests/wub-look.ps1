@@ -27,7 +27,7 @@ if ($What -eq 'hold') {
 }
 
 Add-Type -TypeDefinition @'
-using System; using System.Collections.Generic; using System.IO; using Microsoft.Win32; using System.Security.AccessControl;
+using System; using System.Collections.Generic; using System.IO; using Microsoft.Win32; using System.Security.AccessControl; using System.Runtime.InteropServices; using Microsoft.Win32.SafeHandles;
 public static class EuLook {
     public static void Read(string file, Dictionary<string,string> d) {
         string key = "", name = null;
@@ -49,6 +49,14 @@ public static class EuLook {
             }
         } catch (Exception e) { d["ACL " + path] = "unreadable: " + e.Message; }
     }
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
+    static extern int RegQueryInfoKeyW(SafeRegistryHandle k, IntPtr c, IntPtr cl, IntPtr r, IntPtr sk, IntPtr ms, IntPtr mc, IntPtr v, IntPtr mn, IntPtr mv, IntPtr sd, out long time);
+    // Every key that was written to since a moment, wherever it is.
+    public static void Since(RegistryKey k, string path, long from, List<string> found) {
+        long t; if (RegQueryInfoKeyW(k.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out t) == 0 && t >= from) found.Add(DateTime.FromFileTimeUtc(t).ToString("HH:mm:ss.f") + " " + path);
+        string[] names; try { names = k.GetSubKeyNames(); } catch { return; }
+        foreach (string n in names) { try { using (RegistryKey s = k.OpenSubKey(n)) if (s != null) Since(s, path + "\\" + n, from, found); } catch { } }
+    }
     public static List<string> Diff(Dictionary<string,string> a, Dictionary<string,string> b, HashSet<string> skip) {
         var o = new List<string>();
         foreach (var p in a) { string v; if (skip != null && skip.Contains(p.Key)) continue; if (!b.TryGetValue(p.Key, out v)) o.Add("gone    " + p.Key + " = " + p.Value); else if (v != p.Value) o.Add("changed " + p.Key + "\n        from " + p.Value + "\n        to   " + v); }
@@ -61,23 +69,32 @@ $work = Join-Path $env:RUNNER_TEMP 'look'
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 function Get-State {
     $d = New-Object 'System.Collections.Generic.Dictionary[string,string]'
-    foreach ($hive in 'HKLM\SOFTWARE', 'HKLM\SYSTEM\CurrentControlSet', 'HKCU') {
-        & "$env:SystemRoot\System32\reg.exe" export $hive "$work\x.reg" /y | Out-Null
-        [EuLook]::Read("$work\x.reg", $d)
+    foreach ($hive in 'HKLM\SYSTEM\CurrentControlSet\Services', 'HKLM\SOFTWARE\Policies', 'HKLM\SOFTWARE\WOW6432Node\Policies', 'HKLM\SOFTWARE\Microsoft\WindowsUpdate', 'HKLM\SOFTWARE\Microsoft\WindowsSelfHost',
+        'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options', 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Image File Execution Options',
+        'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Svchost', 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree',
+        'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies', 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate', 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run',
+        'HKCU\Software\Policies', 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies', 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run') {
+        $file = "$work\x.reg"
+        [IO.File]::Delete($file)
+        & "$env:SystemRoot\System32\cmd.exe" /d /c "reg.exe export `"$hive`" `"$file`" /y >nul 2>&1"
+        if (Test-Path $file) { [EuLook]::Read($file, $d) }
     }
+    foreach ($top in 'HKLM:\SOFTWARE', 'HKCU:\Software') { foreach ($k in (Get-Item $top).GetSubKeyNames()) { $d["TOP $top\$k"] = '' } }
     foreach ($n in $names) {
         [EuLook]::Rights("SYSTEM\CurrentControlSet\Services\$n", $d)
         $d["SD $n"] = ((& "$env:SystemRoot\System32\sc.exe" sdshow $n) -join '').Trim()
         $d["SERVICE $n"] = try { [string](Get-Service -Name $n -ErrorAction Stop).StartType } catch { 'missing' }
     }
     [EuLook]::Rights('SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', $d)
-    [EuLook]::Rights('SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options', $d)
+    foreach ($f in 'WaaSMedic.exe', 'WaasMedicAgent.exe', 'Windows10Upgrade.exe', 'Windows10UpgraderApp.exe', 'UpdateAssistant.exe', 'UsoClient.exe', 'remsh.exe', 'EOSnotify.exe', 'SihClient.exe', 'InstallAgent.exe', 'MusNotification.exe', 'MusNotificationUx.exe', 'MoNotificationUx.exe', 'upfc.exe', 'dismHost.exe') {
+        [EuLook]::Rights("SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$f", $d)
+    }
     [EuLook]::Rights('SOFTWARE\Microsoft\WindowsUpdate', $d)
     foreach ($t in @(Get-ScheduledTask -TaskPath '\Microsoft\Windows\WindowsUpdate\*', '\Microsoft\Windows\UpdateOrchestrator\*', '\Microsoft\Windows\WaaSMedic\*', '\Microsoft\Windows\InstallService\*' -ErrorAction SilentlyContinue)) {
         $d["TASK $($t.TaskPath)$($t.TaskName)"] = [string]($t.State -ne 'Disabled')
         $d["TASK RIGHTS $($t.TaskPath)$($t.TaskName)"] = try { (Get-Acl -Path "$env:SystemRoot\System32\Tasks$($t.TaskPath)$($t.TaskName)" -ErrorAction Stop).Sddl } catch { 'unreadable' }
     }
-    foreach ($f in @([IO.Directory]::GetFiles("$env:SystemRoot\System32")) + @(Get-ChildItem -LiteralPath "$env:SystemRoot\System32\Tasks" -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })) { $d["FILE $f"] = [string](New-Object IO.FileInfo $f).Length }
+    foreach ($f in [IO.Directory]::GetFiles("$env:SystemRoot\System32")) { $d["FILE $f"] = [string](New-Object IO.FileInfo $f).Length }
     Note "looked at $($d.Count) things"
     , $d
 }
@@ -95,7 +112,14 @@ $noise = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($line in [EuLook]::Diff($a, $b, $null)) { [void]$noise.Add((($line -split "`n")[0].Substring(8) -split ' = ')[0]) }
 Note "by itself: $($noise.Count)"
 
+$from = [DateTime]::UtcNow.ToFileTimeUtc()
 Note "the blocker says: [$(Invoke-EuUpdateBlocker)]"
+$found = New-Object System.Collections.Generic.List[string]
+[EuLook]::Since([Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE'), 'SOFTWARE', $from, $found)
+[EuLook]::Since([Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet'), 'SYSTEM', $from, $found)
+[EuLook]::Since([Microsoft.Win32.Registry]::CurrentUser, 'HKCU', $from, $found)
+Note "=== keys written since it started ($($found.Count))"
+foreach ($line in @($found | Select-Object -First 200)) { Write-Host $line }
 Note "files left in Windows\Temp: $(@(Get-ChildItem "$env:SystemRoot\Temp" -Filter 'EZUtil*').Count)"
 Start-Sleep -Seconds 3
 $c = Get-State
