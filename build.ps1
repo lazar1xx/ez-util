@@ -49,7 +49,7 @@ function Add-Embedded([string]$key, [string]$path) {
 
 Add-Line "# $appName $version"
 Add-Line "# https://github.com/$repo"
-Add-Line '# Built from src/ and config/ by build.ps1. Nothing in here is hidden or encoded.'
+Add-Line '# Built from src/ and config/ by build.ps1. Nothing in here is hidden or encoded. Licenses are at the end.'
 Add-Line ''
 Add-Line 'function Get-EuBuildInfo {'
 Add-Line ("    @{{ Name = '{0}'; Version = '{1}'; Url = '{2}' }}" -f $appName, $version, $url)
@@ -82,7 +82,19 @@ if ($hasMain) {
 
 $library = $out.ToString()
 $app = $library
-if ($hasMain) { $app = $library + "`nStart-EasyUtil`n" }
+if ($hasMain) {
+    # People get this one file, so the license texts travel with it, as the licenses ask.
+    $notices = Read-SourceText (Join-Path $root 'THIRD-PARTY-NOTICES.md')
+    $legal = "$appName is free and open source.`n`n" + (Read-SourceText (Join-Path $root 'LICENSE'))
+    foreach ($name in 'Space Grotesk', 'Feather', 'Lucide') {
+        $text = [regex]::Match($notices, "(?ms)^## $name\n+``````\n(.+?)\n``````")
+        if (-not $text.Success) { throw "THIRD-PARTY-NOTICES.md has no license for $name" }
+        $what = 'Some icons are'
+        if ($name -eq 'Space Grotesk') { $what = 'The letter shapes of the headings are' }
+        $legal += "`n`n$what from $name.`n`n" + $text.Groups[1].Value
+    }
+    $app = $library + "`nStart-EasyUtil`n`n" + ($legal -replace '(?m)^', '# ' -replace '(?m)^# $', '#') + "`n"
+}
 
 $ascii = [Text.Encoding]::ASCII
 [IO.File]::WriteAllText((Join-Path $dist 'easy-util.lib.ps1'), $library, $ascii)

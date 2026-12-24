@@ -123,13 +123,19 @@ function Repair-EuInstaller {
     New-EuResult -Name $Name -Status done -Group fix -Detail 'App installs are working.'
 }
 
+# One value turns multiplane overlay off. Windows has no such value by itself, so undoing deletes it.
 function Repair-EuFlicker {
-    param([string]$Name)
-    if (-not $global:Eu.Preview -and $global:Eu.Restore -ne 'made') {
-        return New-EuResult -Name $Name -Status skipped -Group fix -Detail 'Only a restore point can undo this, and there is none. Nothing was changed.'
+    param([string]$Name, [switch]$Undo)
+    $place = @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm'; Name = 'OverlayTestMode' }
+    if (-not $Undo) {
+        Set-EuRegistryValue @place -Value 5 -ValueKind DWord
+        return New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish. You can undo this in Fix-it.'
     }
-    Set-EuRegistryValue -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name 'OverlayTestMode' -Value 5 -ValueKind DWord
-    New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish. The restore point can undo this.'
+    if (-not $global:Eu.Preview -and -not (Get-EuRegistryValue @place).Exists) {
+        return New-EuResult -Name $Name -Status skipped -Group fix -Detail 'The fix was not on. Nothing was changed.'
+    }
+    Remove-EuRegistryValue @place
+    New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish.'
 }
 
 # Defender is only asked to scan when it is the antivirus in charge. Its settings are never touched.
@@ -174,10 +180,12 @@ function Invoke-EuRepair {
         'reset-network' { Reset-EuNetwork -Name $name }
         'repair-installs' { Repair-EuInstaller -Name $name }
         'fix-flicker' { Repair-EuFlicker -Name $name }
+        'flicker-undo' { Repair-EuFlicker -Name $name -Undo }
         'virus-scan' { Start-EuVirusScan -Name $name }
         'update-on' {
             foreach ($result in @(Invoke-EuTweak -Id 'windows-update' -Way Default)) {
                 $result.Group = 'fix'
+                if ($result.Status -eq 'done') { Confirm-EuResult -Result $result -Id 'windows-update' -Way Default }
                 $result
             }
         }

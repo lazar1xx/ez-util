@@ -75,10 +75,11 @@ function Get-EuWanted {
     New-Object psobject -Property @{ Delete = $false; Value = $Action.default.value }
 }
 
-# True when the Windows default should only be set where the value already is.
-function Test-EuNothingToUndo {
-    param($Action, [string]$Way)
-    if ($Way -eq 'Apply' -or -not $Action.default.onlyIfThere -or $global:Eu.Preview) { return $false }
+# True for a setting that is left alone, both ways, on a PC where Windows made no value for it.
+# Making one would let the way back turn on something that was never on.
+function Test-EuNotOnThisPc {
+    param($Action)
+    if (-not $Action.default.onlyIfThere -or $global:Eu.Preview) { return $false }
     -not (Get-EuRegistryValue -Path (Resolve-EuPath $Action.path) -Name $Action.name).Exists
 }
 
@@ -86,7 +87,7 @@ function Invoke-EuRegistryAction {
     param($Action, [string]$Way)
     $path = Resolve-EuPath $Action.path
     $wanted = Get-EuWanted -Action $Action -Way $Way
-    if (Test-EuNothingToUndo -Action $Action -Way $Way) { return 'skipped' }
+    if (Test-EuNotOnThisPc -Action $Action) { return 'skipped' }
     if ($Action.type -eq 'registryListItem') {
         $current = New-Object psobject -Property @{ Exists = $true; Value = '' }
         if (-not $global:Eu.Preview) { $current = Get-EuRegistryValue -Path $path -Name $Action.name }
@@ -101,7 +102,7 @@ function Invoke-EuRegistryAction {
 
 function Test-EuRegistryAction {
     param($Action, [string]$Way)
-    if (Test-EuNothingToUndo -Action $Action -Way $Way) { return }
+    if (Test-EuNotOnThisPc -Action $Action) { return }
     $wanted = Get-EuWanted -Action $Action -Way $Way
     $current = Get-EuRegistryValue -Path (Resolve-EuPath $Action.path) -Name $Action.name
     if ($Action.type -eq 'registryListItem') {

@@ -1,6 +1,6 @@
 # Easy Util
 
-A free, open source app that cleans up a Windows 11 PC and gets it ready for gaming. You see everything it will do before it does it, and you can go back.
+A free, open source app that cleans up a Windows 11 PC and gets it ready for gaming. Settings and app removals are shown to you before they happen, and a restore point comes first.
 
 ![The Optimize tab](docs/pictures/optimize.png)
 
@@ -36,11 +36,13 @@ Easy Util does not promise more FPS. Where there is a published test, the app sh
 
 ## What it changes
 
-- **Only what you pick.** The Review screen lists everything before it starts.
+- **Only what you pick.** The Review screen lists every setting and every app to remove before it starts. Cleanup, Apps and Fix-it start right after you press their button.
+- **Cleanup deletes for good.** The Recycle Bin is only emptied if you tick it.
 - **A restore point comes first.** If Windows can't make one, the app stops and asks you.
 - **Edge, OneDrive and Copilot are ticked on the Debloat tab.** Untick what you want to keep. Chrome or Brave goes in before Edge is removed.
-- **OneDrive:** Desktop, Documents and Pictures are copied back to your PC first. If one file can't be copied, OneDrive stays. Everything else stays in your old OneDrive folder, so keep that folder.
-- **It never touches** Microsoft Defender's settings, the firewall, Secure Boot, TPM, anti-cheat, Game Bar or the Microsoft Store.
+- **OneDrive:** Desktop, Documents and Pictures are copied back to your PC first. If one file can't be copied, OneDrive stays. Everything else stays in your old OneDrive folder or at onedrive.com, so keep that folder.
+- **It never changes** Microsoft Defender's settings, the firewall, Secure Boot, TPM, anti-cheat or Game Bar, and it never removes the Microsoft Store.
+- **Two choices in Custom make a PC less safe:** turning off Windows Update and turning off Memory Integrity. Nothing picks them for you, and both show a warning. Without Windows Update, Microsoft Store downloads stop too.
 - **It does not scan your PC, send anything or save anything.** It only downloads the apps and repair files you ask for.
 
 The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources behind them in [docs/RESEARCH.md](docs/RESEARCH.md).
@@ -66,6 +68,7 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 
 - OneDrive with a signed-in account and files that are only online. The test machines have no account.
 - The network adapter tweak. No test machine has the right adapter.
+- Whether Windows Update stays off for days. Windows has its own repair service that may turn it back on.
 - What games gain. Easy Util shows published tests, not its own.
 - PCs where someone else types the administrator password.
 - Antivirus programs other than Microsoft Defender.

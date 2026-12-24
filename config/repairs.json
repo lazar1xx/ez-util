@@ -111,6 +111,16 @@
       "how": [
         "Microsoft Store through winget, source msstore"
       ]
+    },
+    {
+      "id": "flicker-undo",
+      "name": "Screen flicker fix",
+      "note": "Takes the fix off again",
+      "button": "Undo",
+      "how": [
+        "Delete HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm OverlayTestMode, which is the Windows default"
+      ],
+      "restart": true
     }
   ],
   "cleanup": {

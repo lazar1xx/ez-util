@@ -24,7 +24,7 @@ The app saves nothing, so each tweak carries its own Windows default. “Delete�
 | Stop Windows replacing drivers (Pro) | Same place | `ExcludeWUDriversInQualityUpdate`=1 | Delete |
 | Stop sharing updates with other PCs | `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization` | `DODownloadMode`=0 | Delete |
 | Recall and Click to Do off (listed for Pro) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `AllowRecallEnablement`=0, `DisableAIDataAnalysis`=1, `DisableClickToDo`=1 | Delete |
-| Memory Integrity off (Custom, warning) | `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | `Enabled`=0, restart | 1, only where the entry exists |
+| Memory Integrity off (Custom, warning) | `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | `Enabled`=0, restart. Left alone where the entry is missing | 1 |
 
 ### Ads, suggestions and tracking off
 
@@ -92,7 +92,7 @@ Order matters, so each removal runs these steps in turn.
 
 **Edge**
 
-1. Install Chrome or Brave and confirm it opens.
+1. Install Chrome or Brave and confirm its program file is there.
 2. Unlock Edge’s uninstaller. WinUtil and Win11Debloat both create an empty `MicrosoftEdge.exe` in the old Edge folder. Win11Debloat also adds an `AllowUninstall` entry under `HKLM\SOFTWARE\Microsoft\EdgeUpdateDev`.
 3. Run Edge’s own `setup.exe` with `--uninstall --system-level --force-uninstall`. Leave out `--delete-profile`, so bookmarks and passwords stay.
 4. Remove leftover Edge shortcuts and the temporary files from step 2.
@@ -161,7 +161,7 @@ This matches how WinUtil does it. A “Turn updates back on” button reverses e
 | Reset the network | Reset Winsock and TCP/IP, then clear the DNS cache. Warn that custom network settings are lost |
 | Reset Windows Update | Restart its services and clear its download folder |
 | Repair app installs | Reinstall WinGet |
-| Fix screen flicker | Turn off multiplane overlay |
+| Fix screen flicker | Turn off multiplane overlay: `HKLM\SOFTWARE\Microsoft\Windows\Dwm`, `OverlayTestMode`=5. Undo deletes it |
 | Virus scan | Start a Microsoft Defender quick scan |
 | Startup programs and unused apps | Open the matching Windows Settings page |
 

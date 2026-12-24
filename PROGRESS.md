@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 19:02 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 19:08 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Next task: 5.10 results, link check, last reviews, morning report
+Next task: read the last slow test results, last design review, morning report
 
 ## Tasks
 
@@ -39,10 +39,10 @@ Next task: 5.10 results, link check, last reviews, morning report
 | 6.7 | Keyboard, screen readers, scaling | working |  |
 | 6.8 | Nothing left behind | done | The app was used from start to finish on both machines. Only the picked setting was left |
 | 7.1 | README | done | Written, with pictures from `win11`. The start command works only after the owner makes the release |
-| 7.2 | License and credits | to do | |
-| 7.3 | Full safety review | to do | |
+| 7.2 | License and credits | done | Icons from Feather and Lucide and the heading font are credited. The one file people get now ends with the license texts |
+| 7.3 | Full safety review | working | One "Stop" (Memory Integrity) and six smaller points, all fixed. Waiting for the Windows results |
 | 7.4 | Full design review | to do | |
-| 7.5 | Improvement round | to do | |
+| 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
 | 7.6 | Morning report and draft pull request | to do | |
 
 ## Parked

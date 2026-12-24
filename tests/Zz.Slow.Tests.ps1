@@ -90,6 +90,16 @@ Describe 'Deep clean and repairs for real' -Skip:(-not $slow) {
         @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" }) | Should -Be $was
         (Get-Service -Name BITS).StartType | Should -Not -Be 'Disabled'
     }
+    It 'keeps Windows Update off for five minutes' {
+        (Invoke-EuTweak -Id 'windows-update' -Way Apply).Status | Should -Be 'done'
+        try {
+            Start-Sleep -Seconds 300
+            $wrong = @(Test-EuTweak -Id 'windows-update' -Way Apply)
+            Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value "slow test - Windows Update after five minutes, switched back on: $($wrong -join ', ')"
+            $wrong | Should -BeNullOrEmpty
+        }
+        finally { (Invoke-EuRepair -Id 'update-on').Status | Should -Be 'done' }
+    }
     It 'repairs app installs, and leaves no module behind' {
         $module = "$env:ProgramFiles\WindowsPowerShell\Modules\Microsoft.WinGet.Client"
         $was = Test-Path -LiteralPath $module

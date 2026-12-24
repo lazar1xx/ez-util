@@ -87,9 +87,9 @@ function Install-EuApp {
     if ($run.TimedOut) { return New-EuResult -Name $Name -Status failed -Group install -Detail 'The install took too long and was stopped.' }
     $outcome = Get-EuWingetOutcome -ExitCode $run.ExitCode
     $detail = $outcome.Detail
-    # Discord installs for one person only, and that person is whoever runs this app.
-    if ($outcome.Status -eq 'done' -and $Id -eq 'Discord.Discord' -and -not (Get-EuUser).Same) {
-        $detail = (ConvertTo-EuText "It went into the administrator's account. Install it again from your own account.")
+    # These can install for one person only, and that person is whoever runs this app.
+    if ($outcome.Status -eq 'done' -and $Id -in 'Discord.Discord', 'Microsoft.OneDrive', '9NHT9RB2F4HD' -and -not (Get-EuUser).Same) {
+        $detail = (ConvertTo-EuText "It may have gone into the administrator's account. If you can't find it, install it from your own account.")
     }
     New-EuResult -Name $Name -Status $outcome.Status -Detail (ConvertTo-EuText $detail) -Group install -Restart:$outcome.Restart
 }

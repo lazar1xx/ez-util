@@ -80,6 +80,15 @@ Describe 'The build script' {
         { & (Join-Path $copy 'build.ps1') } | Should -Throw
     }
 
+    It 'carries the license texts, because people get only this file' {
+        $text = [IO.File]::ReadAllText((Join-Path $root 'dist/easy-util.ps1'))
+        $text | Should -Match '(?m)^# MIT License$'
+        $text | Should -Match '(?m)^# SIL OPEN FONT LICENSE Version 1\.1'
+        $text | Should -Match '(?m)^# Copyright \(c\) 2013-2023 Cole Bemis'
+        $text | Should -Match '(?m)^# ISC License$'
+        $text.Substring($text.LastIndexOf("`nStart-EasyUtil`n") + 16) | Should -Not -Match '(?m)^[^#\r\n]'
+    }
+
     It 'embeds the data so it reads back' {
         Use-TestState
         @((Get-EuData 'tweaks').tweaks).Count | Should -BeGreaterThan 10
@@ -176,6 +185,8 @@ Describe 'Registry tweaks on a pretend registry' {
                 -not @($_.actions | Where-Object { $_.type -notlike 'registry*' }).Count } | ForEach-Object { $_.id })
         $ids.Count | Should -BeGreaterThan 10
         foreach ($id in $ids) {
+            # Left alone without a value (see "does not turn Memory Integrity on where it never was").
+            foreach ($a in @((Get-EuTweak -Id $id).actions | Where-Object { $_.default.onlyIfThere })) { $script:store["$($a.path)|$($a.name)"] = $a.default.value }
             foreach ($way in 'Apply', 'Default') {
                 (Invoke-EuTweak -Id $id -Way $way).Status | Should -Be 'done'
                 @(Test-EuTweak -Id $id -Way $way) | Should -BeNullOrEmpty -Because "$id $way"
@@ -333,8 +344,11 @@ Describe 'Power and network' {
     It 'does not turn Memory Integrity on where it never was' {
         Mock Get-EuRegistryValue { New-Object psobject -Property @{ Exists = $false; Value = $null; ValueKind = $null } }
         Mock Set-EuRegistryValue { throw 'changed' }
-        (Invoke-EuTweak -Id 'memory-integrity' -Way Default).Status | Should -Be 'skipped'
-        @(Test-EuTweak -Id 'memory-integrity' -Way Default) | Should -BeNullOrEmpty
+        # Turning it off must not make the value either, or the way back would turn it on.
+        foreach ($way in 'Apply', 'Default') {
+            (Invoke-EuTweak -Id 'memory-integrity' -Way $way).Status | Should -Be 'skipped'
+            @(Test-EuTweak -Id 'memory-integrity' -Way $way) | Should -BeNullOrEmpty
+        }
     }
 
     It 'skips the network tweaks when there is no adapter' {
@@ -480,6 +494,13 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
         }
         $first = @(Save-FirstState $tweak)
         try {
+            # Such a tweak leaves a PC without the value alone. Check that, then act as if Windows made the value.
+            foreach ($action in @($tweak.actions | Where-Object { $_.default.onlyIfThere })) {
+                if ((Get-EuRegistryValue -Path $action.path -Name $action.name).Exists) { continue }
+                (Invoke-EuTweak -Id $Id -Way Apply).Status | Should -Be 'skipped'
+                (Get-EuRegistryValue -Path $action.path -Name $action.name).Exists | Should -BeFalse
+                Set-EuRegistryValue -Path $action.path -Name $action.name -Value $action.default.value -ValueKind $action.kind
+            }
             foreach ($way in 'Apply', 'Default') {
                 $result = Invoke-EuTweak -Id $Id -Way $way
                 Write-Host "$Id $way : $($result.Status) $($result.Detail)"

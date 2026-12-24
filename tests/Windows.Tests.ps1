@@ -56,7 +56,7 @@ Describe 'Preview records every change and reads nothing' {
         $global:Eu.Writes.Count | Should -BeGreaterThan 0
     }
 
-    It 'previews the repair <_>' -ForEach 'repair-windows', 'reset-update', 'reset-network', 'repair-installs', 'fix-flicker', 'virus-scan', 'update-on', 'edge-back', 'onedrive-back', 'copilot-back' {
+    It 'previews the repair <_>' -ForEach 'repair-windows', 'reset-update', 'reset-network', 'repair-installs', 'fix-flicker', 'virus-scan', 'update-on', 'edge-back', 'onedrive-back', 'copilot-back', 'flicker-undo' {
         $result = @(Invoke-EuRepair -Id $_)
         $result.Count | Should -Be 1
         $result[0].Status | Should -Be 'done'
@@ -64,11 +64,11 @@ Describe 'Preview records every change and reads nothing' {
         $global:Eu.Writes.Count | Should -BeGreaterThan 0
     }
 
-    It 'does not fix flicker without a restore point, because nothing else can undo it' {
+    It 'says so when there is no flicker fix to undo' {
         $global:Eu.Preview = $false
-        $global:Eu.Restore = 'declined'
-        Mock Set-EuRegistryValue { throw 'changed' }
-        (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'skipped'
+        Mock Get-EuRegistryValue { New-Object psobject -Property @{ Exists = $false; Value = $null } }
+        Mock Remove-EuRegistryValue { throw 'changed' }
+        (Invoke-EuRepair -Id 'flicker-undo').Status | Should -Be 'skipped'
     }
 
     It 'never adds ResetBase and never cleans Downloads or the Recycle Bin' {

@@ -363,6 +363,11 @@ function Remove-EuOneDrive {
         return New-EuResult -Name $left -Status failed -Group app -Detail "These could not be copied: $($copied.Names -join ', '). Nothing was moved or deleted."
     }
 
+    # Copying can take long, so look once more that this is still Microsoft's own program.
+    if (-not (Test-EuMicrosoftFile -Path $uninstaller.File)) {
+        return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "Your files were copied back, but OneDrive's own uninstaller changed in the meantime, so OneDrive stays.")
+    }
+
     Invoke-EuWrite -Kind process -Target 'stop OneDrive' -Do {
         Get-Process -Name OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     }

@@ -174,16 +174,13 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
         (Install-EuApp -Name '7-Zip' -Id '7zip.7zip').Status | Should -Be 'skipped'
     }
 
-    It 'turns the flicker fix on, and can take it off' {
+    It 'turns the flicker fix on, and takes it off again' {
         $path = 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm'
-        $before = Get-EuRegistryValue -Path $path -Name 'OverlayTestMode'
-        # It only runs with a restore point. Here the test itself puts the value back.
-        $global:Eu.Restore = 'made'
         (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'done'
         (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Value | Should -Be 5
-        if ($before.Exists) { Set-EuRegistryValue -Path $path -Name 'OverlayTestMode' -Value $before.Value }
-        else { Remove-EuRegistryValue -Path $path -Name 'OverlayTestMode' }
-        (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Exists | Should -Be $before.Exists
+        (Invoke-EuRepair -Id 'flicker-undo').Status | Should -Be 'done'
+        (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Exists | Should -BeFalse
+        (Invoke-EuRepair -Id 'flicker-undo').Status | Should -Be 'skipped'
     }
 
     It 'turns Windows Update back on' {

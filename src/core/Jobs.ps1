@@ -133,7 +133,22 @@ function Invoke-EuWork {
     catch { New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail $_.Exception.Message }
 }
 
-# Reads every finished setting back. One that did not stick becomes a failure.
+# Reads one finished setting back. If it did not stick, the result becomes a failure.
+function Confirm-EuResult {
+    param($Result, [string]$Id, [string]$Way)
+    try {
+        $wrong = @(Test-EuTweak -Id $Id -Way $Way)
+        if ($wrong.Count) {
+            $Result.Status = 'failed'
+            $Result.Detail = "Windows did not keep these changes: $($wrong -join ', '). $($Result.Detail)".Trim()
+        }
+    }
+    catch {
+        $Result.Status = 'failed'
+        $Result.Detail = "Could not check this change: $($_.Exception.Message)"
+    }
+}
+
 function Confirm-EuChange {
     param([string]$Way)
     $done = @($global:Eu.Job.Results.ToArray() | Where-Object { $_.Id -and $_.Status -eq 'done' })
@@ -141,17 +156,7 @@ function Confirm-EuChange {
     foreach ($result in $done) {
         Set-EuProgress -Part ($count / $done.Count) -Detail $result.Name
         $count++
-        try {
-            $wrong = @(Test-EuTweak -Id $result.Id -Way $Way)
-            if ($wrong.Count) {
-                $result.Status = 'failed'
-                $result.Detail = "Windows did not keep these changes: $($wrong -join ', '). $($result.Detail)".Trim()
-            }
-        }
-        catch {
-            $result.Status = 'failed'
-            $result.Detail = "Could not check this change: $($_.Exception.Message)"
-        }
+        Confirm-EuResult -Result $result -Id $result.Id -Way $Way
     }
 }
 
