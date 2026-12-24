@@ -876,7 +876,10 @@
             "*"
           ],
           "apply": "Disabled",
-          "default": "Enabled"
+          "default": "Enabled",
+          "windowsDecides": [
+            "Scheduled Start"
+          ]
         },
         {
           "type": "task",

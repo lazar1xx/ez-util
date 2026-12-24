@@ -318,6 +318,19 @@ Describe 'WinGet and slow tools' {
         }
     }
 
+    It 'tells the person when an app may have gone to another account' {
+        Mock Get-EuWinget { 'winget.exe' }
+        Mock Invoke-EuTool { New-Object psobject -Property @{ ExitCode = 0; TimedOut = $false; Output = ''; Lines = @() } }
+        Mock Get-EuUser { New-Object psobject -Property @{ Same = $false } }
+        $result = Install-EuApp -Name 'Discord' -Id 'Discord.Discord'
+        $result.Detail | Should -BeLike '*administrator*'
+        # It must also reach the last screen.
+        $global:Eu.Job = @{ Results = @($result) }
+        $global:EuUi = @{ Run = @{ Kind = 'install' } }
+        @(Get-EuOutcomes | Where-Object { $_.Text -like '*administrator*' }).Count | Should -Be 1
+        Remove-Variable EuUi -Scope Global
+    }
+
     It 'says what to do when WinGet is missing' {
         Mock Get-EuWinget { }
         $result = Install-EuApp -Name 'Steam'

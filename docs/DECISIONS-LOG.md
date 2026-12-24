@@ -29,3 +29,4 @@ Choices the team made while building, newest first. The owner's own decisions ar
 | 2026-12-24 | Six tab icons are credited to Feather and Lucide | The mockup used them. Their licenses ask for a notice | safety-reviewer, lead |
 | 2026-12-24 | "Windows Update, Turn on" is read back, like every other setting | Another tool could have kept it off, and the app would have said it worked | safety-reviewer, lead |
 | 2026-12-24 | The text "Stays off until you turn it back on" was kept | It is the owner's text. The README says this was not tested for days | lead |
+| 2026-12-24 | "Scheduled Start" may be on or off after Windows Update is back on | Windows switches it by itself, seen on both test machines (docs/TEST-MACHINES.md) | safety-reviewer, lead |

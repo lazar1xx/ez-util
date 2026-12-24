@@ -146,6 +146,55 @@ Describe 'Stop here' -Skip:(-not $script:onWindows) {
     }
 }
 
+Describe 'Using only the keyboard' -Skip:(-not $script:onWindows) {
+    BeforeAll {
+        function New-EuRestorePoint { New-EuResult -Name 'Restore point' -Status failed -Group restore -Detail 'Test.' }
+        Initialize-Eu -Preview
+        $script:window = Open-TestWindow
+        [void]$script:window.Activate()
+        [void]$script:window.Focus()
+
+        # Goes in where Windows hands a key press to the window.
+        function Send-Key([Windows.Input.Key]$Key) {
+            $source = [Windows.PresentationSource]::FromVisual($script:window)
+            foreach ($event in [Windows.Input.Keyboard]::KeyDownEvent, [Windows.Input.Keyboard]::KeyUpEvent) {
+                $press = New-Object Windows.Input.KeyEventArgs ([Windows.Input.Keyboard]::PrimaryDevice, $source, 0, $Key)
+                $press.RoutedEvent = $event
+                [void][Windows.Input.InputManager]::Current.ProcessInput($press)
+            }
+        }
+        # Presses Tab until the control has the focus, then Space.
+        function Send-Press($Control, [string]$What) {
+            for ($i = 0; $i -lt 80; $i++) {
+                if ([object]::ReferenceEquals([Windows.Input.Keyboard]::FocusedElement, $Control)) {
+                    Send-Key Space
+                    Step-Ui
+                    return
+                }
+                Send-Key Tab
+            }
+            throw "Tab never reached $What. The focus is on $([Windows.Input.Keyboard]::FocusedElement)."
+        }
+    }
+    AfterAll { Close-TestWindow }
+
+    It 'picks a tweak, reviews it, applies it and stops at the question' {
+        Send-Press $global:EuUi.Ids['tab|Optimize'] 'the Optimize tab'
+        $global:EuUi.Tab | Should -Be 'Optimize'
+        Send-Press $global:EuUi.Ids['mode|Custom'] 'Custom'
+        $global:EuUi.Mode | Should -Be 'Custom'
+        Send-Press $global:EuUi.Ids['tweak|Mouse acceleration off'] 'a tweak'
+        $global:EuUi.FootHead.Text | Should -Be '1 tweak picked'
+        Send-Press $global:EuUi.FootGo 'the Review button'
+        $global:EuUi.View | Should -Be 'review'
+        Send-Press $global:EuUi.FootGo 'the Apply button'
+        Wait-Ui { $global:EuUi.View -eq 'norestore' } -What 'the restore point question'
+        Send-Press $global:EuUi.Ids['stop|Stop here'] 'Stop here'
+        Wait-Ui { $global:Eu.Job.State -eq 'stopped' -and $global:EuUi.View -eq 'tab' } -What 'the job to stop'
+        $script:errors | Should -BeNullOrEmpty
+    }
+}
+
 Describe 'Closing during a job' -Skip:(-not $script:onWindows) {
     BeforeAll {
         function Invoke-EuSlowWork { Start-Sleep -Milliseconds 1500; New-EuResult -Name 'slow' -Status done }

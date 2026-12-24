@@ -47,6 +47,9 @@ function Get-EuOutcomes {
         'install' {
             $names = @($done | Where-Object { $_.Group -eq 'install' } | ForEach-Object { $_.Name })
             if ($names.Count) { $rows += New-EuOutcome ((Get-EuCountText $names.Count 'app') + ' installed') ($names -join ', ') }
+            foreach ($r in @($done | Where-Object { $_.Group -eq 'install' -and $_.Detail })) {
+                $rows += New-EuOutcome $r.Name ([string]$r.Detail)
+            }
             foreach ($r in @($results | Where-Object { $_.Status -eq 'skipped' })) {
                 $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail) Skipped
             }

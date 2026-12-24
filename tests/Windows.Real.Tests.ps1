@@ -168,6 +168,14 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
         $global:Eu.Restore = 'declined'
     }
 
+    It 'finds every app of the Apps tab in WinGet' {
+        $winget = Get-EuWinget
+        foreach ($app in (Get-EuData 'apps').apps) {
+            $run = Invoke-EuTool -File $winget -Arguments 'show', '--id', $app.winget, '-e', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity' -AnyExit -TimeoutSec 120
+            $run.ExitCode | Should -Be 0 -Because "$($app.name) is $($app.winget)"
+        }
+    }
+
     It 'installs a small app through WinGet' {
         $result = Install-EuApp -Name '7-Zip' -Id '7zip.7zip'
         $result.Status | Should -BeIn 'done', 'skipped' -Because $result.Detail
