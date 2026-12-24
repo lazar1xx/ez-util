@@ -167,12 +167,29 @@ Describe 'Windows Update Blocker' {
         Mock Invoke-WebRequest { Copy-Item -LiteralPath $script:zip -Destination $OutFile }
         Mock Invoke-EuTool { }
         Mock Get-EuLockedService { 'wuauserv', 'BITS', 'UsoSvc', 'WaaSMedicSvc' }
+        Mock Repair-EuLock { }
+        Mock Test-EuUsualRight { $true }
+        Mock Unlock-EuUpdateService { }
     }
     AfterEach { Remove-Item -LiteralPath $script:base -Recurse -Force }
 
     It 'does not say it locked when there is no lock' {
         Mock Get-EuLockedService { 'BITS' }
-        Invoke-EuUpdateBlocker | Should -Be 'it ran, but the services are not locked'
+        Invoke-EuUpdateBlocker | Should -Be 'it did not lock every service'
+        Should -Invoke Unlock-EuUpdateService -Times 1 -Exactly
+    }
+
+    It 'never leaves half a lock when the tool is stopped' {
+        Mock Invoke-EuTool { throw 'it took too long' }
+        Invoke-EuUpdateBlocker | Should -Be 'it took too long'
+        Should -Invoke Unlock-EuUpdateService -Times 1 -Exactly
+    }
+
+    It 'locks nothing when a service has rights of its own' {
+        Mock Test-EuUsualRight { $Service -ne 'BITS' }
+        Invoke-EuUpdateBlocker | Should -BeLike 'this version of Windows guards*'
+        Should -Invoke Invoke-EuTool -Times 0 -Exactly
+        Should -Invoke Unlock-EuUpdateService -Times 0 -Exactly
     }
 
     It 'locks only the services this app turns off itself' {
@@ -502,6 +519,7 @@ Describe 'Removing OneDrive' {
         Mock Test-EuMicrosoftFile { $true }
         Mock Get-Process { }
         Mock Invoke-EuOneDriveUninstall { $script:removed = $true }
+        Mock Clear-EuOneDriveRest { }
         $script:removed = $false
         $script:folders = [string[]]@('Desktop', 'Documents')
         Mock Copy-EuOneDriveFile { [pscustomobject]@{ Status = 'ok'; Names = @(); Links = 0; Folders = $script:folders } }
@@ -521,6 +539,13 @@ Describe 'Removing OneDrive' {
         (Remove-EuOneDrive).Status | Should -Be 'failed'
         Should -Invoke Copy-EuOneDriveFile -Times 0 -Exactly
         Should -Invoke Invoke-EuOneDriveUninstall -Times 0 -Exactly
+    }
+
+    It 'says when some of its own files are in use' {
+        Mock Clear-EuOneDriveRest { 'C:\some\OneDrive' }
+        $result = Remove-EuOneDrive
+        $result.Status | Should -Be 'done'
+        $result.Detail | Should -BeLike '*After a restart you can delete C:\some\OneDrive.'
     }
 
     It 'says where the files are now' {

@@ -42,3 +42,5 @@ The Appraiser task is now called `Microsoft Compatibility Appraiser Exp` on 25H2
 ## Windows Update does not always stay off
 
 After the app turns updates off, something on these machines sometimes sets `wuauserv` to Manual and `BITS` to Automatic again: after a few seconds once, after 190 seconds once. System event 7040 names the signed-in account (`-500`), not SYSTEM, and it also happened with `WaaSMedicSvc` off. The policy, `UsoSvc` and the tasks stayed off every time.
+
+With Windows Update Blocker's lock (docs/SETTINGS.md) nothing came back on either machine in a little over eight minutes.

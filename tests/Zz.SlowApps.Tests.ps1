@@ -42,14 +42,13 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         $had = @(Get-EuOneDriveExe)
         $state = Get-EuOneDriveState
         $removed = Invoke-Timed 'Remove OneDrive' { Remove-EuOneDrive }
-        # What OneDrive's own uninstaller leaves, for the report.
+        # What its own uninstaller leaves, the app deletes.
         $places = "$env:LOCALAPPDATA\Microsoft\OneDrive", "$env:LOCALAPPDATA\OneDrive", "$env:ProgramData\Microsoft OneDrive", "$env:ProgramFiles\Microsoft OneDrive",
         'HKCU:\Software\Microsoft\OneDrive', 'HKCU:\Software\Classes\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}', 'HKLM:\SOFTWARE\Microsoft\OneDrive'
         $left = @($places | Where-Object { Test-Path -LiteralPath $_ })
         $left += @(Get-ScheduledTask -TaskName 'OneDrive*' -ErrorAction SilentlyContinue | ForEach-Object { "task $($_.TaskName)" })
         foreach ($name in 'OneDrive', 'OneDriveConsumer', 'OneDriveCommercial') { if ((Get-EuRegistryValue -Path 'HKCU:\Environment' -Name $name).Exists) { $left += "variable $name" } }
         foreach ($name in 'OneDrive', 'OneDriveSetup') { if ((Get-EuRegistryValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name $name).Exists) { $left += "start entry $name" } }
-        Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - OneDrive's uninstaller leaves: $($left -join '; ')"
     }
     AfterAll { Set-ItemProperty -LiteralPath $shell -Name 'Personal' -Value $before }
 
@@ -61,6 +60,7 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         $removed.Status | Should -Be 'done' -Because $removed.Detail
         @(Get-EuOneDriveExe).Count | Should -Be 0
     }
+    It 'leaves nothing of OneDrive behind' { $left | Should -BeNullOrEmpty }
     It 'sees that there are files in it' { $state | Should -Be 'files' }
     It 'moves every file, and the old folder is gone' {
         [IO.File]::ReadAllText("$me\Documents\deep\ezutiltest.txt") | Should -Be 'Documents'

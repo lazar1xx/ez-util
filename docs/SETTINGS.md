@@ -142,15 +142,22 @@ The list is the same on every PC. If an app is not installed, the app skips it s
 
 ## Windows Update off switch
 
-This matches how WinUtil does it. A “Turn updates back on” button reverses every step.
+Steps 1 to 4 match how WinUtil does it. "Windows Update, Turn on" in Fix-it and the Windows default in Custom reverse every step.
 
 1. Show the warning: no security fixes and no Microsoft Store downloads until updates are turned back on.
 2. In `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`, set `NoAutoUpdate`=1 and `AUOptions`=1.
 3. Stop and disable the services `wuauserv`, `UsoSvc` and `BITS`.
 4. Turn off the scheduled tasks for Windows Update, Update Orchestrator, Update Assistant and WaaSMedic.
-5. Ask for a restart.
+5. Lock `wuauserv`, `UsoSvc`, `BITS` and `WaaSMedicSvc` with Windows Update Blocker, `/D /P`.
+6. Ask for a restart.
 
-Other programs can switch `BITS` and `wuauserv` back on. The test machines showed this within minutes, also with the update repair service (`WaaSMedicSvc`) off, so that one is left alone.
+**Why the lock:** other programs can switch `BITS` and `wuauserv` back on. The test machines showed this within minutes, also with the update repair service (`WaaSMedicSvc`) off. With the lock nobody can change these services, not even Windows, because their registry keys are read-only.
+
+**The tool:** Windows Update Blocker 1.8 by Sordum, 64-bit, SHA256 `187EEEE9E518011DE1B87CFB0ED03E12EA551E9011F0C8DEFDD0E4535E672DA2`. Any other file is refused. A new version needs a new test first. It runs from a folder only administrators can write to, and that folder is deleted right after.
+
+**Only its lock is used.** With its own settings the tool also points Windows to an update server that does not exist, blocks the Store's and Windows' own download programs, changes how `wuauserv` starts, and loosens the rights of `TrustedInstaller`. `Get-EuBlockerSetting` turns all of that off.
+
+**The way back** is our own code and needs no download. For each locked service it gives the registry key its normal rights and owner again, removes the mark `WubLock`, and then runs steps 4 to 2 backwards. If someone used the tool without this app, with its own settings, the app takes the lock off too but says that the rest has to be undone in the tool itself.
 
 ## Cleanup and Fix-it
 

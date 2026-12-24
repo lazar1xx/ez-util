@@ -14,6 +14,7 @@ Suggestions for the owner. Nothing here is built. The team adds at most five ide
 | Whether Microsoft Defender is the active antivirus | Only for "Virus scan" | Another antivirus may be in charge |
 | Whether OneDrive's uninstaller is signed by Microsoft | Only while removing OneDrive | So no other program runs in its place |
 | Whether there is any file in the OneDrive folder | When Review opens with OneDrive picked, and once more while removing it | The owner asked for it: people should know before OneDrive goes. File names are not kept |
+| Whether Windows Update is locked, and by whom | Only when Windows Update is turned off or on | The lock has to come off first, and some locks only the tool itself can undo |
 
 ## Ideas
 

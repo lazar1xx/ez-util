@@ -125,6 +125,13 @@ Show-Difference 'after off' $b $c $noise
 foreach ($n in 'wuauserv', 'BITS', 'UsoSvc') {
     try { Set-Service -Name $n -StartupType Manual -ErrorAction Stop; Note "$n could be set to Manual by an administrator" } catch { Note "$n refused Manual: $($_.Exception.Message)" }
 }
+# Does Microsoft Defender still get its updates while Windows Update is locked? Its own log says why not.
+$mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+Note "Defender now: $((Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusSignatureVersion, AntivirusSignatureLastUpdated | Out-String).Trim())"
+Note "fallback order: $((Get-MpPreference).SignatureFallbackOrder)"
+Note "MpCmdRun -SignatureUpdate: $((& $mp -SignatureUpdate 2>&1 | Out-String).Trim()) ($LASTEXITCODE)"
+Note "MpCmdRun -SignatureUpdate -MMPC: $((& $mp -SignatureUpdate -MMPC 2>&1 | Out-String).Trim()) ($LASTEXITCODE)"
+Note "Defender after: $((Get-MpComputerStatus | Select-Object AntivirusSignatureVersion, AntivirusSignatureLastUpdated | Out-String).Trim())"
 Note "on: $((Invoke-EuTweak -Id 'windows-update' -Way Default | Out-String).Trim())"
 Start-Sleep -Seconds 3
 Show-Difference 'after on, compared with normal' $b (Get-State) $noise

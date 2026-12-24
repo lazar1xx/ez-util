@@ -59,7 +59,8 @@ function Get-EuBlockerProgram {
 # ship, the tool also blocks downloads of the Store and Xbox, points Windows to an update server that does
 # not exist and loosens the rights of an unrelated service. All of that is left out here.
 function Get-EuBlockerSetting {
-    @'
+    param([string[]]$Services = @('wuauserv', 'BITS', 'UsoSvc', 'WaaSMedicSvc'))
+    $text = @'
 [Main]
 Language=Auto
 LastSelected=1
@@ -71,11 +72,11 @@ ProcessBlockOptions=0
 ProcessCloseOptions=0
 
 [Service_List]
-wuauserv=3,4
-UsoSvc=2,4
-BITS=3,4
-WaaSMedicSvc=3,4
+
 '@
+    $start = @{ Automatic = 2; Manual = 3 }
+    $normal = Get-EuLockable
+    $text + (@($Services | ForEach-Object { "$_=$($start[$normal[$_]]),4" }) -join "`r`n") + "`r`n"
 }
 
 # Downloads the tool, checks it, runs it once and deletes it. Says why it did not work, or nothing.
@@ -88,7 +89,12 @@ function Invoke-EuUpdateBlocker {
     }
     $info = Get-EuBlockerInfo
     $folder = $null
+    $ran = $false
     try {
+        # Taking the lock off gives these services the rights they get from Windows' own rules. A service with
+        # rights of its own would lose those, so that one is never locked. Without the first three it makes no sense.
+        $services = @('wuauserv', 'BITS', 'UsoSvc', 'WaaSMedicSvc' | Where-Object { Test-EuUsualRight -Service $_ })
+        if (@('wuauserv', 'BITS', 'UsoSvc' | Where-Object { $services -notcontains $_ }).Count) { throw 'this version of Windows guards its update services in its own way' }
         $folder = Invoke-EuWrite -Kind file -Target 'a temporary folder for administrators only' -Do { New-EuGuardedFolder }
         $zip = Join-Path $folder 'wub.zip'
         $program = Join-Path $folder $info.File
@@ -102,16 +108,23 @@ function Invoke-EuUpdateBlocker {
         $bytes = Get-EuBlockerProgram -Zip $zip
         Invoke-EuWrite -Kind file -Target $program -Do {
             [IO.File]::WriteAllBytes($program, $bytes)
-            [IO.File]::WriteAllText((Join-Path $folder 'Wub.ini'), (Get-EuBlockerSetting), [Text.Encoding]::Unicode)
+            [IO.File]::WriteAllText((Join-Path $folder 'Wub.ini'), (Get-EuBlockerSetting -Services $services), [Text.Encoding]::Unicode)
         }
+        $ran = $true
         [void](Invoke-EuTool -File $program -Arguments '/D', '/P' -Target "$label, /D /P" -TimeoutSec 120 -ExpectSec 20)
         $locked = @(Get-EuLockedService)
-        if (@('wuauserv', 'BITS', 'UsoSvc' | Where-Object { $locked -notcontains $_ }).Count) { throw 'it ran, but the services are not locked' }
+        if (@($services | Where-Object { $locked -notcontains $_ }).Count) { throw 'it did not lock every service' }
+        Repair-EuLock
     }
     catch {
-        $why = Get-EuBlockText $_.Exception
-        if ($why) { return 'your antivirus or Windows stopped it' }
-        $_.Exception.Message
+        $why = $_.Exception.Message
+        if (Get-EuBlockText $_.Exception) { $why = 'your antivirus or Windows stopped it' }
+        # Never leave half a lock.
+        if ($ran) {
+            try { Unlock-EuUpdateService }
+            catch { $why += ', and what it did lock is still locked' }
+        }
+        $why
     }
     finally {
         if ($folder) { Remove-EuGuardedFolder -Path $folder }
@@ -126,10 +139,31 @@ function Get-EuLockable {
     [ordered]@{ wuauserv = 'Manual'; BITS = 'Manual'; UsoSvc = 'Automatic'; WaaSMedicSvc = 'Manual'; DoSvc = 'Automatic'; InstallService = 'Manual' }
 }
 
-# The services that are locked now.
+# The rights on the registry key of a service, or nothing when there is no such service.
+function Get-EuServiceRight {
+    param([Parameter(Mandatory = $true)][string]$Service)
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SYSTEM\CurrentControlSet\Services\$Service",
+        [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadSubTree, [Security.AccessControl.RegistryRights]::ReadPermissions)
+    if ($key) { try { $key.GetAccessControl('Access') } finally { $key.Close() } }
+}
+
+# True when the service only has the rights that come from the key above it, like on the test machines.
+function Test-EuUsualRight {
+    param([Parameter(Mandatory = $true)][string]$Service)
+    try { $rights = Get-EuServiceRight -Service $Service } catch { return $false }
+    [bool]$rights -and -not $rights.AreAccessRulesProtected -and
+    -not @($rights.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier])).Count
+}
+
+# The services that are locked now: the tool's own mark, or its read-only rights when it was stopped halfway.
 function Get-EuLockedService {
     foreach ($name in (Get-EuLockable).Keys) {
-        if ((Get-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$name" -Name 'WubLock').Exists) { $name }
+        if ((Get-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$name" -Name 'WubLock').Exists) { $name; continue }
+        try { $rights = Get-EuServiceRight -Service $name } catch { $name; continue }
+        if (-not $rights -or -not $rights.AreAccessRulesProtected) { continue }
+        $canWrite = @($rights.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) |
+                Where-Object { [string]$_.AccessControlType -eq 'Allow' -and ($_.RegistryRights -band [Security.AccessControl.RegistryRights]::SetValue) })
+        if (-not $canWrite.Count) { $name }
     }
 }
 
@@ -156,28 +190,28 @@ public static bool Set(string name, bool on) {
 '@
 }
 
-# Gives a registry key below HKLM the rights of the key above it again, as Windows had it, with the keys
-# inside. The lock never changes a key inside that has only rights of its own, so that one stays as it is.
+# Gives a registry key below HKLM the rights of the key above it again, with the keys inside.
+# A key inside that has only rights of its own was never changed by the lock, so it stays as it is.
 function Reset-EuKeyRight {
     param([Parameter(Mandatory = $true)][string]$Path, [switch]$Inside)
     $rights = [Security.AccessControl.RegistryRights]
     $write = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree
     $read = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadSubTree
     $sid = [Security.Principal.SecurityIdentifier]
-    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $read, $rights::ReadPermissions -bor $rights::ReadKey)
-    if (-not $key) { return }
-    try {
-        $old = $key.GetAccessControl('Access, Owner')
-        $names = @($key.GetSubKeyNames())
+    # On a normal PC the service keys belong to Windows itself (SYSTEM).
+    $owner = New-Object Security.Principal.SecurityIdentifier 'S-1-5-18'
+    $key = $null
+    try { $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $read, $rights::ReadPermissions) }
+    catch [Security.SecurityException] { Write-Verbose "Nobody may read $Path, the tool left it like that." }
+    if ($key) {
+        try { $old = $key.GetAccessControl('Access, Owner') } finally { $key.Close() }
+        if ($Inside) {
+            if ($old.AreAccessRulesProtected) { return }
+            $owner = $old.GetOwner($sid)
+        }
     }
-    finally { $key.Close() }
-    if ($Inside -and $old.AreAccessRulesProtected) { return }
 
-    $owner = $old.GetOwner($sid)
-    $mine = New-Object Security.AccessControl.RegistrySecurity
-    $mine.SetOwner((New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-544'))
-    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::TakeOwnership)
-    try { $key.SetAccessControl($mine) } finally { $key.Close() }
+    Set-EuKeyOwner -Path $Path -Owner (New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-544')
     try {
         $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::ChangePermissions -bor $rights::ReadPermissions)
         try {
@@ -188,34 +222,73 @@ function Reset-EuKeyRight {
         }
         finally { $key.Close() }
     }
-    finally {
-        $back = New-Object Security.AccessControl.RegistrySecurity
-        $back.SetOwner($owner)
-        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::TakeOwnership)
-        try { $key.SetAccessControl($back) } finally { $key.Close() }
+    finally { Set-EuKeyOwner -Path $Path -Owner $owner }
+    foreach ($name in @(Get-EuKeyInside -Path $Path)) { Reset-EuKeyRight -Path "$Path\$name" -Inside }
+}
+
+function Set-EuKeyOwner {
+    param([string]$Path, [Security.Principal.SecurityIdentifier]$Owner)
+    $rules = New-Object Security.AccessControl.RegistrySecurity
+    $rules.SetOwner($Owner)
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, [Security.AccessControl.RegistryRights]::TakeOwnership)
+    try { $key.SetAccessControl($rules) } finally { $key.Close() }
+}
+
+function Get-EuKeyInside {
+    param([string]$Path)
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path)
+    if ($key) { try { $key.GetSubKeyNames() } finally { $key.Close() } }
+}
+
+# Runs something with the two rights that taking over a registry key needs. Administrators have both,
+# but switched off. They are off again afterwards. What runs here sees the variables of this function
+# first, so their names must not be used by a caller.
+function Invoke-EuWithOwnerRight {
+    param([Parameter(Mandatory = $true)][scriptblock]$Do)
+    Add-EuPrivilegeType
+    $needed = 'SeTakeOwnershipPrivilege', 'SeRestorePrivilege'
+    try {
+        foreach ($privilege in $needed) { if (-not [EuNative.Privilege]::Set($privilege, $true)) { throw 'Windows did not allow changing the lock.' } }
+        & $Do
     }
-    foreach ($name in $names) { Reset-EuKeyRight -Path "$Path\$name" -Inside }
+    finally { foreach ($privilege in $needed) { [void][EuNative.Privilege]::Set($privilege, $false) } }
+}
+
+# The tool leaves some keys inside the services so that nobody can even read them. This gives those the
+# same read-only rights as the service itself, which is what the tool does with its own settings.
+function Repair-EuLock {
+    Invoke-EuWrite -Kind registry -Target 'finish the lock' -Do {
+        Invoke-EuWithOwnerRight -Do {
+            foreach ($service in @(Get-EuLockedService)) {
+                $path = "SYSTEM\CurrentControlSet\Services\$service"
+                foreach ($inside in @(Get-EuKeyInside -Path $path)) { Reset-EuKeyRight -Path "$path\$inside" -Inside }
+            }
+        }
+    }
 }
 
 # Takes the lock off, so the switch can change the services again. Does nothing when there is no lock.
+# One service that fails does not keep the others locked. The mark goes last, so a failed one is tried again.
 function Unlock-EuUpdateService {
-    $locked = @(Get-EuLockedService)
-    if (-not $locked.Count) { return }
-    Invoke-EuWrite -Kind registry -Target "take the lock off $($locked -join ', ')" -Do {
-        Add-EuPrivilegeType
-        $needed = 'SeTakeOwnershipPrivilege', 'SeRestorePrivilege'
-        try {
-            foreach ($name in $needed) { if (-not [EuNative.Privilege]::Set($name, $true)) { throw 'Windows did not allow taking the lock off.' } }
-            foreach ($name in $locked) { Reset-EuKeyRight -Path "SYSTEM\CurrentControlSet\Services\$name" }
-        }
-        finally { foreach ($name in $needed) { [void][EuNative.Privilege]::Set($name, $false) } }
-    }
     $normal = Get-EuLockable
-    foreach ($name in $locked) {
-        Remove-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$name" -Name 'WubLock'
-        # The switch itself takes care of the first three, and Repair-EuUpdateDefault of the fourth.
-        if ($name -in 'DoSvc', 'InstallService') { Invoke-EuWrite -Kind service -Target "$name startup $($normal[$name])" -Do { Set-Service -Name $name -StartupType $normal[$name] -ErrorAction Stop } }
+    $failed = @()
+    foreach ($service in @(Get-EuLockedService)) {
+        try {
+            Invoke-EuWrite -Kind registry -Target "take the lock off $service" -Do {
+                Invoke-EuWithOwnerRight -Do { Reset-EuKeyRight -Path "SYSTEM\CurrentControlSet\Services\$service" }
+            }
+            # The switch itself takes care of the first three, and Repair-EuUpdateDefault of the fourth.
+            if ($service -in 'DoSvc', 'InstallService') {
+                Invoke-EuWrite -Kind service -Target "$service startup $($normal[$service])" -Do { Set-Service -Name $service -StartupType $normal[$service] -ErrorAction Stop }
+            }
+            Remove-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$service" -Name 'WubLock'
+        }
+        catch {
+            Write-Verbose "The lock on ${service}: $($_.Exception.Message)"
+            $failed += $service
+        }
     }
+    if ($failed.Count) { throw "Windows did not allow taking the lock off $($failed -join ', '). Restart the PC and try again." }
 }
 
 # Someone may have used the tool without this app. Then more than the lock is changed, and only the tool

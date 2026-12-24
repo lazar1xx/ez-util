@@ -36,7 +36,7 @@ function Invoke-EuTweak {
     $locks = $Id -eq 'windows-update' -and (Get-Command Invoke-EuUpdateBlocker -ErrorAction SilentlyContinue)
     if ($locks -and -not $global:Eu.Preview) {
         try { Unlock-EuUpdateService }
-        catch { $errors += "the lock on Windows Update: $($_.Exception.Message)" }
+        catch { $errors += "the lock on Windows Update: $($_.Exception.Message.TrimEnd('.'))" }
     }
 
     foreach ($action in @($tweak.actions)) {
@@ -87,8 +87,8 @@ function Invoke-EuTweak {
 
     if ($locks -and $Way -eq 'Apply' -and -not $errors.Count) {
         $why = Invoke-EuUpdateBlocker
-        if ($why) { $notes += "The extra lock was not added: $why. Another program can turn updates back on." }
-        else { $notes += 'Locked with Windows Update Blocker by Sordum, so other programs cannot turn it back on.' }
+        if ($why) { $notes += "The extra lock was not added: $($why.TrimEnd('.')). Another program can turn updates back on." }
+        elseif (-not $global:Eu.Preview) { $notes += 'Locked with Windows Update Blocker by Sordum.' }
     }
     elseif ($locks -and -not $global:Eu.Preview) { $notes += @(Get-EuBlockerLeftover) }
 

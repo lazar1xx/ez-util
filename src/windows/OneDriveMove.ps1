@@ -174,3 +174,32 @@ function Clear-EuOneDriveFolder {
         if (Test-Path -LiteralPath $folder) { $folder }
     }
 }
+
+# What OneDrive's own uninstaller leaves: its settings, its tasks, its log folder and the start entry that
+# would install it again. Only of this person, and only after OneDrive is gone. Returns folders in use.
+function Clear-EuOneDriveRest {
+    $user = Get-EuUser
+    foreach ($name in 'OneDrive', 'OneDriveSetup') { Remove-EuRegistryValue -Path "$($user.Root)\Software\Microsoft\Windows\CurrentVersion\Run" -Name $name }
+    foreach ($name in 'OneDrive', 'OneDriveConsumer', 'OneDriveCommercial') { Remove-EuRegistryValue -Path "$($user.Root)\Environment" -Name $name }
+    $key = "$($user.Root)\Software\Microsoft\OneDrive"
+    if (Test-Path -LiteralPath $key) {
+        Invoke-EuWrite -Kind registry -Target $key -Do { Remove-Item -LiteralPath $key -Recurse -Force -ErrorAction Stop }
+    }
+    foreach ($task in @(Get-ScheduledTask -TaskName "OneDrive*$($user.Sid)" -ErrorAction SilentlyContinue)) {
+        Invoke-EuWrite -Kind task -Target "delete $($task.TaskName)" -Do { $task | Unregister-ScheduledTask -Confirm:$false -ErrorAction Stop }
+    }
+    $folders = @("$($user.LocalAppData)\Microsoft\OneDrive", "$($user.LocalAppData)\OneDrive")
+    # This one is shared, so it stays while another person on the PC still has OneDrive.
+    $people = Split-Path -Parent $user.Profile
+    if (-not @(Get-ChildItem -Path "$people\*\AppData\Local\Microsoft\OneDrive\OneDrive.exe" -Force -ErrorAction SilentlyContinue).Count) {
+        $folders += "$env:ProgramData\Microsoft OneDrive"
+    }
+    foreach ($folder in $folders) {
+        if (-not (Test-Path -LiteralPath $folder)) { continue }
+        try { Invoke-EuWrite -Kind onedrive -Target "delete $folder" -Do { [IO.Directory]::Delete($folder, $true) } }
+        catch {
+            Write-Verbose "Kept ${folder}: $($_.Exception.Message)"
+            $folder
+        }
+    }
+}

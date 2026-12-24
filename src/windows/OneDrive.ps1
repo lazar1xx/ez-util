@@ -411,7 +411,7 @@ function Invoke-EuOneDriveUninstall {
 function Remove-EuOneDrive {
     $left = 'OneDrive was left alone'
     if ($global:Eu.Preview) {
-        foreach ($step in 'copy files to the normal folders', 'point the folders home', 'stop OneDrive', 'run the OneDrive uninstaller', 'empty the old OneDrive folder') {
+        foreach ($step in 'copy files to the normal folders', 'point the folders home', 'stop OneDrive', 'run the OneDrive uninstaller', 'empty the old OneDrive folder', 'delete what its uninstaller leaves') {
             Invoke-EuWrite -Kind onedrive -Target $step
         }
         return New-EuResult -Name 'OneDrive' -Status done -Group app
@@ -466,10 +466,17 @@ function Remove-EuOneDrive {
     if ($used.Count) { $kept = @($folders | Where-Object { Test-Path -LiteralPath $_ }) }
     else { $kept = @(Clear-EuOneDriveFolder -Copies $copied.Copies -Folders $folders) }
 
+    $busy = @()
+    $rest = ''
+    try { $busy = @(Clear-EuOneDriveRest) }
+    catch { $rest = " Some of OneDrive's own settings could not be deleted." }
+
     $places = @(@($copied.Folders) + @($copied.Rest) | Where-Object { $_ })
     $detail = 'There were no files in it.'
     if ($places.Count) { $detail = "Your files are now in $($places -join ', '). What is at onedrive.com stays there. A restore point does not move them back." }
     if ($copied.Folders -contains 'Desktop') { $detail += ' Your desktop can look empty until you restart.' }
     if ($kept.Count) { $detail += " Something is left in $($kept -join ', '), so look there before you delete it." }
+    if ($busy.Count) { $rest += " Windows still uses some of OneDrive's own program files. After a restart you can delete $($busy -join ', ')." }
+    $detail += ConvertTo-EuText $rest
     New-EuResult -Name 'OneDrive' -Status done -Group app -Restart -Detail $detail
 }

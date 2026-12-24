@@ -8,6 +8,8 @@ No code from other projects is included yet. Two kinds of drawings are: the lett
 | `src/ui/Elements.ps1`, `design/mockup.html` | Feather 4.29.2 (github.com/feathericons/feather) | The icons of Optimize, Debloat, Fix-it, Myths and Guides |
 | `src/ui/Elements.ps1`, `design/mockup.html` | Lucide 0.460.0 (github.com/lucide-icons/lucide) | The icon of Start |
 
+**Used but not included:** Windows Update Blocker 1.8 by Sordum (sordum.org/9470/windows-update-blocker-v1-8). It is free, and its license is in the zip on that page. Nothing of it is in our files. The app downloads it from Sordum when someone turns Windows Update off, runs it once without changing it, and deletes it.
+
 Reference versions: WinUtil commit aae45786e58737aa1eb8d6694d20100178a07895 (github.com/ChrisTitusTech/winutil) and Win11Debloat commit eadf413a8ef5e3458a4be476d6fcf9000777d65f (github.com/Raphire/Win11Debloat).
 
 ## WinUtil

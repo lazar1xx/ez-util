@@ -43,7 +43,8 @@ EZ Util does not promise more FPS. Where there is a published test, the app show
 - **OneDrive:** the app looks whether there are files in it and tells you. It can move them for you, or you move them first. Every file is copied to your normal folders and compared before the original is deleted. If one can't be copied, OneDrive stays and nothing is deleted. Your files at onedrive.com are not touched.
 - **It never changes** Microsoft Defender's settings, the firewall, Secure Boot, TPM, anti-cheat or Game Bar, and it never removes the Microsoft Store.
 - **Two choices in Custom make a PC less safe:** turning off Windows Update and turning off Memory Integrity. Nothing picks them for you, and both show a warning. Without Windows Update, Microsoft Store downloads stop too.
-- **It does not scan your PC, send anything or save anything.** It only downloads the apps and repair files you ask for.
+- **Windows Update off is locked with [Windows Update Blocker](https://www.sordum.org/9470/windows-update-blocker-v1-8/), a free tool by Sordum.** Without that lock, other programs can switch updates back on. The app downloads it from Sordum's website, runs only the exact version we tested, uses it once and deletes it. If the website does not give the file, updates are still turned off, and the last screen says the lock is missing. Turning updates back on needs no download.
+- **It does not scan your PC, send anything or save anything.** It only downloads what your picks need: the apps, the repair files and Windows Update Blocker.
 
 The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources behind them in [docs/RESEARCH.md](docs/RESEARCH.md).
 
@@ -54,6 +55,7 @@ The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources 
 - **One setting:** open Optimize, then Custom, switch to **Windows default**, pick the setting and apply.
 - **Edge, OneDrive, Copilot or Windows Update:** use **Put things back** in Fix-it.
 - **Other apps:** install them again from the Microsoft Store. What you saved inside a removed app does not come back.
+- **No internet:** EZ Util itself starts from the internet. Without it, search Windows for **Create a restore point**, open it and press **System Restore**.
 - **All settings:** open **Restore points** in Fix-it and pick the one called EZ Util. A restore point does not move files. If OneDrive files were moved, Windows may look for Documents in the old OneDrive folder again, while your files stay in your normal folders.
 
 ## If Windows blocks it
@@ -69,7 +71,7 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 
 - OneDrive with a signed-in account and files that are only online. The test machines have no account.
 - The network adapter tweak. No test machine has the right adapter.
-- Whether Windows Update stays off for days. In some test runs another program switched two of its services back on within minutes. The setting that stops automatic updates stayed in place.
+- Whether Windows Update stays off for days. With the lock it stayed fully off for as long as we watched, a little over eight minutes. Without the lock, another program sometimes switched two of its services back on within minutes.
 - The buttons that only open one of Windows' own pages.
 - What games gain. EZ Util shows published tests, not its own.
 - PCs where someone else types the administrator password.

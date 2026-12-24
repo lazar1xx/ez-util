@@ -37,3 +37,10 @@ Choices the team made while building, newest last. The owner's own decisions are
 | 2026-12-24 | If the app cannot look into the OneDrive folder, it acts as if there are files in it | Being careful costs nothing here | lead |
 | 2026-12-24 | The window's content grows more slowly than the window, up to 2.2 times, and shrinks to 0.85 at the least | A big monitor shows more and is easy to read. Smaller than 0.85 is hard to read | lead |
 | 2026-12-24 | The Windows checks run in parts, each on a fresh machine at the same time | Faster, and one part cannot disturb another | lead |
+| 2026-12-24 | Windows Update Blocker is downloaded from Sordum when it is needed, and only the exact version we tested runs | Its license allows sharing it, but a program without readable code inside ours would make antivirus programs and people suspicious. Checking the exact file means a changed download never runs | lead |
+| 2026-12-24 | Only the lock of Windows Update Blocker is used, not its other blocks | They also break Store and Xbox downloads and point Windows to a server that does not exist. The lock alone fixes what we saw | lead |
+| 2026-12-24 | Our own code takes the lock off | The way back must work when Sordum's website does not. The tool's own "Enable" also left the changed rights behind | lead |
+| 2026-12-24 | If the lock cannot be added, updates are still turned off, and the app says so | That is what the app did before. Failing the whole step would help nobody | lead |
+| 2026-12-24 | Windows' update repair service is now locked as well | It is there to switch updates back on. The way back sets it to its normal value again | lead |
+| 2026-12-24 | Services with rights of their own are never locked, and half a lock is always taken off again | The way back can only give the usual rights. On both test machines all four services have those | safety-reviewer, lead |
+| 2026-12-24 | After OneDrive's own uninstaller, the app deletes its settings, two tasks, a start entry and its program folders | The owner wants OneDrive fully gone. The start entry would have installed it again at the next sign-in | lead |

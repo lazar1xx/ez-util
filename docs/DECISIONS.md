@@ -25,7 +25,7 @@ These are the owner's final choices. If another document says something differen
 | Modes | Safe, Gaming and Custom. |
 | Unproven tweaks | Custom only, marked "Unproven". |
 | Memory Integrity off | Custom only, with a small warning. |
-| Windows Update off | Custom only, with a warning. It stays off until the user turns it back on. No timed pause. |
+| Windows Update off | Custom only, with a warning. It stays off until the user turns it back on. No timed pause. Since December 24, 2026 it uses Windows Update Blocker by Sordum, the tool the owner uses himself. |
 | Edge, OneDrive and Copilot | Ticked by default and completely removed. "No questions asked": no extra pop-ups. The Review screen carries the Edge reminder. |
 | Files in OneDrive | Changed on December 24, 2026. An empty OneDrive is deleted fully. If there are files in it, the app says so, and moves them or lets the person do it, before OneDrive is fully deleted. |
 | Being blocked | The app says before it starts that Smart App Control or an antivirus may stop a step, so people know what to expect. |

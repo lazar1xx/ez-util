@@ -109,7 +109,7 @@ Few and quiet. All of it is off when Windows animations are off.
 
 | Where | Text |
 | --- | --- |
-| Windows Update off | Your PC will stop getting security fixes, and Microsoft Store downloads will stop working. This stays off until you turn it back on. |
+| Windows Update off | Your PC will stop getting security fixes, and Microsoft Store downloads can stop working. Turn it back on in Fix-it. Windows Update Blocker, a free tool by Sordum, is downloaded to lock it. Without that lock, other programs can turn it back on. |
 | Memory Integrity off | This can add a little FPS, but it makes it easier for harmful drivers to get in. |
 | Store apps in background off | This stops Phone Link and calendar alerts. |
 | Edge | Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick. |

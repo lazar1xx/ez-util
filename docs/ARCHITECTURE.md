@@ -34,7 +34,7 @@ Two global hashtables, both removed when the app closes.
 | `Get-EuUser` | `Sid`, `Root` (`HKCU:` or `Registry::HKEY_USERS\<sid>`), `Profile`, `LocalAppData`, `Same` |
 | `Resolve-EuPath <path>` | Turns `HKCU:\...` into the signed-in user's key |
 | `New-EuResult -Name -Status done/skipped/failed [-Detail] [-Group setting/app/clean/install/fix/restore] [-Restart] [-Id tweak id]` | One line of the outcome. `-Id` lets the last step read a setting back |
-| `Invoke-EuTweak -Id -Way Apply/Default` | Runs every action of one tweak, returns one result |
+| `Invoke-EuTweak -Id -Way Apply/Default` | Runs every action of one tweak, returns one result. For `windows-update` it takes the lock off first (`Unlock-EuUpdateService`) and puts it on last (`Invoke-EuUpdateBlocker`) |
 | `Test-EuTweak -Id -Way` | Reads back what was just written. Returns the names that do not match, or nothing |
 | `New-EuRestorePoint` | Makes and checks the point. Returns a result; `failed` when no new point with our name exists |
 | `New-EuPlan` | See below |

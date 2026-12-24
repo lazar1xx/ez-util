@@ -12,6 +12,6 @@ function Repair-EuUpdateDefault {
         New-EuResult -Name 'Update repair service' -Status done
     }
     catch {
-        New-EuResult -Name 'Update repair service' -Status skipped -Detail 'Windows keeps its update repair service locked, so that one was left as it was.'
+        New-EuResult -Name 'Update repair service' -Status skipped -Detail 'The update repair service refused the change, so that one was left as it was.'
     }
 }

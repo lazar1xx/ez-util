@@ -62,6 +62,15 @@ Read the section for your part before you write code. These come from reading Wi
 - When the app runs as administrator, some installers put the program in the administrator's profile. Confirm this for Discord and Brave.
 - Installs must still work when Windows Update is off. Microsoft Store installs will not, so say so for Copilot.
 
+## Windows Update Blocker
+
+- Sordum's website sometimes shows a "One moment, please" page instead of the file. The app then says so and goes on without the lock. Do not look for a way around that page, and do not take the file from another website: WinGet's copy did not match its own check either.
+- The lock is on the registry keys of the services. Windows itself answers "Access is denied" to `Set-Service`, `sc.exe` and `services.msc` until the lock is off.
+- With only its lock switched on, the tool leaves the keys inside a service (`Parameters`, `Security`) without any rights, so not even an administrator can read them, and makes Administrators the owner of the service key. `Repair-EuLock` and `Reset-EuKeyRight` put that right. With its own settings the tool does not do this.
+- A script block that is handed to another function sees that function's variables first. `$name` in `Unlock-EuUpdateService` was once overwritten that way.
+- `Get-Acl` cannot read a registry path in the form `-LiteralPath` in Windows PowerShell 5.1. Use `RegistryKey.GetAccessControl`.
+- Giving a key back to SYSTEM needs `SeRestorePrivilege`, and taking it needs `SeTakeOwnershipPrivilege`. Administrators have both, but switched off.
+
 ## Being blocked
 
 - Antivirus programs dislike scripts that remove apps or stop updates. Keep the code readable, never hide or encode it, and never turn protection off to get past it. If something is blocked, explain it and stop.
