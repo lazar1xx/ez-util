@@ -1,7 +1,14 @@
 # Runs every check in Windows PowerShell 5.1 on GitHub's Windows machines.
 # Writes report.txt and screenshots to -Out. Exit code 0 means everything passed.
 # On Linux it runs the checks that do not need Windows and skips the rest.
-param([string]$Out = 'out')
+# GitHub gives each part its own machine, so they run at the same time. Without -Part everything runs.
+param([string]$Out = 'out', [ValidateSet('', 'app', 'leftovers', 'edge', 'slow-apps', 'slow-repairs', 'slow-updates')][string]$Part = '')
+
+# The test files that have a part of their own. All others are in the part called app.
+$ownPart = @{
+    'leftovers' = 'Leftovers.Tests.ps1'; 'edge' = 'Zz.Edge.Tests.ps1'
+    'slow-apps' = 'Zz.SlowApps.Tests.ps1'; 'slow-repairs' = 'Zz.SlowRepairs.Tests.ps1'; 'slow-updates' = 'Zz.SlowUpdates.Tests.ps1'
+}
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -63,7 +70,7 @@ Check 'Other data files load' {
     }
 }
 
-if ($onWindows) {
+if ($onWindows -and $Part -in '', 'app') {
     Check 'A window can be drawn and saved as a picture' {
         Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
         [xml]$x = '<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="420" Height="120" Background="#0D0F12"><TextBlock Text="EZ Util test machine works" Foreground="#C9F24B" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>'
@@ -94,7 +101,35 @@ Check 'The app builds into one readable ASCII script' {
 }
 
 $pesterFiles = @(Get-ChildItem -Path $PSScriptRoot -Recurse -Filter '*.Tests.ps1')
-if ($pesterFiles.Count) {
+if ($Part -eq 'app') { $pesterFiles = @($pesterFiles | Where-Object { $ownPart.Values -notcontains $_.Name }) }
+elseif ($Part) {
+    $pesterFiles = @($pesterFiles | Where-Object { $_.Name -eq $ownPart[$Part] })
+    if (-not $pesterFiles.Count) { throw "There is no test file for the part $Part." }
+}
+if ($pesterFiles.Count -and -not $onWindows) {
+    # Nothing here changes the machine, so the files can run side by side. On Windows they run one by one.
+    Check 'Pester tests' {
+        $env:EZUTIL_NOTES = Join-Path $Out 'notes.txt'
+        $env:EZUTIL_OUT = $Out
+        $passed = 0; $skipped = 0; $bad = 0
+        $all = $pesterFiles | ForEach-Object -ThrottleLimit ([Environment]::ProcessorCount) -Parallel {
+            $command = 'Import-Module Pester -MinimumVersion 5.0; $r = Invoke-Pester -Path $env:EZUTIL_FILE -PassThru -Output None; ' +
+            '@{ P = $r.PassedCount; S = $r.SkippedCount; C = $r.FailedContainersCount; F = @($r.Failed | ForEach-Object { "$($_.ExpandedPath): $($_.ErrorRecord[0].Exception.Message)" }) } | ConvertTo-Json -Compress'
+            $text = & env "EZUTIL_FILE=$($_.FullName)" pwsh -NoProfile -Command $command 2>&1 | ForEach-Object { "$_" }
+            @{ Name = $_.Name; Text = @($text) }
+        }
+        foreach ($one in $all) {
+            $last = @($one.Text | Where-Object { $_ -like '{*"P":*' })
+            if (-not $last.Count) { $bad++; Say "      - $($one.Name) did not finish: $($one.Text -join ' ')"; continue }
+            $r = $last[-1] | ConvertFrom-Json
+            $passed += $r.P; $skipped += $r.S; $bad += $r.C + @($r.F).Count
+            foreach ($f in @($r.F)) { Say "      - $f" }
+        }
+        if ($bad) { throw "$bad failed, $passed passed" }
+        "$passed passed, $skipped skipped"
+    }
+}
+elseif ($pesterFiles.Count) {
     Check 'Pester tests' {
         if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version.Major -ge 5 })) {
             Install-Module Pester -MinimumVersion 5.0 -Force -SkipPublisherCheck -Scope CurrentUser
@@ -103,7 +138,7 @@ if ($pesterFiles.Count) {
         # Tests can leave a line for the report here.
         $env:EZUTIL_NOTES = Join-Path $Out 'notes.txt'
         $env:EZUTIL_OUT = $Out
-        $r = Invoke-Pester -Path $PSScriptRoot -PassThru -Output Detailed
+        $r = Invoke-Pester -Path @($pesterFiles | ForEach-Object { $_.FullName }) -PassThru -Output Detailed
         foreach ($t in $r.Skipped) {
             $why = ''
             if ($t.ErrorRecord) { $why = ': ' + ($t.ErrorRecord[0].Exception.Message -replace '^is skipped, because ') }
@@ -116,7 +151,7 @@ if ($pesterFiles.Count) {
     }
 }
 
-if ($onWindows) {
+if ($onWindows -and $Part -in '', 'app') {
     Check 'Every screen can be pictured' {
         $ErrorActionPreference = 'Continue'
         $text = & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File (Join-Path $PSScriptRoot 'screens.ps1') -Out $Out 2>&1 | ForEach-Object { "$_" }
