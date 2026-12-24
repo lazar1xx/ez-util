@@ -22,3 +22,5 @@ Choices the team made while building, newest first. The owner's own decisions ar
 | 2026-12-24 | On Windows 10 the app says it is for Windows 11 and stops | Nothing was tested there | lead |
 | 2026-12-24 | Deep clean no longer starts Windows' Disk Cleanup. It clears a short fixed list itself | Disk Cleanup hung for 20 minutes on both test machines. Its list also held files that can be pieces of personal files, and the graphics cache that keeps games smooth. Its card now says "Old error reports and crash files" | lead |
 | 2026-12-24 | The BITS service may be Manual or Automatic after Windows Update is back on | Windows sets it to Automatic by itself while downloads are waiting | lead |
+| 2026-12-24 | Turning Windows Update off looks at its services a second time at the end | On the server machine the update helper switched two of them back on seconds later. If Windows still does it after that, the app says so | lead |
+| 2026-12-24 | The source for "Forced HPET" is now overclockers.at (2018) | The old AnandTech link no longer opens, and its site sends old articles to its forum | lead |

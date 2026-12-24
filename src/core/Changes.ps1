@@ -51,6 +51,15 @@ function Invoke-EuTweak {
         catch { $errors += "$(Get-EuActionName $action): $($_.Exception.Message)" }
     }
 
+    # The update helper can switch a service back on until it is stopped itself. So look once more
+    # when everything else is off. The check after the job still decides whether it worked.
+    if ($Way -eq 'Apply' -and -not $global:Eu.Preview) {
+        foreach ($action in @($tweak.actions | Where-Object { $_.type -eq 'service' })) {
+            try { if (Test-EuServiceAction -Action $action -Way $Way) { [void](Invoke-EuServiceAction -Action $action -Way $Way) } }
+            catch { $errors += "$(Get-EuActionName $action): $($_.Exception.Message)" }
+        }
+    }
+
     if ($Id -eq 'mouse-acceleration' -and $worked) {
         $values = @{}
         foreach ($action in @($tweak.actions)) { $values[$action.name] = [int](Get-EuWanted -Action $action -Way $Way).Value }

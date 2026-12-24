@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 18:53 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 19:02 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -33,12 +33,12 @@ Next task: 5.10 results, link check, last reviews, morning report
 | 6.1 | Start tab | done | Text checked word for word against the data on both machines |
 | 6.2 | Apps tab and installs | working |  |
 | 6.3 | Fix-it tab | done | Every repair and "put back" button ran for real. "Restore points" opens Windows' own window and was not clicked |
-| 6.4 | Myths and Guides | working |  |
+| 6.4 | Myths and Guides | done | Every link was opened. One was dead and has a new source. Intel and TechPowerUp block robots, so those two need a look by a person |
 | 6.5 | Follow the Windows theme | done | Colors change with the theme on both machines |
 | 6.6 | Motion | done | No motion on `server`, where Windows animations are off |
 | 6.7 | Keyboard, screen readers, scaling | working |  |
 | 6.8 | Nothing left behind | done | The app was used from start to finish on both machines. Only the picked setting was left |
-| 7.1 | README | to do | |
+| 7.1 | README | done | Written, with pictures from `win11`. The start command works only after the owner makes the release |
 | 7.2 | License and credits | to do | |
 | 7.3 | Full safety review | to do | |
 | 7.4 | Full design review | to do | |

@@ -249,6 +249,19 @@ Describe 'Services and scheduled tasks' {
         Should -Invoke Disable-ScheduledTask -ParameterFilter { $TaskName -eq 'Other' } -Times 0 -Exactly
     }
 
+    It 'turns a service off once more when Windows switched it back on in the meantime' {
+        Mock Get-Service {
+            $type = 'Manual'
+            if ($script:sets -gt 1) { $type = 'Disabled' }
+            New-Object psobject -Property @{ Status = 'Running'; StartType = $type }
+        }
+        $script:sets = 0
+        Mock Set-Service { $script:sets++ }
+        (Invoke-EuTweak -Id 'usage-data').Status | Should -Be 'done'
+        $script:sets | Should -Be 2
+        @(Test-EuTweak -Id 'usage-data') | Should -Not -Contain 'DiagTrack'
+    }
+
     It 'treats a missing service and missing tasks as nothing to do' {
         Mock Get-Service { }
         Mock Get-ScheduledTask { }
