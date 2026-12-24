@@ -149,6 +149,54 @@ Describe 'Edge is left alone when no browser can be installed' {
     }
 }
 
+Describe 'Windows Update Blocker' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $script:base = New-TestFolder
+        # A stand-in for the real program, in a zip like the one from its makers.
+        Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+        New-TestFile (Join-Path $script:base (Join-Path 'in' (Join-Path 'Wub' 'Wub_x64.exe'))) 'the program'
+        $script:zip = Join-Path $script:base 'good.zip'
+        [IO.Compression.ZipFile]::CreateFromDirectory((Join-Path $script:base 'in'), $script:zip)
+        $script:exe = Join-Path $script:base (Join-Path 'in' (Join-Path 'Wub' 'Wub_x64.exe'))
+        $script:info = @{ Url = 'https://example.invalid/'; File = 'Wub_x64.exe'; Size = (Get-Item $script:exe).Length; Hash = (Get-FileHash $script:exe).Hash }
+        Mock Get-EuBlockerInfo { $script:info }
+        $script:work = Join-Path $script:base 'work'
+        Mock New-EuGuardedFolder { (New-Item -ItemType Directory -Path $script:work).FullName }
+        Mock Invoke-WebRequest { Copy-Item -LiteralPath $script:zip -Destination $OutFile }
+        Mock Invoke-EuTool { }
+    }
+    AfterEach { Remove-Item -LiteralPath $script:base -Recurse -Force }
+
+    It 'starts only the version that was tested, and leaves nothing behind' {
+        Invoke-EuUpdateBlocker | Should -BeNullOrEmpty
+        Should -Invoke Invoke-EuTool -Times 1 -Exactly -ParameterFilter { $File -like '*Wub_x64.exe' -and "$Arguments" -eq '/D /P' }
+        Test-Path $script:work | Should -BeFalse
+    }
+
+    It 'never starts another version' {
+        $script:info.Hash = '0' * 64
+        Invoke-EuUpdateBlocker | Should -BeLike '*not the version this app knows*'
+        Should -Invoke Invoke-EuTool -Times 0 -Exactly
+        Test-Path $script:work | Should -BeFalse
+    }
+
+    It 'says so when the website gives a page instead of the file' {
+        Mock Invoke-WebRequest { [IO.File]::WriteAllText($OutFile, '<html>One moment, please...</html>') }
+        Invoke-EuUpdateBlocker | Should -Be 'its website did not give the file'
+        Mock Invoke-WebRequest { throw 'no network' }
+        Invoke-EuUpdateBlocker | Should -Be 'its website could not be reached'
+        Should -Invoke Invoke-EuTool -Times 0 -Exactly
+    }
+
+    It 'downloads nothing in a preview' {
+        $global:Eu.Preview = $true
+        Invoke-EuUpdateBlocker | Should -BeNullOrEmpty
+        Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+    }
+}
+
 Describe 'Being blocked by Windows or an antivirus' {
     It 'names <Who> for error <Code>' -ForEach @(
         @{ Code = 4551; Who = 'Smart App Control' }
