@@ -3,8 +3,18 @@
 function Get-EuAdapter {
     param([switch]$Up)
     $all = @(Get-NetAdapter -Physical -ErrorAction Stop)
-    if ($Up) { $all = @($all | Where-Object { $_.Status -eq 'Up' }) }
+    if ($Up) { $all = @($all | Where-Object { $_.Status -eq 'Up' -and (Test-EuAdapterDns $_) }) }
     $all
+}
+
+# An adapter can be up without a connection of its own, for example when it is part of a network bridge.
+function Test-EuAdapterDns {
+    param($Adapter)
+    try { [void](Get-DnsClientServerAddress -InterfaceIndex $Adapter.InterfaceIndex -AddressFamily IPv4 -ErrorAction Stop); $true }
+    catch {
+        if ($_.CategoryInfo.Category -ne 'ObjectNotFound') { throw }
+        $false
+    }
 }
 
 function Invoke-EuDnsAction {

@@ -228,7 +228,7 @@ Describe 'Services and scheduled tasks' {
         Mock Get-Service { New-Object psobject -Property @{ Status = 'Running'; StartType = 'Disabled' } }
         Mock Get-ScheduledTask {
             foreach ($name in 'Consolidator', 'UsbCeip', 'Microsoft Compatibility Appraiser', 'Other') {
-                New-Object psobject -Property @{ TaskName = $name; TaskPath = $TaskPath; State = 'Disabled' }
+                New-Object psobject -Property @{ TaskName = $name; TaskPath = "$TaskPath"; State = 'Disabled' }
             }
         }
     }
@@ -262,7 +262,7 @@ Describe 'Services and scheduled tasks' {
         $result = Invoke-EuTweak -Id 'usage-data'
         $result.Status | Should -Be 'done'
         $result.Detail | Should -BeLike '*UsbCeip*'
-        Mock Get-ScheduledTask { New-Object psobject -Property @{ TaskName = 'UsbCeip'; TaskPath = $TaskPath; State = 'Ready' } }
+        Mock Get-ScheduledTask { New-Object psobject -Property @{ TaskName = 'UsbCeip'; TaskPath = "$TaskPath"; State = 'Ready' } }
         Mock Test-EuRegistryAction { }
         @(Test-EuTweak -Id 'usage-data') | Should -Not -Contain 'UsbCeip'
     }
