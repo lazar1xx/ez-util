@@ -345,6 +345,27 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
             }
         }
 
+        # Service "Running" is left out: Windows starts and stops these by itself.
+        function Compare-FirstState($before, $after) {
+            for ($i = 0; $i -lt @($before).Count; $i++) {
+                $b = @($before)[$i]; $a = @($after)[$i]
+                switch ($b.Type) {
+                    'registry' { $x = "$($b.Old.Exists) $($b.Old.Value)"; $y = "$($a.Old.Exists) $($a.Old.Value)" }
+                    'service' { $x = $b.Startup; $y = $a.Startup }
+                    'task' { $x = "off=$($b.Off)"; $y = "off=$($a.Off)" }
+                    'powercfg' { $x = "$($b.Old.AC) $($b.Old.DC)"; $y = "$($a.Old.AC) $($a.Old.DC)" }
+                    'dns' { $x = "$($b.Addresses)"; $y = "$($a.Addresses)" }
+                    default { $x = $b.Value; $y = $a.Value }
+                }
+                if ($x -ne $y) { "$($b.Name) was '$x', now '$y'" }
+            }
+        }
+
+        function Add-ReportNote([string]$text) {
+            Write-Host $text
+            if ($env:EASYUTIL_NOTES) { Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value $text }
+        }
+
         function Restore-FirstState($saved) {
             foreach ($s in @($saved)) {
                 switch ($s.Type) {
@@ -381,10 +402,9 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
         }
     }
 
-    # game-mode: registry. windowed-games: list item. usage-data: service and task.
+    # Every tweak in the data, so a new one can never be left out.
     It 'goes on, checks, goes back to the default, checks, and ends as it began: <Id>' -ForEach @(
-        @{ Id = 'game-mode' }, @{ Id = 'mouse-acceleration' }, @{ Id = 'windowed-games' }, @{ Id = 'usage-data' },
-        @{ Id = 'usb-power-saving' }, @{ Id = 'custom-dns' }, @{ Id = 'network-adapter' }
+        ((Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) 'config/tweaks.json') -Raw | ConvertFrom-Json).tweaks | ForEach-Object { @{ Id = $_.id } })
     ) {
         $tweak = Get-EuTweak -Id $Id
         $type = @($tweak.actions)[0].type
@@ -411,7 +431,11 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
                 $result.Status | Should -Be 'done' -Because $result.Detail
                 @(Test-EuTweak -Id $Id -Way $way) | Should -BeNullOrEmpty
             }
+            # A test machine is not always at the Windows default to begin with, so this is noted, not judged.
+            $other = @(Compare-FirstState $first @(Save-FirstState $tweak))
+            if ($other.Count) { Add-ReportNote "$Id : after going back, this machine differs from how it started: $($other -join '; ')" }
         }
         finally { Restore-FirstState $first }
+        @(Compare-FirstState $first @(Save-FirstState $tweak)) | Should -BeNullOrEmpty -Because 'the test must leave the machine as it was'
     }
 }

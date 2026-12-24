@@ -58,7 +58,8 @@ function Invoke-EuWrite {
         [Parameter(Mandatory = $true)][string]$Target,
         [scriptblock]$Do
     )
-    if ($global:Eu.Restore -eq 'none' -and $Kind -ne 'restore' -and $Kind -ne 'scan') {
+    # These three change no settings: making the point itself, a virus scan, and restarting the PC.
+    if ($global:Eu.Restore -eq 'none' -and @('restore', 'scan', 'restart') -notcontains $Kind) {
         throw "Nothing may change before a restore point is made. Stopped before: $Target"
     }
     [void]$global:Eu.Writes.Add((New-Object psobject -Property @{ Kind = $Kind; Target = $Target }))

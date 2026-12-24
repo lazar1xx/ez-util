@@ -100,7 +100,16 @@ if ($pesterFiles.Count) {
             Install-Module Pester -MinimumVersion 5.0 -Force -SkipPublisherCheck -Scope CurrentUser
         }
         Import-Module Pester -MinimumVersion 5.0
+        # Tests can leave a line for the report here.
+        $env:EASYUTIL_NOTES = Join-Path $Out 'notes.txt'
+        $env:EASYUTIL_OUT = $Out
         $r = Invoke-Pester -Path $PSScriptRoot -PassThru -Output Detailed
+        foreach ($t in $r.Skipped) {
+            $why = ''
+            if ($t.ErrorRecord) { $why = ': ' + ($t.ErrorRecord[0].Exception.Message -replace '^is skipped, because ') }
+            Say "      skipped - $($t.ExpandedPath)$why"
+        }
+        if (Test-Path -LiteralPath $env:EASYUTIL_NOTES) { foreach ($n in (Get-Content -LiteralPath $env:EASYUTIL_NOTES)) { Say "      note - $n" } }
         foreach ($t in $r.Failed) { Say "      - $($t.ExpandedPath): $($t.ErrorRecord[0].Exception.Message)" }
         if ($r.FailedCount -or $r.FailedContainersCount) { throw "$($r.FailedCount) of $($r.TotalCount) failed" }
         "$($r.PassedCount) passed, $($r.SkippedCount) skipped"

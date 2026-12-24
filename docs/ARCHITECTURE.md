@@ -29,7 +29,7 @@ Two global hashtables, both removed when the app closes.
 | `Initialize-Eu` | Fills `$global:Eu` |
 | `Get-EuData <tweaks/apps/debloat/repairs/content>` | The parsed JSON |
 | `Get-EuXaml <name>` | The XAML text, for example `Window`, `Controls`, `Theme.Dark` |
-| `Invoke-EuWrite -Kind -Target -Do {}` | **The only place that changes Windows.** Records `Kind` and `Target` in `Eu.Writes`. In Preview it stops there. It refuses while `Eu.Restore` is `none`, except for `-Kind restore` and `-Kind scan` |
+| `Invoke-EuWrite -Kind -Target -Do {}` | **The only place that changes Windows.** Records `Kind` and `Target` in `Eu.Writes`. In Preview it stops there. It refuses while `Eu.Restore` is `none`, except for `-Kind restore`, `scan` and `restart` |
 | `Invoke-EuNative -File -Arguments [-Ok 0,3010] [-Target text] [-Kind native]` | Runs a tool through `Invoke-EuWrite`, throws with the exit code when it is not in `-Ok`, returns the exit code and output |
 | `Get-EuUser` | `Sid`, `Root` (`HKCU:` or `Registry::HKEY_USERS\<sid>`), `Profile`, `LocalAppData`, `Same` |
 | `Resolve-EuPath <path>` | Turns `HKCU:\...` into the signed-in user's key |
