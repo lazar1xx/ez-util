@@ -155,7 +155,8 @@ This matches how WinUtil does it. A “Turn updates back on” button reverses e
 | Action | How |
 | --- | --- |
 | Temp files | Clear the user and Windows temp folders, skipping files in use |
-| Old Windows files | Disk Cleanup, then `Dism /Online /Cleanup-Image /StartComponentCleanup`. Leave out `/ResetBase`, which stops people uninstalling updates |
+| Leftover system files | Windows Error Reporting folders, crash files (`*.dmp`) and `Delete-DeliveryOptimizationCache`. Disk Cleanup itself is not used: it finishes but [stays open until the mouse moves](https://learn.microsoft.com/en-us/answers/questions/2197296/disk-cleanup-(cleanmgr)-wont-close-at-end-until-th) |
+| Old Windows files | `Dism /Online /Cleanup-Image /StartComponentCleanup`. Leave out `/ResetBase`, which stops people uninstalling updates |
 | Repair Windows files | `Dism /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow` |
 | Reset the network | Reset Winsock and TCP/IP, then clear the DNS cache. Warn that custom network settings are lost |
 | Reset Windows Update | Restart its services and clear its download folder |

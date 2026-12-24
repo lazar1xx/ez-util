@@ -1,1 +1,81 @@
-# ez-util
+# Easy Util
+
+A free, open source app that cleans up a Windows 11 PC and gets it ready for gaming. You see everything it will do before it does it, and you can go back.
+
+![The Optimize tab](docs/pictures/optimize.png)
+
+> **Preview.** Easy Util was tested on GitHub's Windows machines, not yet on many real PCs. Read [What is not tested](#what-is-not-tested) first.
+
+## Start it
+
+1. Right-click the Start button and pick **Terminal (Admin)** or **Windows PowerShell (Admin)**.
+2. Paste this line and press Enter:
+
+```powershell
+irm https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/easy-util.ps1 | iex
+```
+
+A window opens. The black PowerShell window stays open behind it. Leave that one alone until you are done.
+
+This line works once the preview is on the [releases page](https://github.com/lazardmedenica-tech/ez-util/releases). There is nothing to install, and nothing stays on your PC when you close it.
+
+## What it does
+
+| Tab | What it is for |
+| --- | --- |
+| Start | Eight things to check on your PC first, such as your screen's refresh rate |
+| Optimize | Settings for games, privacy, updates and slow PCs. Pick Safe, Gaming or Custom |
+| Debloat | Removes apps you don't use. You choose which |
+| Cleanup | Clears temp files, the Recycle Bin and old update files |
+| Apps | Installs Steam, Discord, Chrome and other favorites |
+| Fix-it | Repairs Windows, updates, the network and app installs, and puts things back |
+| Myths | Tweaks that do nothing or cause harm |
+| Guides | Short help for the things only you can do |
+
+Easy Util does not promise more FPS. Where there is a published test, the app shows the result. Tweaks without a good test are marked "Unproven", and nothing picks them for you.
+
+## What it changes
+
+- **Only what you pick.** The Review screen lists everything before it starts.
+- **A restore point comes first.** If Windows can't make one, the app stops and asks you.
+- **Edge, OneDrive and Copilot are ticked on the Debloat tab.** Untick what you want to keep. Chrome or Brave goes in before Edge is removed.
+- **OneDrive:** Desktop, Documents and Pictures are copied back to your PC first. If one file can't be copied, OneDrive stays. Everything else stays in your old OneDrive folder, so keep that folder.
+- **It never touches** Microsoft Defender's settings, the firewall, Secure Boot, TPM, anti-cheat, Game Bar or the Microsoft Store.
+- **It does not scan your PC, send anything or save anything.** It only downloads the apps and repair files you ask for.
+
+The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources behind them in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+![The Review screen](docs/pictures/review.png)
+
+## How to go back
+
+- **One setting:** open Optimize, then Custom, switch to **Windows default**, pick the setting and apply.
+- **Edge, OneDrive, Copilot or Windows Update:** use **Put things back** in Fix-it.
+- **Other apps:** install them again from the Microsoft Store. What you saved inside a removed app does not come back.
+- **All settings:** open **Restore points** in Fix-it and pick the one called Easy Util.
+
+## If Windows blocks it
+
+- **Smart App Control** can block scripts that are not signed, and Easy Util is not signed yet. The app never turns this off. If it blocks Easy Util, Easy Util will not run on that PC for now.
+- **Your antivirus** may warn you, because the app removes programs and changes settings. Every line of the script can be read, and nothing is hidden or encoded. If you are not sure, don't run it.
+- **On a work or school PC**, ask whoever looks after it first.
+
+## What is not tested
+
+Every setting was turned on and back again on a real Windows 11 machine and a Windows Server machine, except the network adapter one. Removing and putting back Edge, OneDrive and Copilot, Cleanup, and the Fix-it repairs were run for real as well. These parts still need a real PC:
+
+- OneDrive with a signed-in account and files that are only online. The test machines have no account.
+- The network adapter tweak. No test machine has the right adapter.
+- What games gain. Easy Util shows published tests, not its own.
+- PCs where someone else types the administrator password.
+- Antivirus programs other than Microsoft Defender.
+
+## Found a problem?
+
+[Open an issue](https://github.com/lazardmedenica-tech/ez-util/issues) and say which button you pressed and what the last screen said.
+
+## For developers
+
+`build.ps1` joins `src/` and `config/` into one script, `dist/easy-util.ps1`. Tests run with `tests/run.ps1`. Start with [CLAUDE.md](CLAUDE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Easy Util is under the [MIT License](LICENSE). Work by others is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

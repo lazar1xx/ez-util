@@ -71,15 +71,11 @@ Describe 'Preview records every change and reads nothing' {
         (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'skipped'
     }
 
-    It 'keeps out of the folders where pieces of personal files can be' {
-        foreach ($name in 'Upgrade Discarded Files', 'Old ChkDsk Files') { Get-EuDiskCleanupList | Should -Not -Contain $name }
-    }
-
     It 'never adds ResetBase and never cleans Downloads or the Recycle Bin' {
         $null = Invoke-EuCleanup -Id 'old-updates'
         $null = Invoke-EuCleanup -Id 'system-files'
         $all = ($global:Eu.Writes | ForEach-Object { $_.Target }) -join "`n"
-        $all | Should -Not -Match 'ResetBase|DownloadsFolder|Recycle Bin|Defender|Previous Installations'
+        $all | Should -Not -Match 'ResetBase|Downloads|Recycle Bin|Defender|Windows\.old|cleanmgr'
     }
 }
 
@@ -286,6 +282,17 @@ Describe 'Clearing a folder' {
         Test-Path (Join-Path $base (Join-Path 'Downloads' 'keep.txt')) | Should -BeTrue
 
         [IO.Directory]::Delete((Join-Path $temp 'link'))
+        Remove-Item -LiteralPath $base -Recurse -Force
+    }
+
+    It 'takes only the files it was asked for, and leaves the folders' {
+        Initialize-Eu
+        $base = New-TestFolder
+        New-TestFile (Join-Path $base (Join-Path 'deep' 'crash.dmp')) ('x' * 50)
+        New-TestFile (Join-Path $base (Join-Path 'deep' 'notes.txt')) 'keep'
+        Clear-EuFolder -Path $base -Only '*.dmp' | Should -Be 50
+        Test-Path (Join-Path $base (Join-Path 'deep' 'crash.dmp')) | Should -BeFalse
+        Test-Path (Join-Path $base (Join-Path 'deep' 'notes.txt')) | Should -BeTrue
         Remove-Item -LiteralPath $base -Recurse -Force
     }
 }

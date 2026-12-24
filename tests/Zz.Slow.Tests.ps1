@@ -82,11 +82,13 @@ Describe 'Deep clean and repairs for real' -Skip:(-not $slow) {
     BeforeEach { Initialize-Eu; $global:Eu.Restore = 'declined' }
 
     It 'resets Windows Update and starts its services again' {
-        $was = @(Get-Service -Name BITS, wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" })
+        # BITS is left out: Windows sets it to start by itself for as long as downloads are waiting.
+        $was = @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" })
         $result = Invoke-Timed 'Reset Windows Update' { Invoke-EuRepair -Id 'reset-update' }
         $result.Status | Should -Be 'done' -Because $result.Detail
         (Get-Service -Name cryptsvc).Status | Should -Be 'Running'
-        @(Get-Service -Name BITS, wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" }) | Should -Be $was
+        @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" }) | Should -Be $was
+        (Get-Service -Name BITS).StartType | Should -Not -Be 'Disabled'
     }
     It 'repairs app installs, and leaves no module behind' {
         $module = "$env:ProgramFiles\WindowsPowerShell\Modules\Microsoft.WinGet.Client"
@@ -101,12 +103,6 @@ Describe 'Deep clean and repairs for real' -Skip:(-not $slow) {
         $wanted = 'skipped'
         if (Test-EuDefenderReady) { $wanted = 'done' }
         $result.Status | Should -Be $wanted -Because $result.Detail
-    }
-    It 'runs Disk Cleanup and takes its marks away' {
-        $result = Invoke-Timed 'Deep clean, system files' { Invoke-EuCleanup -Id 'system-files' }
-        $result.Status | Should -BeIn 'done', 'skipped' -Because $result.Detail
-        $base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
-        @(Get-ChildItem -LiteralPath $base | Where-Object { @($_.GetValueNames()) -contains 'StateFlags0777' }).Count | Should -Be 0
     }
     It 'clears old update files' {
         $result = Invoke-Timed 'Deep clean, old updates' { Invoke-EuCleanup -Id 'old-updates' }

@@ -54,7 +54,7 @@ Read the section for your part before you write code. These come from reading Wi
 - **OneDrive** can hold the only copy of someone's Desktop, Documents and Pictures. Copy, never move. If one file fails, stop and change nothing. An online-only file can look normal but have no data on the PC.
 - **Apps:** use `Remove-AppxPackage -AllUsers` and `Remove-AppxProvisionedPackage -Online`. A missing app is a skip, not an error.
 - `DISM /StartComponentCleanup` is fine. Never add `/ResetBase`.
-- Disk Cleanup's preset lives in the registry. Remove those values afterward, and never tick Downloads.
+- Do not start Disk Cleanup. It does its work but stays open until the mouse moves, 20 minutes long on both test machines.
 
 ## Installing things
 

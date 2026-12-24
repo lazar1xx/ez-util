@@ -142,6 +142,26 @@ Describe 'Clearing a fake temp folder' -Skip:(-not $onTestMachine) {
     }
 }
 
+Describe 'Leftover system files for real' -Skip:(-not $onTestMachine) {
+    It 'clears error reports and crash files, and nothing next to them' {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $report = "$env:ProgramData\Microsoft\Windows\WER\ReportArchive\easyutiltest"
+        $crash = "$env:SystemRoot\Minidump"
+        $had = Test-Path -LiteralPath $crash
+        New-TestFile "$report\Report.wer" 'x'
+        New-TestFile "$crash\easyutiltest.dmp" 'x'
+        New-TestFile "$crash\easyutiltest.txt" 'keep'
+        $result = Invoke-EuCleanup -Id 'system-files'
+        $result.Status | Should -Be 'done' -Because $result.Detail
+        Test-Path -LiteralPath $report | Should -BeFalse
+        Test-Path -LiteralPath "$crash\easyutiltest.dmp" | Should -BeFalse
+        Test-Path -LiteralPath "$crash\easyutiltest.txt" | Should -BeTrue
+        Remove-Item -LiteralPath "$crash\easyutiltest.txt" -Force
+        if (-not $had) { Remove-Item -LiteralPath $crash -Force }
+    }
+}
+
 Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
     BeforeEach {
         Initialize-Eu

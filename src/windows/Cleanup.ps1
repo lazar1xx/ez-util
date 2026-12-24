@@ -10,10 +10,12 @@ function Format-EuSize {
 
 # Empties a folder but keeps the folder itself. Files in use stay. Links and junctions are never
 # entered or touched. Anything created or changed after -Before stays, since it may be ours.
+# With -Only, just the files with such a name go, and every folder stays.
 function Clear-EuFolder {
     param(
         [Parameter(Mandatory = $true)][string]$Path,
-        [datetime]$Before = [datetime]::MaxValue
+        [datetime]$Before = [datetime]::MaxValue,
+        [string]$Only = ''
     )
     $freed = [long]0
     if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return $freed }
@@ -36,6 +38,7 @@ function Clear-EuFolder {
                 $folders.Add($item)
                 continue
             }
+            if ($Only -and $item.Name -notlike $Only) { continue }
             if ($item.LastWriteTime -ge $Before -or $item.CreationTime -ge $Before) { continue }
             try {
                 $size = $item.Length
@@ -46,6 +49,7 @@ function Clear-EuFolder {
             catch { Write-Verbose "In use: $($item.Name)" }
         }
     }
+    if ($Only) { return $freed }
     # Deepest first. Delete() without "recursive" only removes an empty folder.
     for ($i = $folders.Count - 1; $i -ge 0; $i--) {
         if ($folders[$i].CreationTime -ge $Before) { continue }
@@ -109,58 +113,42 @@ function Clear-EuOldUpdate {
     New-EuResult -Name $Name -Status done -Group clean
 }
 
-# What Disk Cleanup may remove. Downloads, the Recycle Bin, old Windows installs,
-# drivers and Defender files are not on this list. Neither are "Upgrade Discarded Files" and
-# "Old ChkDsk Files": those can hold pieces of someone's own files.
-function Get-EuDiskCleanupList {
-    'Active Setup Temp Folders', 'D3D Shader Cache', 'Delivery Optimization Files', 'Downloaded Program Files',
-    'Internet Cache Files', 'Setup Log Files', 'System error memory dump files',
-    'System error minidump files', 'Temporary Setup Files', 'Thumbnail Cache', 'Update Cleanup',
-    'Windows Error Reporting Files', 'Windows Upgrade Log Files'
-}
-
+# Old error reports, crash files, and update files kept for other PCs. Windows makes all of these
+# again when it needs them. This does not start Disk Cleanup: that program does its work but often
+# stays open until someone moves the mouse (tested on both machines).
 function Clear-EuSystemFile {
     param([string]$Name)
-    $number = 777
-    $flag = 'StateFlags0777'
-    $base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
-    $tool = Get-EuSystemTool 'cleanmgr.exe'
-    $handlers = @(Get-EuDiskCleanupList)
-    if (-not $global:Eu.Preview) {
-        if (-not (Test-Path -LiteralPath $tool)) { return New-EuResult -Name $Name -Status skipped -Group clean -Detail 'Disk Cleanup is not on this PC.' }
-        $handlers = @($handlers | Where-Object { Test-Path -LiteralPath "$base\$_" })
-        if (-not $handlers.Count) { return New-EuResult -Name $Name -Status skipped -Group clean -Detail 'Disk Cleanup has nothing to offer on this PC.' }
+    $user = Get-EuUser
+    $reports = foreach ($base in "$env:ProgramData\Microsoft\Windows\WER", "$($user.LocalAppData)\Microsoft\Windows\WER") {
+        "$base\ReportArchive"
+        "$base\ReportQueue"
     }
+    $crashes = "$env:SystemRoot\Minidump", "$env:SystemRoot\LiveKernelReports"
+    $big = "$env:SystemRoot\MEMORY.DMP"
+
     $drive = "$env:SystemDrive\"
     $free = [long]0
-    try {
-        # A value left from before would make Disk Cleanup remove something we did not choose.
-        if (-not $global:Eu.Preview) { Remove-EuDiskPreset -Base $base -Flag $flag }
-        foreach ($handler in $handlers) { Set-EuRegistryValue -Path "$base\$handler" -Name $flag -Value 2 -ValueKind DWord }
-        if (-not $global:Eu.Preview) { $free = Get-EuFreeSpace $drive }
-        $run = Invoke-EuTool -File $tool -Arguments "/sagerun:$number" -Kind cleanup -ShowWindow -AnyExit -ExpectSec 300 -TimeoutSec 1200
-    }
-    finally {
-        if ($global:Eu.Preview) {
-            foreach ($handler in $handlers) { Remove-EuRegistryValue -Path "$base\$handler" -Name $flag }
+    if (-not $global:Eu.Preview) { $free = Get-EuFreeSpace $drive }
+    foreach ($folder in $reports) { [void](Invoke-EuWrite -Kind cleanup -Target $folder -Do { Clear-EuFolder -Path $folder }) }
+    foreach ($folder in $crashes) { [void](Invoke-EuWrite -Kind cleanup -Target "$folder\*.dmp" -Do { Clear-EuFolder -Path $folder -Only '*.dmp' }) }
+    Invoke-EuWrite -Kind cleanup -Target $big -Do {
+        if (Test-Path -LiteralPath $big -PathType Leaf) {
+            try { Remove-Item -LiteralPath $big -Force -ErrorAction Stop }
+            catch { Write-Verbose "In use: $big" }
         }
-        else { Remove-EuDiskPreset -Base $base -Flag $flag }
     }
-    if ($run.TimedOut) { return New-EuResult -Name $Name -Status failed -Group clean -Detail 'Disk Cleanup took too long and was stopped.' }
-    if ($run.ExitCode -ne 0) { return New-EuResult -Name $Name -Status failed -Group clean -Detail "Disk Cleanup stopped with code $($run.ExitCode)." }
+    Set-EuProgress -Part 0.5
+    $problem = ''
+    try {
+        Invoke-EuWrite -Kind cleanup -Target 'update files kept for other PCs' -Do {
+            Delete-DeliveryOptimizationCache -Force -ErrorAction Stop | Out-Null
+        }
+    }
+    catch { $problem = 'Windows kept its shared update files. The rest was cleared.' }
+    if ($problem) { return New-EuResult -Name $Name -Status failed -Group clean -Detail $problem }
     $detail = ''
     if (-not $global:Eu.Preview) { $detail = "Freed $(Format-EuSize ([math]::Max([long]0, (Get-EuFreeSpace $drive) - $free)))." }
     New-EuResult -Name $Name -Status done -Group clean -Detail $detail
-}
-
-# Takes our preset out of every Disk Cleanup entry.
-function Remove-EuDiskPreset {
-    param([string]$Base, [string]$Flag)
-    foreach ($key in @(Get-ChildItem -LiteralPath $Base -ErrorAction Stop)) {
-        if (@($key.GetValueNames()) -contains $Flag) {
-            Remove-EuRegistryValue -Path "$Base\$($key.PSChildName)" -Name $Flag
-        }
-    }
 }
 
 function Invoke-EuCleanup {

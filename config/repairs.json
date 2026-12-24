@@ -150,10 +150,10 @@
       {
         "id": "system-files",
         "name": "Leftover system files",
-        "note": "The same files Disk Cleanup removes",
+        "note": "Old error reports and crash files",
         "button": "",
         "how": [
-          "Disk Cleanup (cleanmgr) with a preset. Never tick Downloads or the Recycle Bin. Remove the preset values from the registry afterward"
+          "Clear the Windows Error Reporting folders, *.dmp in Minidump and LiveKernelReports, MEMORY.DMP, and Delete-DeliveryOptimizationCache. No Disk Cleanup: it can stay open until the mouse moves"
         ],
         "ticked": false
       }

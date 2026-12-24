@@ -478,7 +478,7 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
             if ($other.Count) { Add-ReportNote "$Id : after going back, this machine differs from how it started: $($other -join '; ')" }
         }
         finally { Restore-FirstState $first }
-        $own = @($tweak.actions | ForEach-Object { $_.windowsDecides } | Where-Object { $_ })
+        $own = @(foreach ($a in $tweak.actions) { if ($a.windowsDecides -is [bool]) { $a.name } else { $a.windowsDecides } }) | Where-Object { $_ }
         @(Compare-FirstState $first @(Save-FirstState $tweak) | Where-Object { $own -notcontains ($_ -replace " was '.*$") }) |
             Should -BeNullOrEmpty -Because 'the test must leave the machine as it was'
     }

@@ -794,6 +794,7 @@
         {
           "type": "service",
           "name": "BITS",
+          "windowsDecides": true,
           "apply": "Disabled",
           "stop": true,
           "default": {
@@ -887,7 +888,7 @@
           "default": "Enabled"
         }
       ],
-      "buildNote": "The \"Windows default\" switch and the Fix-it button \"Windows Update, Turn on\" run the same code. Turning updates back on also sets WaaSMedicSvc Start to 3 if another tool changed it. Some tasks belong to SYSTEM and may refuse; report them, do not fail the whole job. Tasks listed in normallyOff are off on a normal PC, so the Windows default leaves them off. Windows switches the tasks in windowsDecides on and off by itself: the Windows default turns them on, and does not call it a problem when Windows turns them off again."
+      "buildNote": "The \"Windows default\" switch and the Fix-it button \"Windows Update, Turn on\" run the same code. Turning updates back on also sets WaaSMedicSvc Start to 3 if another tool changed it. Some tasks belong to SYSTEM and may refuse; report them, do not fail the whole job. Tasks listed in normallyOff are off on a normal PC, so the Windows default leaves them off. Windows switches the tasks and the service marked windowsDecides by itself: the Windows default turns them on, and does not call it a problem when Windows turns them off again."
     },
     {
       "id": "startup-delay",

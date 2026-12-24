@@ -35,5 +35,7 @@ function Test-EuServiceAction {
     $startup = $Action.apply
     if ($Way -ne 'Apply') { $startup = $Action.default.startup }
     $service = Get-EuService -Name $Action.name
+    # Windows sets some services to start by themselves for as long as they have work waiting.
+    if ($service -and $Way -ne 'Apply' -and $Action.windowsDecides -and [string]$service.StartType -ne 'Disabled') { return }
     if ($service -and [string]$service.StartType -ne $startup) { $Action.name }
 }
