@@ -216,8 +216,9 @@ function New-EuCheck {
     $c
 }
 
-# Page title with the quiet line under it.
+# Page title with the quiet line under it. A short window has no room for that line on the tabs.
 function New-EuPageHeading([string]$Title, [string]$Text) {
+    if ($global:EuUi.Short -and $global:EuUi.View -eq 'tab') { return New-EuHeading (ConvertTo-EuText $Title) -Size 24 -Line 30 -Tracking -0.01 }
     New-EuStack -Gap 4 -Children @(
         (New-EuHeading (ConvertTo-EuText $Title) -Size 30 -Line 36 -Tracking -0.01),
         (New-EuText (ConvertTo-EuText $Text) -Line 22 -Color sub -Margin '0,-2,0,2')
@@ -231,6 +232,10 @@ function New-EuPage {
     for ($i = 0; $i -lt $Children.Count - 1; $i++) { $rows += 'Auto' }
     $rows += '*'
     $g = New-EuGrid -Columns '*' -Rows $rows
+    if ($global:EuUi.Short) {
+        $Margin = $Margin -replace ',24,', ',16,'
+        $Gap = [Math]::Min($Gap, 12)
+    }
     $g.Margin = $Margin
     for ($i = 0; $i -lt $Children.Count; $i++) {
         if ($i) { $m = $Children[$i].Margin; $m.Top = $m.Top + $Gap; $Children[$i].Margin = $m }

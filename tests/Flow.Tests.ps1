@@ -109,6 +109,30 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
         Set-EuView -View tab -Tab Optimize
     }
 
+    It 'fits a small laptop screen without scrolling to the last choice' {
+        $global:EuUi.Mode = 'Gaming'
+        Set-EuView -View tab -Tab Optimize
+        foreach ($size in @(1040, 700), @(940, 620), @(1092, 566)) {
+            $script:window.Width = $size[0]
+            $script:window.Height = $size[1]
+            Step-Ui
+            $ui = $global:EuUi
+            $ui.Short | Should -Be ($size[1] -lt 700)
+            if (-not $ui.Short) { continue }
+            foreach ($control in $ui.Ids['tweak|Debloat Windows'], $ui.FootGo, $ui.TabButtons['Guides'].Button) {
+                $bottom = $control.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, $control.ActualHeight)).Y
+                $bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because "$($size -join ' x ') $($control.Uid)"
+            }
+            $row = $ui.Ids['tweak|Debloat Windows']
+            $end = $row.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, $row.ActualHeight)).Y
+            $foot = $ui.Foot.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, 0)).Y
+            $end | Should -BeLessOrEqual ($foot + 1) -Because "$($size -join ' x ')"
+        }
+        $script:window.Width = 1040
+        $script:window.Height = 700
+        Step-Ui
+    }
+
     It 'swaps every color with the theme' {
         Set-EuView -View tab -Tab Start
         Set-EuTheme Light

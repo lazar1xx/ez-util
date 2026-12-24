@@ -96,6 +96,47 @@ Describe 'The build script' {
     }
 }
 
+Describe 'Fitting any screen' {
+    It 'draws the design as it is at its own size' {
+        $fit = Get-EuFit 1040 700
+        $fit.Scale | Should -Be 1
+        $fit.Short | Should -BeFalse
+    }
+    It 'draws a <Width> x <Height> window at <Scale>, short: <Short>' -ForEach @(
+        @{ Width = 940; Height = 620; Scale = 1; Short = $true }
+        @{ Width = 1092; Height = 566; Scale = 0.9; Short = $true }
+        @{ Width = 800; Height = 464; Scale = 0.85; Short = $true }
+        @{ Width = 1920; Height = 1032; Scale = 1.275; Short = $false }
+        @{ Width = 3440; Height = 1392; Scale = 1.575; Short = $false }
+        @{ Width = 3840; Height = 2112; Scale = 2.2; Short = $false }
+    ) {
+        $fit = Get-EuFit $Width $Height
+        $fit.Scale | Should -Be $Scale
+        $fit.Short | Should -Be $Short
+    }
+    It 'always leaves room for the tabs and the footer' {
+        foreach ($width in 800, 940, 1040, 1920, 3840) {
+            foreach ($height in 464, 530, 620, 700, 1032, 2112) {
+                $scale = (Get-EuFit $width $height).Scale
+                $height / $scale | Should -BeGreaterOrEqual 540
+                $width / $scale | Should -BeGreaterOrEqual 940
+            }
+        }
+    }
+    It 'opens inside every screen, and bigger on a bigger one' {
+        (Get-EuStartSize 1920 1032).Width | Should -BeGreaterThan 1040
+        $last = 0
+        foreach ($area in @(910, 464), @(1092, 566), @(1280, 672), @(1920, 1032), @(2560, 1392), @(3840, 2112)) {
+            $size = Get-EuStartSize $area[0] $area[1]
+            $size.Width | Should -BeLessOrEqual $area[0]
+            $size.Height | Should -BeLessOrEqual $area[1]
+            $size.MinHeight | Should -BeLessOrEqual $size.Height
+            $size.Width | Should -BeGreaterOrEqual $last
+            $last = $size.Width
+        }
+    }
+}
+
 Describe 'The one place that changes Windows' {
     It 'refuses before a restore point' {
         Use-TestState -Restore none

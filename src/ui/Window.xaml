@@ -9,7 +9,7 @@
           TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" TextElement.FontSize="15"
           TextElement.Foreground="{DynamicResource tx}" TextOptions.TextFormattingMode="Ideal">
         <AdornerDecorator>
-          <Grid>
+          <Grid x:Name="Zoom">
             <Grid x:Name="Main">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="48"/>
@@ -61,13 +61,13 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <ContentControl x:Name="Page" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                        <ContentControl x:Name="Page" MaxWidth="1400" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                             <ContentControl.RenderTransform>
                                 <TranslateTransform/>
                             </ContentControl.RenderTransform>
                         </ContentControl>
                         <Border x:Name="Foot" Grid.Row="1" MinHeight="75" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource line}" Padding="28,14">
-                            <Grid>
+                            <Grid MaxWidth="1344">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>

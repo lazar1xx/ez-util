@@ -150,6 +150,7 @@ function Save-Extra([string]$File, [scriptblock]$Set, [int]$Width = 1040, [int]$
     try {
         Hide-EuCloseAsk
         Reset-EuPicks
+        Set-EuFit $Width $Height
         $global:Eu.Job = $null
         $global:EuUi.Run = $null
         $after = @(& $Set) | Where-Object { $_ -is [scriptblock] } | Select-Object -Last 1
@@ -181,8 +182,16 @@ try {
         Save-Extra "x-$($v[0])-Review" $review 940 620 $v[1]
         Save-Extra "x-$($v[0])-Custom-Unproven" $unproven 940 620 $v[1]
     }
-    # A 1366 x 768 laptop at 125% has about this much room above the taskbar.
-    Save-Extra 'x-laptop-Debloat' { Set-EuView -View tab -Tab Debloat } 1092 566 120
+    # The room above the taskbar on real screens, in Windows' own units: a 1366 x 768 laptop at 125% and
+    # 150%, a full HD laptop at 150%, and maximized on full HD, 1440p, ultrawide and 4K at 100%.
+    $debloat = { Set-EuView -View tab -Tab Debloat }
+    $start = { Set-EuView -View tab -Tab Start }
+    foreach ($v in @(@('laptop', 1092, 566, 120), @('laptop150', 910, 464, 144), @('hdlaptop', 1280, 672, 144), @('fullhd', 1920, 1032, 96), @('1440p', 2560, 1392, 96), @('ultrawide', 3440, 1392, 96), @('4k', 3840, 2112, 96))) {
+        Save-Extra "x-$($v[0])-Optimize" $optimize $v[1] $v[2] $v[3]
+        Save-Extra "x-$($v[0])-Debloat" $debloat $v[1] $v[2] $v[3]
+        Save-Extra "x-$($v[0])-Review" $review $v[1] $v[2] $v[3]
+        Save-Extra "x-$($v[0])-Start" $start $v[1] $v[2] $v[3]
+    }
 
     # A real focus ring needs a window on screen, so the ring style is laid over one row.
     Save-Extra 'x-focus' {

@@ -90,9 +90,11 @@ function New-EuOptimizePage {
         $ink = 'tx'
         if ($on) { $ink = 'onacc' }
         $name = New-EuHeading $m[0] -Size 20 -Line 25 -Color $ink
-        $desc = New-EuText $m[1] -Size 14 -Line 19 -Color $sub -Margin '0,3,0,0'
-        $b = New-EuRadio -Content (New-EuStack -Children @($name, $desc)) -Style EuMode -Checked $on -Do mode -Arg $m[0] -Name $m[0] -Group EuModes
-        $b.MinHeight = 78
+        $words = @($name, (New-EuText $m[1] -Size 14 -Line 19 -Color $sub -Margin '0,3,0,0'))
+        $tall = 78
+        if ($ui.Short) { $words = @($name); $tall = 46 }
+        $b = New-EuRadio -Content (New-EuStack -Children $words) -Style EuMode -Checked $on -Do mode -Arg $m[0] -Name $m[0] -Group EuModes
+        $b.MinHeight = $tall
         $cards += $b
     }
     $parts = @($head, (New-EuColumnGrid -Items $cards -Count 3 -Gap 12))

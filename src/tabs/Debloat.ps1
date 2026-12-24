@@ -18,9 +18,11 @@ function New-EuDebloatPage {
     foreach ($a in @($data.special)) {
         $name = New-EuHeading $a.name -Size 18 -Line 22
         $name.Margin = '0,0,28,0'
-        $note = New-EuText (ConvertTo-EuText $a.note) -Size 14 -Line 19 -Color sub -Margin '0,6,0,0'
-        $c = New-EuCheck -Content (New-EuStack -Children @($name, $note)) -Style EuBigCard -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
-        $c.MinHeight = 112
+        $words = @($name, (New-EuText (ConvertTo-EuText $a.note) -Size 14 -Line 19 -Color sub -Margin '0,6,0,0'))
+        $tall = 112
+        if ($ui.Short) { $words = @($name); $tall = 52 }
+        $c = New-EuCheck -Content (New-EuStack -Children $words) -Style EuBigCard -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
+        $c.MinHeight = $tall
         $cards += $c
     }
 

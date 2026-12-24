@@ -40,14 +40,14 @@ function New-EuWindow {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     if (-not $Theme) { $Theme = Get-EuSystemTheme }
 
-    $global:EuUi = @{ Tab = 'Start'; View = 'tab'; Ids = @{}; Drawn = ''; ThemeDictionary = $null; CloseAfter = $false; Run = $null }
+    $global:EuUi = @{ Tab = 'Start'; View = 'tab'; Ids = @{}; Drawn = ''; ThemeDictionary = $null; CloseAfter = $false; Run = $null; Scale = 1.0; Short = $false }
     $ui = $global:EuUi
     # Motion is off when Windows animations are off, and in pictures.
     $ui.Motion = [bool][Windows.SystemParameters]::ClientAreaAnimation -and -not $global:Eu.Preview
 
     $w = Import-EuXaml 'Window'
     $ui.Window = $w
-    foreach ($n in 'Root', 'Main', 'Ask', 'AppName', 'Nav', 'Slide', 'Tabs', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
+    foreach ($n in 'Root', 'Zoom', 'Main', 'Ask', 'AppName', 'Nav', 'Slide', 'Tabs', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
         $ui[$n] = $w.FindName($n)
     }
     Set-EuTheme $Theme
@@ -67,6 +67,7 @@ function New-EuWindow {
             if ($global:EuUi.Window.WindowState -eq 'Maximized') { $m = 7 }
             $global:EuUi.Root.Margin = "$m"
         })
+    $ui.Root.Add_SizeChanged({ Set-EuFit $global:EuUi.Root.ActualWidth $global:EuUi.Root.ActualHeight })
     $ui.FootGo.Add_Click({ Invoke-EuAction $this })
     Set-EuClick $ui.FootBack 'back'
 
@@ -145,13 +146,54 @@ function Add-EuWindowEvents($w) {
         })
 }
 
+# How large everything is drawn in a window of this size, and whether that window is short.
+# The design is 1040 x 700. Below 940 x 620 things shrink a little. Above the design they grow, but
+# more slowly than the window, so a big screen shows more and is still easy to read.
+function Get-EuFit([double]$Width, [double]$Height) {
+    $scale = 1.0
+    $big = [Math]::Min($Width / 1040, $Height / 700)
+    $small = [Math]::Min($Width / 940, $Height / 620)
+    if ($big -gt 1) { $scale = [Math]::Min(1 + ($big - 1) * 0.6, 2.2) }
+    elseif ($small -lt 1) { $scale = [Math]::Max($small, 0.85) }
+    # Small steps, so the text does not flicker while someone drags the edge.
+    $scale = [Math]::Floor($scale * 40 + 0.001) / 40
+    @{ Scale = $scale; Short = ($Height / $scale) -lt 640 }
+}
+
+function Set-EuFit([double]$Width, [double]$Height) {
+    $ui = $global:EuUi
+    if (-not $ui -or $Width -lt 1 -or $Height -lt 1) { return }
+    $fit = Get-EuFit $Width $Height
+    if ($fit.Scale -ne $ui.Scale) {
+        $ui.Scale = $fit.Scale
+        $ui.Zoom.LayoutTransform = New-Object Windows.Media.ScaleTransform $fit.Scale, $fit.Scale
+        # The part of the title bar that moves the window grows with it.
+        $chrome = [Windows.Shell.WindowChrome]::GetWindowChrome($ui.Window)
+        if ($chrome -and -not $chrome.IsFrozen) { $chrome.CaptionHeight = 48 * $fit.Scale }
+    }
+    if ($fit.Short -ne $ui.Short) {
+        $ui.Short = $fit.Short
+        if ($ui.Drawn) { Update-EuView }
+    }
+}
+
+# The window when the app opens, for the room the screen has: all of a small one, most of a big one.
+function Get-EuStartSize([double]$Width, [double]$Height) {
+    $grow = [Math]::Max(1.0, [Math]::Min($Width / 1040, $Height / 700) * 0.72)
+    @{
+        Width = [Math]::Min([Math]::Round(1040 * $grow), $Width); Height = [Math]::Min([Math]::Round(700 * $grow), $Height)
+        MinWidth = [Math]::Min(800, $Width); MinHeight = [Math]::Min(530, $Height)
+    }
+}
+
 function Show-EuApp {
     $w = New-EuWindow
     $area = [Windows.SystemParameters]::WorkArea
-    $w.MinWidth = [Math]::Min(940, $area.Width)
-    $w.MinHeight = [Math]::Min(620, $area.Height)
-    $w.Width = [Math]::Min(1040, $area.Width)
-    $w.Height = [Math]::Min(700, $area.Height)
+    $size = Get-EuStartSize $area.Width $area.Height
+    $w.MinWidth = $size.MinWidth
+    $w.MinHeight = $size.MinHeight
+    $w.Width = $size.Width
+    $w.Height = $size.Height
 
     Add-EuWindowEvents $w
     try { [void]$w.ShowDialog() }
