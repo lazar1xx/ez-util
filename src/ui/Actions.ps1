@@ -17,10 +17,11 @@ function Invoke-EuAction($Control) {
             'clean' { $ui.Clean[$arg] = [bool]$Control.IsChecked; Update-EuFooter }
             'app' { $ui.Apps[$arg] = [bool]$Control.IsChecked; Update-EuFooter }
             'browser' { $ui.Browser = $arg }
+            'onedrive' { $ui.OneDrive = $arg; Update-EuView }
             'open' { Open-EuLink $arg }
             'fix' { Start-EuFix $arg }
             'next' { Set-EuView -View tab -Tab Optimize }
-            'review' { Set-EuView -View review }
+            'review' { $ui.OneDriveState = ''; Set-EuView -View review }
             'back' { Set-EuView -View tab }
             'apply' { Start-EuApply }
             'cleannow' { Start-EuClean }

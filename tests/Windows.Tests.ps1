@@ -149,6 +149,31 @@ Describe 'Edge is left alone when no browser can be installed' {
     }
 }
 
+Describe 'Being blocked by Windows or an antivirus' {
+    It 'names <Who> for error <Code>' -ForEach @(
+        @{ Code = 4551; Who = 'Smart App Control' }
+        @{ Code = 1260; Who = 'A rule on this PC' }
+        @{ Code = 225; Who = 'Your antivirus' }
+        @{ Code = 226; Who = 'Your antivirus' }
+    ) {
+        $inner = New-Object ComponentModel.Win32Exception $Code
+        Get-EuBlockText (New-Object System.Exception 'x', $inner) | Should -BeLike "$Who stopped this step*"
+        Get-EuBlockText (New-Object IO.IOException 'x', ([int](-2147024896 + $Code))) | Should -BeLike "$Who stopped this step*"
+    }
+    It 'says nothing for other errors' {
+        Get-EuBlockText (New-Object ComponentModel.Win32Exception 5) | Should -BeNullOrEmpty
+        Get-EuBlockText (New-Object System.Exception 'x') | Should -BeNullOrEmpty
+    }
+    It 'puts it in the result' {
+        Initialize-Eu
+        function global:Invoke-EuTestBlock { throw (New-Object ComponentModel.Win32Exception 225) }
+        try { $result = Invoke-EuWork -Work (New-EuWork -Name 'x' -Group fix -Call 'Invoke-EuTestBlock') }
+        finally { Remove-Item function:global:Invoke-EuTestBlock }
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike 'Your antivirus stopped this step*'
+    }
+}
+
 Describe 'Copying OneDrive files home' {
     BeforeEach {
         Initialize-Eu
@@ -177,11 +202,34 @@ Describe 'Copying OneDrive files home' {
         Test-Path (Join-Path $script:to 'a (from OneDrive 2).txt') | Should -BeFalse
     }
 
-    It 'copies nothing when a file is only online' {
+    It 'copies nothing when a file is only online and cannot be downloaded' {
         Mock Test-EuOnlineOnly { $true }
+        Mock Wait-EuOneDriveDownload { $false }
         (Copy-EuFolderSet -Folders $script:set).Status | Should -Be 'online'
         Test-Path $script:to | Should -BeFalse
         $global:Eu.Writes.Count | Should -Be 0
+    }
+
+    It 'copies files that were only online once they are downloaded' {
+        Mock Test-EuOnlineOnly { $true }
+        Mock Wait-EuOneDriveDownload { $true }
+        (Copy-EuFolderSet -Folders $script:set).Status | Should -Be 'ok'
+        Should -Invoke Wait-EuOneDriveDownload -Times 1 -Exactly -ParameterFilter { $Files.Count -eq 2 }
+        Get-Content (Join-Path $script:to 'a.txt') | Should -Be 'one'
+    }
+
+    It 'does not wait for a download when OneDrive is not running' {
+        Mock Get-Process { }
+        Wait-EuOneDriveDownload -Files (Join-Path $script:from 'a.txt') | Should -BeFalse
+        $global:Eu.Writes.Count | Should -Be 0
+    }
+
+    It 'asks for room for the download and the copy' {
+        Mock Test-EuOnlineOnly { $true }
+        Mock Wait-EuOneDriveDownload { $true }
+        Mock Get-EuFreeSpace { [long]200MB + 5 }
+        (Copy-EuFolderSet -Folders $script:set).Status | Should -Be 'space'
+        Should -Invoke Wait-EuOneDriveDownload -Times 0 -Exactly
     }
 
     It 'knows the online-only marks' {
@@ -214,8 +262,82 @@ Describe 'Copying OneDrive files home' {
             [pscustomobject]@{ Exists = $false; Value = $null }
         }
         Mock Set-EuRegistryValue { }
-        (Copy-EuOneDriveFile -Root 'HKCU:\Software\EzUtilTest' -ProfilePath $script:base).Status | Should -Be 'ok'
+        $result = Copy-EuOneDriveFile -Root 'HKCU:\Software\EzUtilTest' -ProfilePath $script:base
+        $result.Status | Should -Be 'ok'
         Should -Invoke Set-EuRegistryValue -Times 1 -ParameterFilter { $Name -eq 'Personal' -and $Value -eq '%USERPROFILE%\Documents' -and $ValueKind -eq 'ExpandString' }
+        # Everything outside the normal folders goes into one folder in Documents, and nothing is copied twice.
+        $rest = Join-Path $script:to 'From OneDrive'
+        $result.Rest | Should -Be $rest
+        Get-Content (Join-Path $rest 'a.txt') | Should -Be 'one'
+        Test-Path (Join-Path $rest 'sub') | Should -BeFalse
+        Get-Content (Join-Path $script:to 'b.txt') | Should -Be 'two'
+    }
+}
+
+Describe 'Emptying the old OneDrive folder' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $script:base = New-TestFolder
+        $script:from = Join-Path $script:base 'OneDrive'
+        $script:to = Join-Path $script:base 'Documents'
+        New-TestFile (Join-Path $script:from 'a.txt') 'one'
+        New-TestFile (Join-Path $script:from (Join-Path 'sub' 'b.txt')) 'two'
+        New-TestFile (Join-Path $script:from (Join-Path 'sub' 'desktop.ini')) 'looks'
+        $script:copies = (Copy-EuFolderSet -Folders ([pscustomobject]@{ Leaf = 'OneDrive'; Source = $script:from; Target = $script:to; Rest = $true; Skip = @() })).Copies
+    }
+    AfterEach { Remove-Item -LiteralPath $script:base -Recurse -Force }
+
+    It 'deletes the originals and the folder when every copy is the same' {
+        Clear-EuOneDriveFolder -Copies $script:copies -Folders $script:from | Should -BeNullOrEmpty
+        Test-Path $script:from | Should -BeFalse
+        Get-Content (Join-Path $script:to (Join-Path 'sub' 'b.txt')) | Should -Be 'two'
+    }
+
+    It 'keeps an original that was changed after it was copied' {
+        [IO.File]::WriteAllText((Join-Path $script:from 'a.txt'), 'new')
+        Clear-EuOneDriveFolder -Copies $script:copies -Folders $script:from | Should -Be $script:from
+        [IO.File]::ReadAllText((Join-Path $script:from 'a.txt')) | Should -Be 'new'
+    }
+
+    It 'keeps an original whose copy is gone' {
+        Remove-Item (Join-Path $script:to 'a.txt')
+        Clear-EuOneDriveFolder -Copies $script:copies -Folders $script:from | Should -Be $script:from
+        Test-Path (Join-Path $script:from 'a.txt') | Should -BeTrue
+    }
+
+    It 'keeps a file that appeared after the copying' {
+        New-TestFile (Join-Path $script:from (Join-Path 'sub' 'late.txt')) 'late'
+        Clear-EuOneDriveFolder -Copies $script:copies -Folders $script:from | Should -Be $script:from
+        Get-Content (Join-Path $script:from (Join-Path 'sub' 'late.txt')) | Should -Be 'late'
+        Test-Path (Join-Path $script:from 'a.txt') | Should -BeFalse
+    }
+
+    It 'never deletes outside the OneDrive folder' {
+        $other = Join-Path $script:base 'other.txt'
+        New-TestFile $other 'x'
+        New-TestFile (Join-Path $script:to 'other.txt') 'x'
+        $wrong = [pscustomobject]@{ From = $other; To = (Join-Path $script:to 'other.txt') }
+        $null = Clear-EuOneDriveFolder -Copies $wrong -Folders $script:from
+        Test-Path $other | Should -BeTrue
+    }
+
+    It 'deletes nothing in a preview' {
+        $global:Eu.Preview = $true
+        $null = Clear-EuOneDriveFolder -Copies $script:copies -Folders $script:from
+        Test-Path (Join-Path $script:from 'a.txt') | Should -BeTrue
+    }
+
+    It 'knows an empty OneDrive folder' {
+        Test-EuHasFile -Path $script:from | Should -BeTrue
+        Remove-Item (Join-Path $script:from 'a.txt'), (Join-Path $script:from (Join-Path 'sub' 'b.txt'))
+        Test-EuHasFile -Path $script:from | Should -BeFalse
+    }
+
+    It 'says "files" when it cannot look' {
+        Mock Get-EuOneDriveExe { 'x' }
+        Mock Get-EuUser { throw 'no' }
+        Get-EuOneDriveState | Should -Be 'files'
     }
 }
 
@@ -252,15 +374,32 @@ Describe 'Removing OneDrive' {
         Should -Invoke Invoke-EuOneDriveUninstall -Times 0 -Exactly
     }
 
-    It 'says which folders were copied, and that the rest is still in the old folder' {
+    It 'says where the files are now' {
         $result = Remove-EuOneDrive
         $result.Status | Should -Be 'done'
-        $result.Detail | Should -BeLike 'Copied back: Desktop, Documents. Your other files are still in the old OneDrive folder*'
+        $result.Detail | Should -BeLike 'Your files are now in Desktop, Documents. What is at onedrive.com stays there.*'
     }
 
-    It 'does not say files were copied when none were' {
+    It 'empties the folder only after OneDrive is gone' {
+        Mock Clear-EuOneDriveFolder { if (-not $script:removed) { throw 'too early' } }
+        (Remove-EuOneDrive).Status | Should -Be 'done'
+        Should -Invoke Clear-EuOneDriveFolder -Times 1 -Exactly
+        Mock Invoke-EuOneDriveUninstall { }
+        $script:removed = $false
+        (Remove-EuOneDrive).Status | Should -Be 'failed'
+        Should -Invoke Clear-EuOneDriveFolder -Times 1 -Exactly
+    }
+
+    It 'deletes nothing while Windows still uses a folder in there' {
+        Mock Get-EuFolderStillUsed { 'Favorites' }
+        Mock Clear-EuOneDriveFolder { }
+        (Remove-EuOneDrive).Status | Should -Be 'done'
+        Should -Invoke Clear-EuOneDriveFolder -Times 0 -Exactly
+    }
+
+    It 'does not say files were moved when there were none' {
         $script:folders = [string[]]@()
-        (Remove-EuOneDrive).Detail | Should -Not -BeLike '*copied*'
+        (Remove-EuOneDrive).Detail | Should -Be 'There were no files in it.'
     }
 }
 

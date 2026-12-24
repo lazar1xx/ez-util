@@ -1,4 +1,5 @@
-# Removing OneDrive. Files are copied, never moved, and nothing changes if one of them cannot be copied.
+# Removing OneDrive. Every file is copied first, and nothing changes if one of them cannot be copied.
+# The old folder is emptied at the very end (OneDriveMove.ps1).
 
 function Expand-EuUserPath {
     param([string]$Path, [string]$ProfilePath, [string]$OneDrive = '')
@@ -28,7 +29,7 @@ function Get-EuOneDriveFolder {
     }
     # A "OneDrive folder" that holds the whole profile is a broken setting, not a OneDrive folder.
     @($found | ForEach-Object { $_.TrimEnd('\', '/') } |
-            Where-Object { $_ -and -not (Test-EuInFolder -Path $ProfilePath -Folders $_) } | Sort-Object -Unique)
+            Where-Object { $_ -and $_ -notmatch '^[A-Za-z]:$' -and -not (Test-EuInFolder -Path $ProfilePath -Folders $_) } | Sort-Object -Unique)
 }
 
 function Test-EuInFolder {
@@ -41,7 +42,8 @@ function Test-EuInFolder {
     $false
 }
 
-# Desktop, Documents and Pictures that point into OneDrive, and where each should point instead.
+# The normal folders that point into OneDrive, and where each should point instead. After those,
+# everything else in the OneDrive folder, which goes into a folder in Documents.
 function Get-EuOneDrivePlan {
     param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath)
     $shell = "$Root\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"
@@ -50,7 +52,11 @@ function Get-EuOneDrivePlan {
     $known = @(
         @{ Leaf = 'Desktop'; Value = 'Desktop'; Also = '{754AC886-DF64-4CBA-86B5-F7FBF4FBCEF5}' },
         @{ Leaf = 'Documents'; Value = 'Personal'; Also = '{F42EE2D3-909F-4907-8871-4C22FC0BF756}' },
-        @{ Leaf = 'Pictures'; Value = 'My Pictures'; Also = '{0DDD015D-B06C-45D5-8C4C-F59713854639}' })
+        @{ Leaf = 'Pictures'; Value = 'My Pictures'; Also = '{0DDD015D-B06C-45D5-8C4C-F59713854639}' },
+        @{ Leaf = 'Music'; Value = 'My Music'; Also = '{A0C69A99-21C8-4671-8703-7934162FCF1D}' },
+        @{ Leaf = 'Videos'; Value = 'My Video'; Also = '{35286A68-3C57-41A1-BBB1-0EAE73D76C95}' },
+        @{ Leaf = 'Downloads'; Value = '{374DE290-123F-4565-9164-39C4925E467B}'; Also = '{7D83EE9B-2244-4E70-B1F5-5393042AF1E4}' })
+    $all = @()
     foreach ($folder in $known) {
         $sources = @()
         $values = @()
@@ -64,9 +70,17 @@ function Get-EuOneDrivePlan {
             }
         }
         foreach ($source in @($sources | Sort-Object -Unique)) {
+            $all += $source
             New-Object psobject -Property @{
-                Leaf = $folder.Leaf; Values = $values; Source = $source; Target = (Join-Path $ProfilePath $folder.Leaf)
+                Leaf = $folder.Leaf; Values = $values; Source = $source; Target = (Join-Path $ProfilePath $folder.Leaf); Rest = $false; Skip = @()
             }
+        }
+    }
+    foreach ($folder in $oneDrives) {
+        if (-not (Test-Path -LiteralPath $folder -PathType Container)) { continue }
+        New-Object psobject -Property @{
+            Leaf = [IO.Path]::GetFileName($folder); Values = @(); Source = $folder; Rest = $true; Skip = $all
+            Target = (Get-EuOneDriveRestTarget -Root $Root -ProfilePath $ProfilePath -Folder $folder -OneDrives $oneDrives)
         }
     }
 }
@@ -84,8 +98,9 @@ function Test-EuLink {
 }
 
 # Every folder and file below Path. Links are counted and not followed. Any read error stops it.
+# Skip: folders to leave out, because they are looked at by themselves.
 function Get-EuFolderContent {
-    param([Parameter(Mandatory = $true)][string]$Path)
+    param([Parameter(Mandatory = $true)][string]$Path, [string[]]$Skip = @())
     $files = New-Object System.Collections.Generic.List[object]
     $folders = New-Object System.Collections.Generic.List[string]
     $links = 0
@@ -99,6 +114,7 @@ function Get-EuFolderContent {
             if ($current[1]) { $relative = Join-Path $current[1] $item.Name }
             if (Test-EuLink $item) { $links++ }
             elseif ($item.PSIsContainer) {
+                if ($Skip -contains $item.FullName) { continue }
                 $folders.Add($relative)
                 $pending.Push(@($item.FullName, $relative))
             }
@@ -136,15 +152,19 @@ function Get-EuCopyTarget {
     }
 }
 
-# Copies each Source into its Target. Status is ok, online, space or failed.
+# Copies each Source into its Target. Status is ok, online, space or failed. Copies says what went where.
 function Copy-EuFolderSet {
     param([object[]]$Folders)
     $names = New-Object System.Collections.Generic.List[string]
+    $copies = New-Object System.Collections.Generic.List[object]
     $links = 0
-    $result = { param($status) New-Object psobject -Property @{ Status = $status; Names = @($names | Select-Object -First 3); Links = $links } }
+    $result = { param($status) New-Object psobject -Property @{ Status = $status; Names = @($names | Select-Object -First 3); Links = $links; Copies = $copies } }
 
     # Look at everything before copying anything.
     $sets = @()
+    $online = New-Object System.Collections.Generic.List[string]
+    $onlineNames = @()
+    $size = @{ All = [long]0; Online = [long]0 }
     foreach ($folder in @($Folders)) {
         # Windows points to a folder that is not there, for example on a drive that is not plugged in.
         if (-not (Test-Path -LiteralPath $folder.Source -PathType Container)) {
@@ -153,21 +173,37 @@ function Copy-EuFolderSet {
         }
         try {
             if ((Test-Path -LiteralPath $folder.Target) -and (Test-EuLink (Get-Item -LiteralPath $folder.Target -Force))) { throw 'The target is a link.' }
-            $content = Get-EuFolderContent -Path $folder.Source
+            $content = Get-EuFolderContent -Path $folder.Source -Skip @($folder.Skip | Where-Object { $_ })
         }
         catch {
             $names.Add($folder.Leaf)
             return & $result 'failed'
         }
         $links += $content.Links
+        if ($folder.Rest) {
+            $content.Files = @($content.Files | Where-Object { -not (Test-EuOwnFile ([IO.Path]::GetFileName($_.Path))) })
+            if (-not $content.Files.Count) { continue }
+        }
         foreach ($file in $content.Files) {
-            if (Test-EuOnlineOnly $file.Attributes) { $names.Add("$($folder.Leaf)\$($file.Relative)") }
+            $size.All += $file.Length
+            if (-not (Test-EuOnlineOnly $file.Attributes)) { continue }
+            $size.Online += $file.Length
+            $online.Add($file.Path)
+            if ($onlineNames.Count -lt 3) { $onlineNames += "$($folder.Leaf)\$($file.Relative)" }
         }
         $sets += New-Object psobject -Property @{ Folder = $folder; Content = $content }
     }
-    if ($names.Count) { return & $result 'online' }
+    if ($online.Count) {
+        # The files need room twice: once where OneDrive puts them, and once for the copy.
+        try { $free = Get-EuFreeSpace -Path $online[0] }
+        catch { return & $result 'space' }
+        if ($size.All + $size.Online + 200MB -gt $free) { return & $result 'space' }
+        if (-not (Wait-EuOneDriveDownload -Files $online.ToArray())) {
+            foreach ($name in $onlineNames) { $names.Add($name) }
+            return & $result 'online'
+        }
+    }
 
-    $copies = New-Object System.Collections.Generic.List[object]
     $taken = @{}
     $bytes = [long]0
     try {
@@ -211,7 +247,7 @@ function Copy-EuFolderSet {
     $count = 0
     foreach ($copy in $copies) {
         if ($names.Count -ge 3) { break }
-        if ($count % 20 -eq 0) { Set-EuProgress -Part (0.7 * $count / $copies.Count) }
+        if ($count % 20 -eq 0) { Set-EuProgress -Part (0.4 + 0.3 * $count / $copies.Count) }
         $count++
         try {
             if ($copy.Copy) {
@@ -233,10 +269,13 @@ function Copy-EuOneDriveFile {
     param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath)
     $plan = @(Get-EuOneDrivePlan -Root $Root -ProfilePath $ProfilePath)
     $copied = Copy-EuFolderSet -Folders $plan
-    $copied | Add-Member -MemberType NoteProperty -Name Folders -Value @($plan | ForEach-Object { $_.Leaf } | Sort-Object -Unique)
+    $copied | Add-Member -MemberType NoteProperty -Name Folders -Value @($plan | Where-Object { -not $_.Rest } | ForEach-Object { $_.Leaf } | Sort-Object -Unique)
+    # Only named when something was really put there.
+    $rest = @($plan | Where-Object { $_.Rest } | ForEach-Object { $_.Target } | Where-Object { $to = $_; @($copied.Copies | Where-Object { Test-EuInFolder -Path $_.To -Folders $to } | Select-Object -First 1).Count })
+    $copied | Add-Member -MemberType NoteProperty -Name Rest -Value $rest
     if ($copied.Status -ne 'ok') { return $copied }
     $explorer = "$Root\Software\Microsoft\Windows\CurrentVersion\Explorer"
-    foreach ($folder in $plan) {
+    foreach ($folder in @($plan | Where-Object { -not $_.Rest })) {
         $homeFolder = $folder.Target
         Invoke-EuWrite -Kind file -Target $homeFolder -Do { [void][IO.Directory]::CreateDirectory($homeFolder) }
         foreach ($name in $folder.Values) {
@@ -332,7 +371,7 @@ function Invoke-EuOneDriveUninstall {
 function Remove-EuOneDrive {
     $left = 'OneDrive was left alone'
     if ($global:Eu.Preview) {
-        foreach ($step in 'copy files to the normal folders', 'point the folders home', 'stop OneDrive', 'run the OneDrive uninstaller') {
+        foreach ($step in 'copy files to the normal folders', 'point the folders home', 'stop OneDrive', 'run the OneDrive uninstaller', 'empty the old OneDrive folder') {
             Invoke-EuWrite -Kind onedrive -Target $step
         }
         return New-EuResult -Name 'OneDrive' -Status done -Group app
@@ -354,7 +393,7 @@ function Remove-EuOneDrive {
 
     $copied = Copy-EuOneDriveFile -Root $user.Root -ProfilePath $user.Profile
     if ($copied.Status -eq 'online') {
-        return New-EuResult -Name $left -Status failed -Group app -Detail 'Some files are only online. Download them, then try again. Nothing was lost.'
+        return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "Some files are only online and could not be downloaded, such as $($copied.Names[0]). Open OneDrive, check that you're signed in, then try again. Nothing was lost.")
     }
     if ($copied.Status -eq 'space') {
         return New-EuResult -Name $left -Status failed -Group app -Detail 'There is not enough free space to copy your files. Nothing was lost.'
@@ -375,8 +414,16 @@ function Remove-EuOneDrive {
     if (@(Get-EuOneDriveExe).Count) {
         return New-EuResult -Name 'OneDrive' -Status failed -Group app -Restart -Detail 'Your files are in their normal folders, but OneDrive would not uninstall.'
     }
-    $detail = 'Your files are still in the old OneDrive folder and at onedrive.com. Keep that folder until you have checked them.'
-    if ($copied.Folders.Count) { $detail = "Copied back: $($copied.Folders -join ', '). Your other files are still in the old OneDrive folder and at onedrive.com. Keep that folder until you have checked them." }
-    if ($copied.Links) { $detail += ' Shortcuts to other folders were not copied.' }
+    # OneDrive is gone, so emptying its folder changes nothing online.
+    $kept = @()
+    $used = @(Get-EuFolderStillUsed -Root $user.Root -ProfilePath $user.Profile -Folders $folders)
+    if ($used.Count) { $kept = @($folders | Where-Object { Test-Path -LiteralPath $_ }) }
+    else { $kept = @(Clear-EuOneDriveFolder -Copies $copied.Copies -Folders $folders) }
+
+    $places = @(@($copied.Folders) + @($copied.Rest) | Where-Object { $_ })
+    $detail = 'There were no files in it.'
+    if ($places.Count) { $detail = "Your files are now in $($places -join ', '). What is at onedrive.com stays there." }
+    if ($copied.Folders -contains 'Desktop') { $detail += ' Your desktop can look empty until you restart.' }
+    if ($kept.Count) { $detail += " Something is left in $($kept -join ', '), so look there before you delete it." }
     New-EuResult -Name 'OneDrive' -Status done -Group app -Restart -Detail $detail
 }

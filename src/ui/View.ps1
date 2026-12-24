@@ -12,6 +12,8 @@ function Reset-EuPicks {
     $ui.Custom = @{}
     $ui.DebloatTab = 'commonJunk'
     $ui.Browser = 'Chrome'
+    $ui.OneDrive = 'move'
+    $ui.OneDriveState = ''
     $ui.Pick = @{ Start = 0; Myths = 0; Guides = 0 }
     $ui.Apps = @{}
     $ui.Debloat = @{}

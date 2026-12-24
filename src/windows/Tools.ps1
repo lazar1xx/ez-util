@@ -7,6 +7,21 @@ function Get-EuSystemTool {
     $Name
 }
 
+# Says it plainly when Windows or an antivirus stopped something. Nothing when it was another problem.
+function Get-EuBlockText {
+    param($Exception)
+    while ($Exception) {
+        $code = 0
+        if ($Exception -is [ComponentModel.Win32Exception]) { $code = $Exception.NativeErrorCode }
+        # A Windows error inside another kind of error: 0x8007 and then the number.
+        elseif (($Exception.HResult -band 0xFFFF0000) -eq (0x80070000 -band 0xFFFF0000)) { $code = $Exception.HResult -band 0xFFFF }
+        if ($code -in 4551, 4556, 4557, 4558, 4559) { return 'Smart App Control stopped this step. That can happen, and EZ Util never turns it off. This step was left out.' }
+        if ($code -eq 1260) { return 'A rule on this PC stopped this step. EZ Util never gets around such rules. This step was left out.' }
+        if ($code -in 225, 226) { return 'Your antivirus stopped this step. That can happen with apps like this one, and EZ Util never turns it off. This step was left out.' }
+        $Exception = $Exception.InnerException
+    }
+}
+
 # Quotes arguments the way Windows programs expect them.
 function ConvertTo-EuArgumentLine {
     param([string[]]$Arguments)

@@ -74,6 +74,36 @@ Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
         (Get-EuRegistryValue -Path "$explorer\Shell Folders" -Name 'My Pictures').Value | Should -Be "$base\Pictures"
     }
 
+    It 'empties the old folder afterwards, also the read-only folders Windows makes' {
+        New-TestFile "$base\OneDrive\Projects\deep\plan.txt" 'plan'
+        New-TestFile "$base\OneDrive\Documents\desktop.ini" 'looks'
+        [IO.File]::SetAttributes("$base\OneDrive\Documents\desktop.ini", 'Hidden, System')
+        [IO.File]::SetAttributes("$base\OneDrive\Projects\deep\plan.txt", 'ReadOnly')
+        (Get-Item -LiteralPath "$base\OneDrive\Documents").Attributes = 'Directory, ReadOnly'
+        $result = Copy-EuOneDriveFile -Root $root -ProfilePath $base
+        @(Get-EuFolderStillUsed -Root $root -ProfilePath $base -Folders "$base\OneDrive") | Should -BeNullOrEmpty
+        Clear-EuOneDriveFolder -Copies $result.Copies -Folders "$base\OneDrive" | Should -BeNullOrEmpty
+        Test-Path "$base\OneDrive" | Should -BeFalse
+        Get-Content "$base\Documents\From OneDrive\Projects\deep\plan.txt" | Should -Be 'plan'
+        Get-Content "$base\Pictures\file.txt" | Should -Be 'Pictures'
+    }
+
+    It 'notices a folder that Windows still looks for in OneDrive' {
+        New-ItemProperty -LiteralPath "$explorer\User Shell Folders" -Name 'Favorites' -Value "$base\OneDrive\Favorites" -PropertyType ExpandString -Force | Out-Null
+        $null = Copy-EuOneDriveFile -Root $root -ProfilePath $base
+        Get-EuFolderStillUsed -Root $root -ProfilePath $base -Folders "$base\OneDrive" | Should -Be 'Favorites'
+    }
+
+    It 'asks Windows to keep a file on this device' {
+        $file = "$base\OneDrive\Pictures\file.txt"
+        Mock Get-Process { 'OneDrive' }
+        Wait-EuOneDriveDownload -Files $file -PauseMs 10 | Should -BeTrue
+        ([int][IO.File]::GetAttributes($file) -band 0x80000) | Should -Be 0x80000
+        # The machine has no OneDrive to download this one, so waiting has to end by itself.
+        Mock Test-EuOnlineOnly { $true }
+        Wait-EuOneDriveDownload -Files $file -PauseMs 10 -StallSec 1 | Should -BeFalse
+    }
+
     It 'leaves the folders as they were when a file is locked' {
         $lock = [IO.File]::Open("$base\OneDrive\Documents\file.txt", 'Open', 'Read', 'None')
         try { $result = Copy-EuOneDriveFile -Root $root -ProfilePath $base }

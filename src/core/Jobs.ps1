@@ -130,7 +130,11 @@ function Invoke-EuWork {
         if ($results.Count) { return $results }
         New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail 'This step did not say whether it worked.'
     }
-    catch { New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail $_.Exception.Message }
+    catch {
+        $detail = Get-EuBlockText $_.Exception
+        if (-not $detail) { $detail = $_.Exception.Message }
+        New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail $detail
+    }
 }
 
 # Reads one finished setting back. If it did not stick, the result becomes a failure.

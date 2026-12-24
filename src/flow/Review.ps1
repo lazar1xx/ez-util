@@ -13,14 +13,40 @@ function Get-EuReviewPicks {
     }
     $apps = @()
     if ($withDebloat) { $apps = @(Get-EuDebloatPicks) }
-    @{ Tweaks = $tweaks; Apps = $apps; Undo = $undo; Total = $tweaks.Count + $apps.Count }
+    $oneDrive = ''
+    if (@($apps | Where-Object { $_.name -eq 'OneDrive' }).Count) {
+        # Looked at once for each visit to this screen.
+        if (-not $ui.OneDriveState) { $ui.OneDriveState = Get-EuOneDriveState }
+        $oneDrive = $ui.OneDriveState
+        if ($oneDrive -eq 'files' -and $ui.OneDrive -eq 'later') {
+            $oneDrive = 'later'
+            $apps = @($apps | Where-Object { $_.name -ne 'OneDrive' })
+        }
+    }
+    @{ Tweaks = $tweaks; Apps = $apps; Undo = $undo; Total = $tweaks.Count + $apps.Count; OneDrive = $oneDrive }
+}
+
+# The OneDrive warning depends on what is in its folder. Nothing when OneDrive is not on this PC.
+function Get-EuOneDriveWarning([string]$State) {
+    $about = @((Get-EuData 'debloat').special | Where-Object { $_.name -eq 'OneDrive' })[0]
+    $choice = @{ Do = 'onedrive'; Now = $global:EuUi.OneDrive; Options = @(@('move', 'Move them for me'), @('later', (ConvertTo-EuText "I'll do it first"))) }
+    switch ($State) {
+        'files' { @{ Name = 'OneDrive will be removed'; Text = $about.warningFiles; Choice = $choice } }
+        'later' { @{ Name = 'OneDrive stays for now'; Text = $about.warningLater; Choice = $choice } }
+        'empty' { @{ Name = 'OneDrive will be removed'; Text = $about.warningEmpty } }
+    }
 }
 
 function Get-EuReviewWarnings($Picks) {
     $warnings = @()
     if (@($Picks.Apps | Where-Object { $_.name -eq 'Edge' }).Count) {
-        $warnings += @{ Name = 'Edge will be removed'; Text = 'Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick.'; Edge = $true }
+        $warnings += @{
+            Name = 'Edge will be removed'
+            Text = 'Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick.'
+            Choice = @{ Do = 'browser'; Now = $global:EuUi.Browser; Options = @(@('Chrome', 'Chrome'), @('Brave', 'Brave')) }
+        }
     }
+    $warnings += @(Get-EuOneDriveWarning $Picks.OneDrive)
     if (-not $Picks.Undo) {
         foreach ($t in $Picks.Tweaks) {
             if ($t.warning -and -not $t.unproven) { $warnings += @{ Name = (Get-EuTweakTitle $t); Text = $t.warning } }
@@ -40,6 +66,10 @@ function Get-EuReviewWarnings($Picks) {
     if (@($Picks.Apps | Where-Object { $_.packages }).Count) {
         $warnings += @{ Name = 'Apps go for everyone on this PC'; Text = 'What was saved inside an app goes too. Save your work somewhere else first.' }
     }
+    # Said before it happens, so nobody is surprised by a Windows message halfway.
+    if (-not $Picks.Undo -and ($Picks.Apps.Count -or @($Picks.Tweaks | Where-Object { $_.id -eq 'windows-update' }).Count)) {
+        $warnings += @{ Name = 'Windows may block a step'; Text = 'Smart App Control or your antivirus can stop a program this app starts. That is expected, and we never turn them off. The last screen says which step was left out.' }
+    }
     foreach ($a in $Picks.Apps) {
         if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
     }
@@ -56,10 +86,11 @@ function New-EuWarningRow($Warning) {
     $g = New-EuGrid -Columns '20', '12', '*', 'Auto'
     Add-EuCell $g $icon 0
     Add-EuCell $g $words 2
-    if ($Warning.Edge) {
+    if ($Warning.Choice) {
+        $choice = $Warning.Choice
         $sides = New-EuStack -Across
-        foreach ($name in 'Chrome', 'Brave') {
-            $b = New-EuRadio -Content $name -Style EuSeg -Checked ($global:EuUi.Browser -eq $name) -Do browser -Arg $name -Name $name -Group EuBrowser
+        foreach ($option in $choice.Options) {
+            $b = New-EuRadio -Content $option[1] -Style EuSeg -Checked ($choice.Now -eq $option[0]) -Do $choice.Do -Arg $option[0] -Name $option[1] -Group "EuReview$($choice.Do)"
             $b.Height = 40
             [void]$sides.Children.Add($b)
         }

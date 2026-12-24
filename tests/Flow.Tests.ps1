@@ -133,6 +133,28 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
         Step-Ui
     }
 
+    It 'asks what to do with files in OneDrive, and keeps it when you say so' {
+        $global:EuUi.Mode = 'Gaming'
+        Set-EuView -View tab -Tab Optimize
+        Invoke-Click $global:EuUi.FootGo
+        $all = (Get-EuReviewPicks).Apps.Count
+        @(Get-ScreenText) -join ' ' | Should -Match 'You have files in it\. We move them'
+        Invoke-ControlClick ('onedrive|I{0}ll do it first' -f [char]0x2019)
+        $picks = Get-EuReviewPicks
+        $picks.Apps.Count | Should -Be ($all - 1)
+        $picks.Apps.name | Should -Not -Contain 'OneDrive'
+        @(Get-ScreenText) -join ' ' | Should -Match 'OneDrive stays for now'
+        Invoke-ControlClick 'onedrive|Move them for me'
+        (Get-EuReviewPicks).Apps.Count | Should -Be $all
+        Mock Get-EuOneDriveState { 'empty' }
+        Invoke-Click $global:EuUi.FootBack
+        Invoke-Click $global:EuUi.FootGo
+        @(Get-ScreenText) -join ' ' | Should -Match 'nothing is lost'
+        $global:EuUi.Ids.ContainsKey('onedrive|Move them for me') | Should -BeFalse
+        Invoke-Click $global:EuUi.FootBack
+        $global:EuUi.OneDriveState = ''
+    }
+
     It 'swaps every color with the theme' {
         Set-EuView -View tab -Tab Start
         Set-EuTheme Light
