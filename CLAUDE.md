@@ -10,6 +10,7 @@ Before anything else, read "Project rules" in docs/TEAM.md and follow them. Then
 | Tasks and testing | docs/BUILD-PLAN.md |
 | Look and motion | docs/DESIGN.md, design/mockup.html |
 | Exact settings | config/*.json, docs/SETTINGS.md |
+| Function names and shapes | docs/ARCHITECTURE.md |
 | Known traps | docs/GOTCHAS.md |
 | Test results and sources | docs/RESEARCH.md |
 | How cloud sessions behave | docs/SESSION-NOTES.md |

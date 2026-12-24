@@ -16,7 +16,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build the single script
         shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
+        env:
+          TAG: ${{ inputs.tag }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Tag "%TAG%"
       - name: Publish it as a preview
         shell: bash
         env:

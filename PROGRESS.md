@@ -6,18 +6,18 @@ Update this file in the same commit as the work. Status is one of: to do, workin
 
 ## Now
 
-Next task: 4.1
+Next task: 4.2 to 4.6 (engine-builder and ui-builder are working side by side)
 
 ## Tasks
 
 | # | Task | Status | How it was checked |
 | --- | --- | --- | --- |
-| 4.1 | Unpack, set up files, first Windows run | working | Files unpacked, local checks pass |
-| 4.2 | Build script | to do | |
-| 4.3 | Engine: apply and Windows default | to do | |
-| 4.4 | Restore point | to do | |
-| 4.5 | Background job and progress | to do | |
-| 4.6 | Window, tabs, dark and light | to do | |
+| 4.1 | Unpack, set up files, first Windows run | done | 27 files unpacked, both Windows machines say "all checks passed" |
+| 4.2 | Build script | working | |
+| 4.3 | Engine: apply and Windows default | working | |
+| 4.4 | Restore point | working | |
+| 4.5 | Background job and progress | working | |
+| 4.6 | Window, tabs, dark and light | working | |
 | 4.7 | Screenshots of every screen | to do | |
 | 4.8 | One tweak all the way through | to do | |
 | 5.1 | Confirm the three "check first" tweaks | to do | |
