@@ -1,45 +1,24 @@
 # Temporary. Reads facts about the two test machines, to build on facts instead of guesses.
-# Changes nothing. Removed once the answers are in the docs.
+# Changes nothing except registering WinGet for the test user. Removed once the answers are in the docs.
 Describe 'Facts about this test machine' -Skip:($env:GITHUB_ACTIONS -ne 'true') {
     BeforeAll {
         $script:f = Join-Path (Get-Location) 'out\facts.txt'
         function Fact([string]$name, [scriptblock]$body) {
-            try { $v = & $body | Out-String -Width 220 } catch { $v = 'ERROR ' + $_.Exception.Message }
-            Add-Content -Path $script:f -Value ("## " + $name + "`r`n" + $v.Trim() + "`r`n")
+            $lines = New-Object System.Collections.Generic.List[string]
+            try { & $body | Out-String -Stream -Width 220 | ForEach-Object { $lines.Add($_) } } catch { $lines.Add('ERROR ' + $_.Exception.Message + ' line ' + $_.InvocationInfo.ScriptLineNumber) }
+            Add-Content -Path $script:f -Value ("## " + $name + "`r`n" + ($lines -join "`r`n") + "`r`n")
         }
     }
-    It 'system' {
-        Fact 'user' { whoami; [Security.Principal.WindowsIdentity]::GetCurrent().User.Value; (New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole('Administrators'); 'session ' + (Get-Process -Id $PID).SessionId }
-        Fact 'explorer' { Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | Select-Object ProcessId, SessionId }
-        Fact 'os' { Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' | Select-Object ProductName, EditionID, DisplayVersion, CurrentBuild, UBR | Format-List; $env:PROCESSOR_ARCHITECTURE }
-        Fact 'services' { Get-CimInstance Win32_Service | Where-Object Name -in 'wuauserv','UsoSvc','BITS','DiagTrack','WaaSMedicSvc','cryptsvc','VSS','swprv','WinDefend','SysMain' | Select-Object Name, StartMode, State | Format-Table -AutoSize }
-        Fact 'tasks' { foreach ($p in '\Microsoft\Windows\Application Experience\','\Microsoft\Windows\Customer Experience Improvement Program\','\Microsoft\Windows\InstallService\','\Microsoft\Windows\UpdateOrchestrator\','\Microsoft\Windows\UpdateAssistant\','\Microsoft\Windows\WaaSMedic\','\Microsoft\Windows\WindowsUpdate\','\Microsoft\WindowsUpdate\') { Get-ScheduledTask -TaskPath $p -ErrorAction SilentlyContinue | Select-Object TaskPath, TaskName, State } }
-        Fact 'adapters' { Get-NetAdapter -Physical | Select-Object Name, InterfaceDescription, Status; Get-NetAdapterAdvancedProperty -AllProperties | Where-Object RegistryKeyword -like '*EEE*' | Select-Object Name, DisplayName, RegistryKeyword, RegistryValue }
-        Fact 'usb' { powercfg /query SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3; powercfg /getactivescheme }
-        Fact 'restore' { Get-ComputerRestorePoint; Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore' | Format-List }
-        Fact 'defender' { Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled | Format-List }
-    }
-    It 'apps' {
-        Fact 'appx all users' { (Get-AppxPackage -AllUsers | Where-Object { -not $_.IsFramework } | Select-Object -ExpandProperty Name | Sort-Object -Unique) -join ', ' }
-        Fact 'appx provisioned' { (Get-AppxProvisionedPackage -Online | Select-Object -ExpandProperty DisplayName | Sort-Object) -join ', ' }
-        Fact 'edge files' { Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\*\Installer\setup.exe","${env:ProgramFiles(x86)}\Microsoft\EdgeCore\*\Installer\setup.exe","${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName; Test-Path "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe" }
-        Fact 'edge uninstall entries' { Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like '*Edge*' | Select-Object DisplayName, DisplayVersion, UninstallString | Format-List }
-        Fact 'webview2' { Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' | Select-Object name, pv | Format-List }
-        Fact 'browsers' { foreach ($n in 'chrome.exe','brave.exe','msedge.exe') { $n + ' ' + (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\$n" -ErrorAction SilentlyContinue).'(default)' } }
-        Fact 'onedrive' { foreach ($p in "$env:SystemRoot\System32\OneDriveSetup.exe","$env:SystemRoot\SysWOW64\OneDriveSetup.exe","$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe","$env:ProgramFiles\Microsoft OneDrive\OneDrive.exe") { $p + ' ' + (Test-Path $p) }; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe' -ErrorAction SilentlyContinue | Select-Object DisplayVersion, UninstallString | Format-List; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' | Format-List }
-    }
-    It 'winget' {
-        Fact 'winget' { (Get-Command winget -ErrorAction SilentlyContinue).Source; winget --version }
-        foreach ($id in 'Valve.Steam','EpicGames.EpicGamesLauncher','Blizzard.BattleNet','ElectronicArts.EADesktop','Ubisoft.Connect','Discord.Discord','Google.Chrome','Brave.Brave','Microsoft.Edge','Microsoft.OneDrive') {
-            Fact "winget show $id" { $o = winget show --id $id -e --source winget --accept-source-agreements --disable-interactivity 2>&1; "exit $LASTEXITCODE"; $o | Select-String 'Version:|Installer Type|Installer Url|Scope' }
+    It 'winget when it is not on the path' {
+        Fact 'winget folder' { Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller | Select-Object Version, InstallLocation, PackageUserInformation | Format-List; Get-ChildItem "$env:ProgramFiles\WindowsApps\Microsoft.DesktopAppInstaller_*_8wekyb3d8bbwe\winget.exe" | Select-Object -ExpandProperty FullName }
+        Fact 'register' { Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe -ErrorAction Stop; Start-Sleep 3; Test-Path "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe"; & "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe" --version }
+        foreach ($id in '9NHT9RB2F4HD', 'XP9CXNGPPJ97XX') {
+            Fact "store $id" { $o = & "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe" show --id $id -e --source msstore --accept-source-agreements --disable-interactivity 2>&1; "exit $LASTEXITCODE"; $o | Select-Object -First 14 }
         }
-        Fact 'winget copilot store' { $o = winget search copilot --source msstore --accept-source-agreements --disable-interactivity 2>&1; "exit $LASTEXITCODE"; $o | Select-Object -First 15 }
     }
     It 'heading font from memory' {
-        Fact 'fonts' { Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase; ([Windows.Media.Fonts]::SystemFontFamilies | Where-Object Source -like 'Segoe*' | ForEach-Object Source) -join ', '; 'animations ' + [Windows.SystemParameters]::ClientAreaAnimation }
-        Fact 'font test' {
-            $before = @(Get-ChildItem $env:TEMP -Recurse -Force -ErrorAction SilentlyContinue).Count
-            $bytes = [Convert]::FromBase64String((@'
+        Add-Type -AssemblyName PresentationCore, PresentationFramework, WindowsBase
+        $script:bytes = [Convert]::FromBase64String((@'
 AAEAAAAPAIAAAwBwR0RFRg79CBwAACcEAAAAukdQT1OUFHA7AAAnwAAAFFhHU1VCJOUoAAAAPBgAAACaT1MvMhHT8/AAAAF4AAAAYFNUQVR4cGiMAAA8tAAAABxjbWFwZ/QJTwAAA5wAAAC+Z2FzcAAAABAAACb8
 AAAACGdseWa2RsOYAAAFQAAAH2hoZWFkGtP0JwAAAPwAAAA2aGhlYQheAYEAAAE0AAAAJGhtdHj0bRT9AAAB2AAAAcRsb2NhsGS5QgAABFwAAADkbWF4cACCAMEAAAFYAAAAIG5hbWUzkk5MAAAkqAAAAjJwb3N0
 /58AMgAAJtwAAAAgAAEAAAACAAA8mspyXw889QADA+gAAAAA25wimQAAAADbnI1j/7P+4wTQBGUAAAAGAAIAAAAAAAAAAQAAA9j+3AAABPv/s/04BNAAAQAAAAAAAAAAAAAAAAAAAHEAAQAAAHEAXAAIAGIABQAB
@@ -171,23 +150,29 @@ AAsACQAJAAgACAABAAgAAQAIAA0ACgADAA4AFwAlAAMAGAAZAB4AIgAhABwAAAAgAB8AGwAdAAAAGgAA
 AAAAAAAAAAAACgAKAAAACgAKAAoACgAKAAEAAAAKACQAMgACREZMVAAObGF0bgAOAAQAAAAA//8AAQAAAAFsaWdhAAgAAAABAAAAAQAEAAQACAABAAgAAQBUAAIACgBKAAcAEAAYACAAKAAuADQAOgBpAAMAIQAk
 AGoAAwAhACUAawADACEAJwBoAAIAIQBlAAIAJABsAAIAJQBmAAIAJwABAAQAcAACAC8AAQACACEALwAAAAEAAQAIAAEAAAAUAAAAAAAAAAJ3Z2h0AQAAAA==
 '@ -replace '\s'))
+        function Get-Uri([string]$address, [string]$part) {
             $ms = New-Object IO.MemoryStream
             $pack = [IO.Packaging.Package]::Open($ms, [IO.FileMode]::Create, [IO.FileAccess]::ReadWrite)
-            $uri = New-Object Uri 'easyutil:fonts'
+            $uri = New-Object Uri $address
             [IO.Packaging.PackageStore]::AddPackage($uri, $pack)
-            $partUri = New-Object Uri '/heading.ttf', ([UriKind]::Relative)
-            $part = $pack.CreatePart($partUri, 'application/x-font-ttf')
-            $s = $part.GetStream(); $s.Write($bytes, 0, $bytes.Length); $s.Close()
-            $full = [IO.Packaging.PackUriHelper]::Create($uri, $partUri)
-            $fams = @([Windows.Media.Fonts]::GetFontFamilies($full))
-            "families " + $fams.Count + ' ' + ($fams | ForEach-Object { $_.Source })
-            $tb = New-Object Windows.Controls.TextBlock; $tb.Text = 'Review your changes'; $tb.FontSize = 30; $tb.FontFamily = $fams[0]; $tb.Foreground = [Windows.Media.Brushes]::White; $tb.Background = [Windows.Media.Brushes]::Black
-            $size = New-Object Windows.Size 420, 60; $tb.Measure($size); $tb.Arrange((New-Object Windows.Rect $size)); $tb.UpdateLayout()
-            'width ' + $tb.DesiredSize.Width
-            $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap 420, 60, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32); $bmp.Render($tb)
-            $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder; $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bmp))
-            [void](New-Item -ItemType Directory -Force (Join-Path (Get-Location) 'out\screens')); $fs = [IO.File]::Create((Join-Path (Get-Location) 'out\screens\font.png')); $enc.Save($fs); $fs.Close()
-            'temp files before and after ' + $before + ' ' + @(Get-ChildItem $env:TEMP -Recurse -Force -ErrorAction SilentlyContinue).Count
+            $partUri = New-Object Uri $part, ([UriKind]::Relative)
+            $p = $pack.CreatePart($partUri, 'application/x-font-ttf')
+            $s = $p.GetStream(); $s.Write($script:bytes, 0, $script:bytes.Length); $s.Close()
+            [IO.Packaging.PackUriHelper]::Create($uri, $partUri)
+        }
+        Fact 'glyph typeface' { $u = Get-Uri 'payload://eufont1' '/heading.ttf'; "$u"; $g = New-Object Windows.Media.GlyphTypeface $u; ($g.FamilyNames.Values -join ', ') + ' ' + $g.Weight }
+        Fact 'families of file' { $u = Get-Uri 'payload://eufont2' '/heading.ttf'; $c = [Windows.Media.Fonts]::GetFontFamilies([Uri]$u); 'count ' + $c.Count; $c | ForEach-Object { 'source [' + $_.Source + '] base [' + $_.BaseUri + ']' } }
+        Fact 'families of folder' { $u = Get-Uri 'payload://eufont3' '/heading.ttf'; $dir = New-Object Uri ("$u" -replace 'heading\.ttf$'); "$dir"; $c = [Windows.Media.Fonts]::GetFontFamilies([Uri]$dir); 'count ' + $c.Count; $c | ForEach-Object { 'source [' + $_.Source + ']' } }
+        Fact 'font family by base' {
+            $u = Get-Uri 'payload://eufont4' '/heading.ttf'
+            foreach ($try in @(@($u, './#Space Grotesk SemiBold'), @((New-Object Uri ("$u" -replace 'heading\.ttf$')), './heading.ttf#Space Grotesk SemiBold'), @((New-Object Uri ("$u" -replace 'heading\.ttf$')), './#Space Grotesk SemiBold'))) {
+                try {
+                    $ff = New-Object Windows.Media.FontFamily $try[0], $try[1]
+                    $tf = New-Object Windows.Media.Typeface $ff, ([Windows.FontStyles]::Normal), ([Windows.FontWeights]::SemiBold), ([Windows.FontStretches]::Normal)
+                    $gt = $null; $ok = $tf.TryGetGlyphTypeface([ref]$gt)
+                    $try[1] + ' -> ' + $ok + ' ' + $(if ($gt) { $gt.FontUri.ToString() + ' ' + ($gt.FamilyNames.Values -join ',') })
+                } catch { $try[1] + ' -> ' + $_.Exception.Message }
+            }
         }
     }
 }

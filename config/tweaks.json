@@ -555,6 +555,7 @@
           "path": "\\Microsoft\\Windows\\Application Experience\\",
           "names": [
             "Microsoft Compatibility Appraiser",
+            "Microsoft Compatibility Appraiser Exp",
             "ProgramDataUpdater"
           ],
           "apply": "Disabled",
@@ -824,7 +825,11 @@
             "*"
           ],
           "apply": "Disabled",
-          "default": "Enabled"
+          "default": "Enabled",
+          "normallyOff": [
+            "WakeUpAndContinueUpdates",
+            "WakeUpAndScanForUpdates"
+          ]
         },
         {
           "type": "task",
@@ -833,7 +838,11 @@
             "*"
           ],
           "apply": "Disabled",
-          "default": "Enabled"
+          "default": "Enabled",
+          "normallyOff": [
+            "Schedule Wake To Work",
+            "Schedule Maintenance Work"
+          ]
         },
         {
           "type": "task",
@@ -872,7 +881,7 @@
           "default": "Enabled"
         }
       ],
-      "buildNote": "The \"Windows default\" switch and the Fix-it button \"Windows Update, Turn on\" run the same code. Turning updates back on also sets WaaSMedicSvc Start to 3 if another tool changed it. Some tasks belong to SYSTEM and may refuse; report them, do not fail the whole job."
+      "buildNote": "The \"Windows default\" switch and the Fix-it button \"Windows Update, Turn on\" run the same code. Turning updates back on also sets WaaSMedicSvc Start to 3 if another tool changed it. Some tasks belong to SYSTEM and may refuse; report them, do not fail the whole job. Tasks listed in normallyOff are off on a normal PC, so the Windows default leaves them off."
     },
     {
       "id": "startup-delay",
