@@ -1,0 +1,50 @@
+# Runs every check on real Windows machines, then saves the report and the
+# screenshots to a branch, so a cloud session can read them with plain git.
+name: tests
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: server }
+          - { os: windows-11-arm, name: win11 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run every check in Windows PowerShell 5.1
+        id: tests
+        continue-on-error: true
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\run.ps1 -Out out
+      - name: Save the report and screenshots to a branch
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out && cd out
+          echo "$GITHUB_SHA" > commit.txt
+          echo "${{ steps.tests.outcome }}" > result.txt
+          rm -rf .git && git init -q
+          git checkout -q -b "ci-results-${{ matrix.name }}"
+          git config user.name "easy-util-ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -qm "Results for $GITHUB_SHA"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "ci-results-${{ matrix.name }}"
+      - name: Fail the run if a check failed
+        if: steps.tests.outcome != 'success'
+        shell: bash
+        run: |
+          cat out/report.txt
+          exit 1

@@ -1,0 +1,257 @@
+{
+  "about": "Same list on every PC. Remove for all users and from new accounts. Skip silently if missing.",
+  "special": [
+    {
+      "name": "Edge",
+      "ticked": true,
+      "note": "Chrome or Brave goes in first, so you always have a browser.",
+      "method": "docs/SETTINGS.md, Removing Edge",
+      "reinstall": "Microsoft.Edge",
+      "reinstallSource": "winget"
+    },
+    {
+      "name": "OneDrive",
+      "ticked": true,
+      "note": "Your files are copied back to their normal folders first.",
+      "method": "docs/SETTINGS.md, OneDrive",
+      "reinstall": "Microsoft.OneDrive",
+      "reinstallSource": "winget"
+    },
+    {
+      "name": "Copilot",
+      "ticked": true,
+      "note": "Removes the app. Nothing else depends on it.",
+      "packages": [
+        "Microsoft.Copilot"
+      ],
+      "reinstall": "Copilot, from the Microsoft Store",
+      "reinstallSource": "msstore"
+    }
+  ],
+  "commonJunk": [
+    {
+      "name": "Clipchamp",
+      "packages": [
+        "Clipchamp.Clipchamp"
+      ]
+    },
+    {
+      "name": "News, Weather and Bing",
+      "packages": [
+        "Microsoft.BingNews",
+        "Microsoft.BingWeather",
+        "Microsoft.BingSearch"
+      ]
+    },
+    {
+      "name": "Microsoft 365 ads",
+      "packages": [
+        "Microsoft.MicrosoftOfficeHub"
+      ]
+    },
+    {
+      "name": "Solitaire",
+      "packages": [
+        "Microsoft.MicrosoftSolitaireCollection"
+      ]
+    },
+    {
+      "name": "Widgets",
+      "packages": [
+        "MicrosoftWindows.Client.WebExperience",
+        "Microsoft.WidgetsPlatformRuntime",
+        "Microsoft.StartExperiencesApp"
+      ]
+    },
+    {
+      "name": "Teams (personal)",
+      "packages": [
+        "MSTeams",
+        "MicrosoftTeams"
+      ]
+    },
+    {
+      "name": "To Do and Journal",
+      "packages": [
+        "Microsoft.Todos",
+        "Microsoft.MicrosoftJournal"
+      ]
+    },
+    {
+      "name": "Power Automate",
+      "packages": [
+        "Microsoft.PowerAutomateDesktop"
+      ]
+    },
+    {
+      "name": "Feedback Hub",
+      "packages": [
+        "Microsoft.WindowsFeedbackHub"
+      ]
+    },
+    {
+      "name": "Tips and Dev Home",
+      "packages": [
+        "Microsoft.Getstarted",
+        "Microsoft.Windows.DevHome"
+      ]
+    },
+    {
+      "name": "Family",
+      "packages": [
+        "MicrosoftCorporationII.MicrosoftFamily"
+      ]
+    },
+    {
+      "name": "Quick Assist",
+      "packages": [
+        "MicrosoftCorporationII.QuickAssist"
+      ]
+    },
+    {
+      "name": "Maps, Movies and Skype",
+      "packages": [
+        "Microsoft.WindowsMaps",
+        "Microsoft.ZuneVideo",
+        "Microsoft.SkypeApp"
+      ]
+    },
+    {
+      "name": "Promoted games",
+      "packages": [
+        "king.com.CandyCrushSaga",
+        "king.com.CandyCrushSodaSaga",
+        "king.com.BubbleWitch3Saga",
+        "*.MarchofEmpires"
+      ]
+    },
+    {
+      "name": "LinkedIn",
+      "packages": [
+        "*.LinkedInforWindows"
+      ]
+    }
+  ],
+  "usefulToSome": [
+    {
+      "name": "Outlook",
+      "packages": [
+        "Microsoft.OutlookForWindows"
+      ]
+    },
+    {
+      "name": "Phone Link",
+      "packages": [
+        "Microsoft.YourPhone",
+        "MicrosoftWindows.CrossDevice"
+      ]
+    },
+    {
+      "name": "Sticky Notes",
+      "packages": [
+        "Microsoft.MicrosoftStickyNotes"
+      ],
+      "warning": "Copy any notes you want to keep first."
+    },
+    {
+      "name": "Alarms",
+      "packages": [
+        "Microsoft.WindowsAlarms"
+      ]
+    },
+    {
+      "name": "Sound Recorder",
+      "packages": [
+        "Microsoft.WindowsSoundRecorder"
+      ]
+    },
+    {
+      "name": "Camera",
+      "packages": [
+        "Microsoft.WindowsCamera"
+      ]
+    },
+    {
+      "name": "Photos",
+      "packages": [
+        "Microsoft.Windows.Photos"
+      ]
+    },
+    {
+      "name": "Paint",
+      "packages": [
+        "Microsoft.Paint"
+      ]
+    },
+    {
+      "name": "Snipping Tool",
+      "packages": [
+        "Microsoft.ScreenSketch"
+      ]
+    },
+    {
+      "name": "Media Player",
+      "packages": [
+        "Microsoft.ZuneMusic"
+      ]
+    },
+    {
+      "name": "Calculator",
+      "packages": [
+        "Microsoft.WindowsCalculator"
+      ]
+    },
+    {
+      "name": "Notepad",
+      "packages": [
+        "Microsoft.WindowsNotepad"
+      ]
+    },
+    {
+      "name": "Xbox app",
+      "packages": [
+        "Microsoft.GamingApp"
+      ]
+    },
+    {
+      "name": "Spotify",
+      "packages": [
+        "SpotifyAB.SpotifyMusic"
+      ]
+    },
+    {
+      "name": "WhatsApp",
+      "packages": [
+        "5319275A.WhatsAppDesktop"
+      ]
+    },
+    {
+      "name": "Netflix",
+      "packages": [
+        "4DF9E0F8.Netflix"
+      ]
+    },
+    {
+      "name": "PC maker apps",
+      "packages": [
+        "AD2F1837.*",
+        "E046963F.LenovoCompanion",
+        "LenovoCompanyLimited.LenovoVantageService",
+        "DellInc.*",
+        "9426MICRO-STARINTERNATION.MSICenter",
+        "AcerIncorporated.*"
+      ],
+      "warning": "These can control fans or keyboards. Check what yours does first."
+    }
+  ],
+  "neverList": [
+    "Microsoft.WindowsStore",
+    "Microsoft.DesktopAppInstaller",
+    "Microsoft.WindowsTerminal",
+    "Microsoft.GetHelp",
+    "Microsoft.XboxGamingOverlay",
+    "Microsoft.XboxIdentityProvider",
+    "Microsoft.GamingServices",
+    "Microsoft Edge WebView2 Runtime"
+  ]
+}

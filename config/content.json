@@ -1,0 +1,290 @@
+{
+  "about": "Exact text for the Start, Myths and Guides tabs, in order. Buttons open Windows pages; see docs/DESIGN.md.",
+  "Start": [
+    {
+      "name": "Two RAM sticks",
+      "side": "Up to 12%",
+      "big": "12%",
+      "caption": "lower average FPS with one stick instead of two, across 13 games at 1080p.",
+      "steps": [
+        "Press Ctrl + Shift + Esc to open Task Manager.",
+        "Click Performance, then Memory.",
+        "Find \u201cSlots used\u201d. It should say 2 or more.",
+        "If it says 1, add a second matching stick."
+      ],
+      "note": "",
+      "buttons": [
+        "Open Task Manager"
+      ],
+      "link": "https://www.techspot.com/article/3066-single-stick-vs-dual-channel-ram"
+    },
+    {
+      "name": "RAM speed",
+      "side": "2 to 12%",
+      "big": "2\u201312%",
+      "caption": "more average FPS at 1080p. The gain depends on your processor.",
+      "steps": [
+        "In Task Manager, click Performance, then Memory.",
+        "Compare \u201cSpeed\u201d with the number on your RAM\u2019s box.",
+        "If it\u2019s lower, restart and press Del or F2 to open the BIOS.",
+        "Turn on XMP or EXPO, then save and restart."
+      ],
+      "note": "If the PC crashes afterward, pick a lower speed.",
+      "buttons": [
+        "Open Task Manager"
+      ],
+      "link": "https://www.techspot.com/review/2866-ddr5-ram-stock-vs-xmp-expo/"
+    },
+    {
+      "name": "Resizable BAR",
+      "side": "2 to 4%",
+      "big": "2\u20134%",
+      "caption": "more average FPS in supported games. A few games lose FPS.",
+      "steps": [
+        "Look for \u201cResizable BAR\u201d in your graphics card\u2019s app.",
+        "If it\u2019s off, restart and open the BIOS.",
+        "Turn on Above 4G Decoding and Resizable BAR.",
+        "Save and restart."
+      ],
+      "note": "It matters most on Intel Arc. One card kept only about 77% of its speed without it.",
+      "buttons": [],
+      "link": "https://techpowerup.com/review/nvidia-pci-express-resizable-bar-performance-test/27.html"
+    },
+    {
+      "name": "Monitor refresh rate",
+      "side": "",
+      "big": "",
+      "caption": "This doesn\u2019t raise FPS. It lets you see the frames you already have.",
+      "steps": [
+        "Open Settings, then System, then Display.",
+        "Click Advanced display.",
+        "Pick the highest refresh rate in the list."
+      ],
+      "note": "",
+      "buttons": [
+        "Open display settings"
+      ],
+      "link": ""
+    },
+    {
+      "name": "Games on an SSD",
+      "side": "",
+      "big": "4 minutes",
+      "caption": "and more to load one game from a hard drive.",
+      "steps": [
+        "In Task Manager, click Performance.",
+        "Each drive says SSD or HDD under its name.",
+        "Move your games to the SSD from inside your launcher."
+      ],
+      "note": "",
+      "buttons": [
+        "Open Task Manager"
+      ],
+      "link": "https://www.techspot.com/article/3023-ssd-gaming-comparison-load-times"
+    },
+    {
+      "name": "Free space",
+      "side": "",
+      "big": "",
+      "caption": "Low disk space is one of the main reasons Microsoft gives for a slow PC.",
+      "steps": [
+        "Open Settings, then System, then Storage.",
+        "If the drive is nearly full, uninstall games you don\u2019t play.",
+        "Then use the Cleanup tab."
+      ],
+      "note": "",
+      "buttons": [
+        "Open storage settings"
+      ],
+      "link": ""
+    },
+    {
+      "name": "BIOS updates",
+      "side": "",
+      "big": "",
+      "caption": "A must for 13th and 14th gen Intel. Updates lower the risk of crashes and permanent damage.",
+      "steps": [
+        "Press Windows + R, type msinfo32 and press Enter.",
+        "Note your \u201cBIOS Version/Date\u201d and board model.",
+        "Find that board on its maker\u2019s website and compare.",
+        "Follow the maker\u2019s steps. Don\u2019t turn the PC off partway."
+      ],
+      "note": "",
+      "buttons": [
+        "Open System Information"
+      ],
+      "link": ""
+    },
+    {
+      "name": "Ethernet cable",
+      "side": "",
+      "big": "6\u201313 ms",
+      "caption": "typical delay that Wi-Fi added in router tests. A cable adds almost none.",
+      "steps": [
+        "Run a cable from your PC to the router.",
+        "Check that Windows shows a wired connection."
+      ],
+      "note": "This helps ping, not FPS.",
+      "buttons": [],
+      "link": "https://www.rtings.com/router/learn/research/wireless-latency"
+    }
+  ],
+  "Myths": [
+    {
+      "name": "Max performance driver mode",
+      "side": "",
+      "big": "33\u201342 W",
+      "caption": "more power used at idle, with no steady FPS gain.",
+      "steps": [],
+      "note": "Easy Util leaves this driver setting alone.",
+      "buttons": [],
+      "link": "https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/11/"
+    },
+    {
+      "name": "Ultimate power plan",
+      "side": "",
+      "big": "",
+      "caption": "It barely differed from High Performance, and we found no solid test showing that either beats Balanced.",
+      "steps": [],
+      "note": "Easy Util never changes your power plan. Some AMD chips need Balanced.",
+      "buttons": [],
+      "link": "https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/"
+    },
+    {
+      "name": "Timer resolution tools",
+      "side": "",
+      "big": "",
+      "caption": "On Windows 11, a background timer tool may not affect your game at all.",
+      "steps": [],
+      "note": "Easy Util leaves the timer alone.",
+      "buttons": [],
+      "link": "https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/"
+    },
+    {
+      "name": "Forced HPET",
+      "side": "",
+      "big": "",
+      "caption": "Forcing this timer caused large FPS drops on Intel chips in 2018 tests.",
+      "steps": [],
+      "note": "Easy Util never forces it.",
+      "buttons": [],
+      "link": "https://at-web1.www.anandtech.com/show/12678/a-timely-discovery-examining-amd-2nd-gen-ryzen-results/5"
+    },
+    {
+      "name": "SystemResponsiveness",
+      "side": "",
+      "big": "",
+      "caption": "Setting it to 0 does nothing. Windows changes it back to 20.",
+      "steps": [],
+      "note": "Easy Util leaves it out.",
+      "buttons": [],
+      "link": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+    },
+    {
+      "name": "Nagle and throttling edits",
+      "side": "",
+      "big": "",
+      "caption": "One informal test saw lower ping in one game and no clear change in the others.",
+      "steps": [],
+      "note": "Easy Util leaves them out.",
+      "buttons": [],
+      "link": "https://www.makeuseof.com/i-tested-the-windows-network-tweaks-gamers-swear-by-and-only-one-lowered-my-ping/"
+    },
+    {
+      "name": "Turning off SysMain",
+      "side": "",
+      "big": "",
+      "caption": "It changed little on a PC with 16 GB of RAM. With 4 GB, an app opened slower.",
+      "steps": [],
+      "note": "Easy Util leaves this service on.",
+      "buttons": [],
+      "link": "https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/"
+    },
+    {
+      "name": "Secure Boot and TPM off",
+      "side": "",
+      "big": "",
+      "caption": "Battlefield 6 needs both turned on.",
+      "steps": [],
+      "note": "Easy Util never touches them.",
+      "buttons": [],
+      "link": "https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6"
+    },
+    {
+      "name": "RAM cleaners",
+      "side": "",
+      "big": "",
+      "caption": "They help only when free memory runs out and causes stutter.",
+      "steps": [],
+      "note": "Easy Util doesn\u2019t include one.",
+      "buttons": [],
+      "link": "https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/"
+    }
+  ],
+  "Guides": [
+    {
+      "name": "Undervolt your GPU",
+      "side": "",
+      "big": "47\u201375 W",
+      "caption": "saved on one RTX 4090, at about the same FPS.",
+      "steps": [
+        "Install MSI Afterburner and open its voltage curve.",
+        "Note the speed your card normally holds in a game.",
+        "Hold that speed at a slightly lower voltage, then apply.",
+        "Play a demanding game. If it crashes, go back up a step."
+      ],
+      "note": "Every card is different, so there are no ready-made numbers here.",
+      "buttons": [],
+      "link": "https://hwbusters.com/news/rtx-4090-undervolt-claws-back-47w-under-dlss-5-and-the-frame-rate-never-moves/"
+    },
+    {
+      "name": "G-Sync and FreeSync",
+      "side": "",
+      "big": "",
+      "caption": "Smooths out tearing. Cap your FPS at least 3 below your refresh rate.",
+      "steps": [
+        "Turn on G-Sync or FreeSync in your monitor\u2019s own menu.",
+        "Turn it on in your graphics card\u2019s app too.",
+        "Set an FPS cap: 141 for 144 Hz, 162 for 165 Hz or 237 for 240 Hz."
+      ],
+      "note": "",
+      "buttons": [],
+      "link": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/"
+    },
+    {
+      "name": "Launchers and overlays",
+      "side": "",
+      "big": "3\u20137%",
+      "caption": "of your FPS can go to Steam or Radeon game recording.",
+      "steps": [
+        "In Steam, open Settings, then Game Recording, and turn it off.",
+        "In the AMD or Nvidia app, turn off instant replay.",
+        "Turn off Nvidia game filters. They cost 2 to 10%.",
+        "Stop launchers from opening when Windows starts."
+      ],
+      "note": "",
+      "buttons": [
+        "Open startup apps"
+      ],
+      "link": "https://www.lttlabs.com/articles/2026/08/24/your-screen-recorder-wants-to-steal-your-frames"
+    },
+    {
+      "name": "Official drivers",
+      "side": "",
+      "big": "",
+      "caption": "Get drivers only from the company that made the part.",
+      "steps": [
+        "Pick your graphics card\u2019s maker below.",
+        "Download the driver for your exact model.",
+        "Install it, then restart."
+      ],
+      "note": "For everything else, use your motherboard maker\u2019s support page.",
+      "buttons": [
+        "Nvidia",
+        "AMD",
+        "Intel"
+      ],
+      "link": ""
+    }
+  ]
+}

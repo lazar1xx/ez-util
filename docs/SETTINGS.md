@@ -1,0 +1,193 @@
+# Build reference
+
+> Reference copy. The exact method for every change. `config/*.json` holds the same values in a form the app can load. Where it differs from `docs/DECISIONS.md`, DECISIONS wins.
+
+These are the exact methods for Claude Code to build from. Each one was checked against Microsoft’s documentation, several independent guides, or the code of WinUtil and Win11Debloat, which are both MIT licensed.
+
+Do not copy code from Atlas OS (GPL-3.0) or Winhance (PolyForm Shield, which bars competing products).
+
+## Settings the app changes
+
+The app saves nothing, so each tweak carries its own Windows default. “Delete” means removing the entry, which returns control to Windows.
+
+| Tweak | Where | Set to | Windows default |
+| --- | --- | --- | --- |
+| Game Mode on | `HKCU\Software\Microsoft\GameBar` | `AllowAutoGameMode`=1, `AutoGameModeEnabled`=1 | Same (on) |
+| GPU scheduling on | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers` | `HwSchMode`=2, restart | Delete |
+| Windowed-game optimizations on | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` | `SwapEffectUpgradeEnable=1;` inside `DirectXUserGlobalSettings`. Keep the rest of the text. | `SwapEffectUpgradeEnable=0;` |
+| Background recording off | `HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR` | `AppCaptureEnabled`=0 | 1 |
+| Mouse acceleration off | `HKCU\Control Panel\Mouse` | `MouseSpeed`, `MouseThreshold1`, `MouseThreshold2` = 0 | 1, 6, 10 |
+| Multiplane overlay off | `HKLM\SOFTWARE\Microsoft\Windows\Dwm` | `OverlayTestMode`=5 | Delete |
+| Multiplane overlay fully off | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers` | Also `DisableOverlays`=1 | Delete |
+| Delay feature updates (Pro) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` | `DeferFeatureUpdates`=1, `DeferFeatureUpdatesPeriodInDays`=365 | Delete |
+| Delay security updates (Pro) | Same place | `DeferQualityUpdates`=1, `DeferQualityUpdatesPeriodInDays`=4 | Delete |
+| Stop Windows replacing drivers (Pro) | Same place | `ExcludeWUDriversInQualityUpdate`=1 | Delete |
+| Stop sharing updates with other PCs | `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization` | `DODownloadMode`=0 | Delete |
+| Recall and Click to Do off (listed for Pro) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `AllowRecallEnablement`=0, `DisableAIDataAnalysis`=1, `DisableClickToDo`=1 | Delete |
+| Memory Integrity off (Custom, warning) | `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | `Enabled`=0, restart | 1 |
+
+### Ads, suggestions and tracking off
+
+| Group | Where | Set to 0 unless noted. Windows default: delete, except where shown |
+| --- | --- | --- |
+| Suggested and auto-installed apps | `HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager` | `SilentInstalledAppsEnabled`, `PreInstalledAppsEnabled`, `OemPreInstalledAppsEnabled`, `SystemPaneSuggestionsEnabled`, `SoftLandingEnabled`, and `SubscribedContent-` 310093, 338387, 338388, 338389, 338393, 353694, 353696 and 353698 (each ending in `Enabled`). Default: 1 |
+| Promoted apps, all users | `HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent` | `DisableWindowsConsumerFeatures`=1 |
+| Start menu suggestions | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` | `Start_IrisRecommendations`, `ShowSyncProviderNotifications`, `Start_AccountNotifications`. Default: 1 |
+| “Finish setting up” screen | `HKCU\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement` | `ScoobeSystemSettingEnabled` |
+| Web results in search | `HKCU\Software\Policies\Microsoft\Windows\Explorer` | `DisableSearchBoxSuggestions`=1 |
+| Advertising ID | `HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo` | `Enabled`. Default: 1 |
+| Tailored experiences | `HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy` | `TailoredExperiencesWithDiagnosticDataEnabled`. Default: 1 |
+| Usage data | `HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection` | `AllowTelemetry`, plus `DoNotShowFeedbackNotifications`=1. Home and Pro still send the required minimum. |
+| Activity history | `HKLM\SOFTWARE\Policies\Microsoft\Windows\System` | `PublishUserActivities`, `UploadUserActivities` |
+| Usage data service | Service `DiagTrack` | Stop and disable. Default: Automatic |
+| Usage data tasks | Task Scheduler, under `\Microsoft\Windows\` | Disable `Microsoft Compatibility Appraiser`, `ProgramDataUpdater`, `Consolidator` and `UsbCeip`. Default: enabled |
+
+### Extra help for slow PCs
+
+These make Windows feel quicker. None has a proven FPS gain, so they sit in Custom.
+
+| Tweak | Where | Set to | Windows default |
+| --- | --- | --- | --- |
+| Start programs sooner after sign-in | `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize` | `Startupdelayinmsec`=0, `WaitForIdleState`=0 | Delete |
+| Transparency off | `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` | `EnableTransparency`=0 | 1 |
+| Store apps off in the background | `HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications` | `GlobalUserDisabled`=1. Warn: stops Phone Link and calendar alerts | 0 |
+| Full shutdown (Fast Startup off) | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power` | `HiberbootEnabled`=0. Slower start, cleaner reset | 1 |
+| Windows animations | Windows visual effects page | Open it for the user | Not needed |
+
+**Restore point:** run `Enable-ComputerRestore` on the Windows drive, then `Checkpoint-Computer`. Windows allows one point per 24 hours unless `SystemRestorePointCreationFrequency`=0 in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore`. Confirm the point exists before changing anything.
+
+## Rules for every PC
+
+- No hardware, file, program or settings scanning, and nothing is sent off the PC
+- Save nothing on the PC, including logs and undo files
+- Make and verify a restore point before the first change of each session. If it fails, ask before going on
+- Give each tweak its own entry: apply, Windows default, label, warning and proof link
+- Use labels such as “Nvidia only”, “Desktop only” and “Windows Pro only” instead of detection
+- Never remove Game Bar, and never change the power plan or core parking
+- Leave Windows services at their defaults, except `DiagTrack` and the Windows Update off switch
+- If Windows blocks the script, explain why and stop before changing anything
+
+## Never touch
+
+- Defender, the firewall and Security Center
+- Windows Update, BITS and Delivery Optimization services, except through the Custom off switch
+- Edge WebView2, which many launchers use to draw their windows
+- Microsoft Store, Gaming Services, Xbox sign-in, save and controller services
+- Bluetooth and audio services
+- Anti-cheat services and the page file
+
+## Removing Edge, OneDrive and Copilot
+
+Order matters, so each removal runs these steps in turn.
+
+**Edge**
+
+1. Install Chrome or Brave and confirm it opens.
+2. Unlock Edge’s uninstaller. WinUtil and Win11Debloat both create an empty `MicrosoftEdge.exe` in the old Edge folder. Win11Debloat also adds an `AllowUninstall` entry under `HKLM\SOFTWARE\Microsoft\EdgeUpdateDev`.
+3. Run Edge’s own `setup.exe` with `--uninstall --system-level --force-uninstall`. Leave out `--delete-profile`, so bookmarks and passwords stay.
+4. Remove leftover Edge shortcuts and the temporary files from step 2.
+5. Check that WebView2 is still there, and reinstall it if not.
+
+Microsoft’s settings that block Edge installs apply only to [PCs joined to a company domain](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies). Do not promise that Edge stays gone.
+
+**OneDrive**
+
+1. Check whether Desktop, Documents and Pictures point inside the OneDrive folder. If they do not, skip to step 5.
+2. Copy the files to the normal folders. Copy, never move, so the originals stay put.
+3. If any file fails to copy, such as one stored only online, stop and list it. Change nothing.
+4. Point the three folders back to the user’s own profile folder.
+5. Block deletion on the OneDrive folder, run OneDrive’s own uninstaller, then lift the block.
+6. Leave the old OneDrive folder in place if it still holds files.
+
+**Copilot**
+
+1. Remove the Copilot app for all users.
+
+Fix-it reinstalls each one through WinGet: `Microsoft.Edge`, `Microsoft.OneDrive`, and Copilot from the Microsoft Store.
+
+## Debloat list
+
+The list is the same on every PC. If an app is not installed, the app skips it silently. Remove each one for all users, and from new accounts too.
+
+| Ticked at the start | Package name |
+| --- | --- |
+| Edge, OneDrive, Copilot | See above; Copilot is `Microsoft.Copilot` |
+| Clipchamp | `Clipchamp.Clipchamp` |
+| News, Weather, Bing search | `Microsoft.BingNews`, `Microsoft.BingWeather`, `Microsoft.BingSearch` |
+| Microsoft 365 ads app | `Microsoft.MicrosoftOfficeHub` |
+| Solitaire | `Microsoft.MicrosoftSolitaireCollection` |
+| Widgets | `MicrosoftWindows.Client.WebExperience`, `Microsoft.WidgetsPlatformRuntime`, `Microsoft.StartExperiencesApp` |
+| Teams (personal) | `MSTeams`, `MicrosoftTeams` |
+| To Do, Journal, Power Automate | `Microsoft.Todos`, `Microsoft.MicrosoftJournal`, `Microsoft.PowerAutomateDesktop` |
+| Feedback Hub, Tips, Dev Home | `Microsoft.WindowsFeedbackHub`, `Microsoft.Getstarted`, `Microsoft.Windows.DevHome` |
+| Family, Quick Assist | `MicrosoftCorporationII.MicrosoftFamily`, `MicrosoftCorporationII.QuickAssist` |
+| Maps, Movies & TV, Skype | `Microsoft.WindowsMaps`, `Microsoft.ZuneVideo`, `Microsoft.SkypeApp` |
+| Promoted games and LinkedIn | Candy Crush, Bubble Witch, March of Empires, LinkedIn |
+
+**Listed but not ticked:** Outlook, Phone Link, Sticky Notes, Alarms, Sound Recorder, Camera, Photos, Paint, Snipping Tool, Media Player, Calculator, Notepad and the Xbox app. Sticky Notes can hold someone’s notes, so it carries a warning.
+
+**Also not ticked:** Spotify, WhatsApp and Netflix, since people on used PCs may have installed them. The same goes for PC maker apps from HP, Dell, Lenovo, MSI and others, which may control fans or keyboards.
+
+**Never listed:** Microsoft Store, WinGet, Windows Terminal, Get Help, Game Bar, Xbox sign-in, Gaming Services and WebView2.
+
+## Windows Update off switch
+
+This matches how WinUtil does it. A “Turn updates back on” button reverses every step.
+
+1. Show the warning: no security fixes and no Microsoft Store downloads until updates are turned back on.
+2. In `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`, set `NoAutoUpdate`=1 and `AUOptions`=1.
+3. Stop and disable the services `wuauserv`, `UsoSvc` and `BITS`.
+4. Turn off the scheduled tasks for Windows Update, Update Orchestrator, Update Assistant and WaaSMedic.
+5. Ask for a restart.
+
+## Cleanup and Fix-it
+
+| Action | How |
+| --- | --- |
+| Temp files | Clear the user and Windows temp folders, skipping files in use |
+| Old Windows files | Disk Cleanup, then `Dism /Online /Cleanup-Image /StartComponentCleanup`. Leave out `/ResetBase`, which stops people uninstalling updates |
+| Repair Windows files | `Dism /Online /Cleanup-Image /RestoreHealth`, then `sfc /scannow` |
+| Reset the network | Reset Winsock and TCP/IP, then clear the DNS cache. Warn that custom network settings are lost |
+| Reset Windows Update | Restart its services and clear its download folder |
+| Repair app installs | Reinstall WinGet |
+| Fix screen flicker | Turn off multiplane overlay |
+| Virus scan | Start a Microsoft Defender quick scan |
+| Startup programs and unused apps | Open the matching Windows Settings page |
+
+## Install list
+
+| App | WinGet ID |
+| --- | --- |
+| Steam | `Valve.Steam` |
+| Epic Games | `EpicGames.EpicGamesLauncher` |
+| Battle.net | `Blizzard.BattleNet` |
+| EA app | `ElectronicArts.EADesktop` |
+| Ubisoft Connect | `Ubisoft.Connect` |
+| Chrome | `Google.Chrome` |
+| Brave | `Brave.Brave` |
+| Discord | Discord.Discord |
+
+Settings inside Steam and most launchers have no official outside switch. Only browser settings are officially documented, so launcher changes start as guided steps.
+
+## How the app is put together
+
+- **Launch:** one PowerShell command downloads the latest version, asks for administrator rights, and opens the window
+- **Language:** PowerShell 5.1 with a Windows (WPF) window, since both come with Windows 11
+- **Tweaks:** one JSON file, one entry per tweak, separate from the code
+- **Parts:** separate files for each tab, joined into a single script by a build step
+- **License:** MIT, with WinUtil and Win11Debloat credited for anything reused
+
+## What the cloud tests must prove
+
+These run by themselves on every change.
+
+- [ ] The script builds, opens its window and closes cleanly
+- [ ] Every tweak applies, and its Windows default puts the normal value back
+- [ ] Every tweak has a label, a proof link and a Windows default
+- [ ] A failed restore point stops and asks
+- [ ] Debloat skips apps that are not installed
+- [ ] Installs work with Windows Update both on and off
+- [ ] Turning updates off and on returns every service and task to normal
+- [ ] Nothing is left on the PC after the app closes, apart from the changes themselves
+
+Cloud machines cannot sign in to OneDrive, so its removal cannot be fully tested there. It ships with the most cautious steps, and it stops rather than guesses.

@@ -1,0 +1,100 @@
+# Runs every check in Windows PowerShell 5.1 on GitHub's Windows machines.
+# Writes report.txt and screenshots to -Out. Exit code 0 means everything passed.
+# On Linux it runs the checks that do not need Windows and skips the rest.
+param([string]$Out = 'out')
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$onWindows = [Environment]::OSVersion.Platform -eq 'Win32NT'
+if (-not (Test-Path $Out)) { New-Item -ItemType Directory -Path $Out | Out-Null }
+$Out = (Resolve-Path $Out).Path
+$script:failed = 0
+$script:lines = New-Object System.Collections.Generic.List[string]
+
+function Say([string]$text) { $script:lines.Add($text); Write-Host $text }
+function Check([string]$name, [scriptblock]$body) {
+    try { $detail = & $body; Say ("PASS  {0}  {1}" -f $name, ($detail -join ' ')) }
+    catch { $script:failed++; Say ("FAIL  {0}  {1}" -f $name, $_.Exception.Message) }
+}
+
+Say ("PowerShell {0} on {1}" -f $PSVersionTable.PSVersion, [Environment]::OSVersion.VersionString)
+$skip = '[\\/](\.git|dist|out|node_modules)[\\/]'
+$files = Get-ChildItem -Path $root -Recurse -File | Where-Object { $_.FullName -notmatch $skip }
+
+Check 'Every script parses' {
+    $scripts = @($files | Where-Object { $_.Extension -in '.ps1', '.psm1' })
+    foreach ($f in $scripts) {
+        $errors = $null; $tokens = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+        if ($errors.Count) { throw "$($f.Name): $($errors[0].Message) line $($errors[0].Extent.StartLineNumber)" }
+    }
+    "$($scripts.Count) scripts"
+}
+
+Check 'Scripts, XAML and data are plain ASCII' {
+    foreach ($f in ($files | Where-Object { $_.Extension -in '.ps1', '.psm1', '.xaml' -or $_.FullName -match '[\\/]config[\\/]' })) {
+        $text = [IO.File]::ReadAllText($f.FullName)
+        $m = [regex]::Match($text, '[^\x00-\x7F]')
+        if ($m.Success) { throw "$($f.Name) has a non-ASCII character at position $($m.Index)" }
+    }
+}
+
+Check 'Every tweak is complete' {
+    $data = Get-Content (Join-Path $root 'config/tweaks.json') -Raw | ConvertFrom-Json
+    $seen = @{}
+    foreach ($t in $data.tweaks) {
+        if ($seen.ContainsKey($t.id)) { throw "Duplicate id $($t.id)" }
+        $seen[$t.id] = 1
+        if (-not $t.name -or -not $t.note -or -not $t.windowsDefault) { throw "$($t.id) is missing text" }
+        if (-not @($t.actions).Count) { throw "$($t.id) has no actions" }
+        if ($t.label -eq 'Warning' -and -not $t.warning) { throw "$($t.id) needs its warning text" }
+        if ($t.unproven -and @($t.presets).Count) { throw "$($t.id) is unproven, so no preset may tick it" }
+        if ($t.warning -and @($t.presets).Count) { throw "$($t.id) has a warning, so no preset may tick it" }
+        foreach ($a in $t.actions) {
+            if ($a.type -like 'registry*' -and $null -eq $a.default) { throw "$($t.id) $($a.name) has no Windows default" }
+        }
+    }
+    "$(@($data.tweaks).Count) tweaks"
+}
+
+Check 'Other data files load' {
+    foreach ($n in 'apps', 'debloat', 'repairs', 'content') {
+        [void](Get-Content (Join-Path $root "config/$n.json") -Raw | ConvertFrom-Json)
+    }
+}
+
+if ($onWindows) {
+    Check 'A window can be drawn and saved as a picture' {
+        Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+        [xml]$x = '<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="420" Height="120" Background="#0D0F12"><TextBlock Text="Easy Util test machine works" Foreground="#C9F24B" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>'
+        $el = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $x))
+        $size = New-Object Windows.Size 420, 120
+        $el.Measure($size); $el.Arrange((New-Object Windows.Rect $size)); $el.UpdateLayout()
+        $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap 420, 120, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+        $bmp.Render($el)
+        $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
+        $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bmp))
+        $dir = Join-Path $Out 'screens'
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
+        $fs = [IO.File]::Create((Join-Path $dir 'hello.png'))
+        try { $enc.Save($fs) } finally { $fs.Close() }
+    }
+}
+
+$pesterFiles = @(Get-ChildItem -Path $PSScriptRoot -Recurse -Filter '*.Tests.ps1')
+if ($pesterFiles.Count) {
+    Check 'Pester tests' {
+        if (-not (Get-Module -ListAvailable Pester | Where-Object { $_.Version.Major -ge 5 })) {
+            Install-Module Pester -MinimumVersion 5.0 -Force -SkipPublisherCheck -Scope CurrentUser
+        }
+        Import-Module Pester -MinimumVersion 5.0
+        $r = Invoke-Pester -Path $PSScriptRoot -PassThru -Output Detailed
+        foreach ($t in $r.Failed) { Say "      - $($t.ExpandedPath): $($t.ErrorRecord[0].Exception.Message)" }
+        if ($r.FailedCount -or $r.FailedContainersCount) { throw "$($r.FailedCount) of $($r.TotalCount) failed" }
+        "$($r.PassedCount) passed, $($r.SkippedCount) skipped"
+    }
+}
+
+Say ("RESULT  {0}" -f $(if ($script:failed) { "$($script:failed) checks failed" } else { 'all checks passed' }))
+[IO.File]::WriteAllLines((Join-Path $Out 'report.txt'), $script:lines)
+exit $(if ($script:failed) { 1 } else { 0 })
