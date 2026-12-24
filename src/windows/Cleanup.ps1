@@ -32,7 +32,7 @@ function Clear-EuFolder {
         catch { continue }
         foreach ($item in $items) {
             if ($item.Attributes -band $link) { continue }
-            if ($item.Name -like 'easy-util*') { continue }
+            if ($item.Name -like 'ez-util*') { continue }
             if ($item -is [IO.DirectoryInfo]) {
                 $pending.Push($item)
                 $folders.Add($item)

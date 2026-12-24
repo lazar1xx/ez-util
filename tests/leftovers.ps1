@@ -2,7 +2,7 @@
 # Leftovers.Tests.ps1 runs this in its own PowerShell and compares the machine before and after.
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'This changes Windows, so it only runs on the test machines.' }
-. (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
 
 $script:problem = 'The app closed too early.'
 function Show-EuError([string]$Text) { $script:problem = $Text; $global:EuUi.Window.Close() }
@@ -42,7 +42,7 @@ $clicks.Add_Tick({
         $script:step++
     })
 $clicks.Start()
-Start-EasyUtil
+Start-EzUtil
 $clicks.Stop()
 if ($script:problem) { Write-Host "PROBLEM $script:problem"; exit 1 }
 foreach ($name in 'Eu', 'EuUi') {

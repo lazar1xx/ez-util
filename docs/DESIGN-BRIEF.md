@@ -2,7 +2,7 @@
 
 > Reference copy. The brief the final design was made from. Where it differs from `docs/DECISIONS.md`, DECISIONS wins.
 
-Easy Util should look clean, sleek and professional, and anyone should know what to press within seconds. This page is the starting point for the design phase.
+EZ Util should look clean, sleek and professional, and anyone should know what to press within seconds. This page is the starting point for the design phase.
 
 ## Tabs
 

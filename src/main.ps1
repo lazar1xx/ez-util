@@ -26,7 +26,7 @@ function Restart-EuElevated {
     catch { Write-Host "$($global:Eu.Name) did not start because Windows was not given permission. Nothing was changed." }
 }
 
-function Start-EasyUtil {
+function Start-EzUtil {
     if ([Environment]::OSVersion.Platform -ne 'Win32NT') {
         Write-Host 'This app only runs on Windows 11.'
         return

@@ -1,6 +1,6 @@
 ---
 name: ui-builder
-description: Builds the WPF window, tabs, review flow and screenshots of Easy Util so they match the mockup.
+description: Builds the WPF window, tabs, review flow and screenshots of EZ Util so they match the mockup.
 model: sonnet
 disallowedTools: Agent
 maxTurns: 80

@@ -174,7 +174,7 @@ function Update-EuFooter {
     }
     if ($ui.View -ne 'tab') { $ui.Foot.Visibility = 'Collapsed'; return }
     switch ($ui.Tab) {
-        'Start' { Set-EuFooter 'Nothing here changes your PC' 'Easy Util never scans it either.' 'Next: Optimize' next }
+        'Start' { Set-EuFooter 'Nothing here changes your PC' 'EZ Util never scans it either.' 'Next: Optimize' next }
         'Optimize' {
             $n = Get-EuOptimizeCount
             $word = 'tweak'

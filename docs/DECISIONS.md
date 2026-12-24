@@ -6,7 +6,7 @@ These are the owner's final choices. If another document says something differen
 
 | Topic | Decision |
 | --- | --- |
-| Name | "Easy Util" for now. It may change before the public preview, so keep it in one place in the code. |
+| Name | EZ Util: the letters E and Z, then Util. Decided on December 24, 2026. The branch keeps its old name. |
 | Who it is for | Any Windows 11 PC: fresh installs, everyday PCs, and old slow PCs that need a big cleanup. It is generic and looks the same for everyone. |
 | How it opens | One PowerShell command opens a window, like WinUtil. |
 | WinUtil | Take inspiration from it. Write our own code, and do not run WinUtil inside the app. |
@@ -68,10 +68,6 @@ Each of these keeps people safe. Do not add more without writing them in `IDEAS.
 - Whether Chrome or Brave is installed, only while removing Edge.
 - The active network adapters, only for the two network tweaks.
 - Which account is signed in, so settings go to the right person (see GOTCHAS).
-
-## Still open, for the owner
-
-- Is "Easy Util" the final name? Similar names exist, including Easy Gamer Utility, Easy System Utility and a small GitHub project called "easyutil". Settle this before the public preview.
 
 ## The owner's own setup routine
 

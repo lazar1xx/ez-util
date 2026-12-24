@@ -8,7 +8,7 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
     if ([Environment]::OSVersion.Platform -eq 'Win32NT') { Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase }
 
     # A message box would stop the test run, so errors are collected instead.
@@ -244,11 +244,11 @@ Describe 'Opening and leaving' -Skip:(-not $script:onWindows) {
         Get-Variable EuUi -Scope Global -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
     }
 
-    It 'leaves no state behind after Start-EasyUtil' -Skip:($PSVersionTable.PSVersion.Major -ge 6) {
+    It 'leaves no state behind after Start-EzUtil' -Skip:($PSVersionTable.PSVersion.Major -ge 6) {
         Mock Test-EuAdmin { $true }
         Mock Show-EuApp { }
         Mock Restart-EuElevated { }
-        Start-EasyUtil
+        Start-EzUtil
         Should -Invoke Show-EuApp -Times 1 -Exactly
         Get-Variable Eu -Scope Global -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
     }

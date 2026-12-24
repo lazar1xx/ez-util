@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1040">
-<title>Easy Util design mockup</title>
+<title>EZ Util design mockup</title>
 <!-- The approved design. Opens in any browser.
      Screens:  ?screen=Start | Optimize | Debloat | Cleanup | Fix-it | Apps | Myths | Guides | Review | Working | Finished | No restore point
      Options:  &theme=dark|light  &mode=Safe|Gaming|Custom  &way=Windows default  &group=Performance|Privacy|Updates|Slow PCs|Unproven
@@ -35,7 +35,7 @@ body{margin:0}
   <div style="height: 48px; flex: none; display: flex; align-items: center; justify-content: space-between; padding-left: 24px">
     <div style="display: flex; align-items: center; gap: 10px">
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="var(--ic)"></rect><rect x="2" y="9" width="11" height="4" rx="2" fill="var(--ic)"></rect><rect x="2" y="15" width="18" height="4" rx="2" fill="var(--ic)"></rect></svg>
-      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px">Easy Util</span>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px">EZ Util</span>
     </div>
     <div style="display: flex">
       <button class="eu-b eu-q" aria-label="Minimize" style="width: 48px; height: 48px; border: 0; background: transparent; color: var(--sub)"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.4"></path></svg></button>
@@ -363,7 +363,7 @@ body{margin:0}
 </template>
 <script>
 // Small stand-in for the design tool's runtime, so this mockup opens in any browser.
-// It is NOT part of Easy Util. Do not port this script; port the design.
+// It is NOT part of EZ Util. Do not port this script; port the design.
 class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); this.paint(); } }
 class Component extends DCLogic {
   constructor(props) {
@@ -482,15 +482,15 @@ class Component extends DCLogic {
         ['Ethernet cable', '', '6–13 ms', 'typical delay that Wi-Fi added in router tests. A cable adds almost none.', ['Run a cable from your PC to the router.', 'Check that Windows shows a wired connection.'], 'This helps ping, not FPS.', [], 'https://www.rtings.com/router/learn/research/wireless-latency']
       ],
       Myths: [
-        ['Max performance driver mode', '', '33–42 W', 'more power used at idle, with no steady FPS gain.', [], 'Easy Util leaves this driver setting alone.', [], 'https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/11/'],
-        ['Ultimate power plan', '', '', 'It barely differed from High Performance, and we found no solid test showing that either beats Balanced.', [], 'Easy Util never changes your power plan. Some AMD chips need Balanced.', [], 'https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/'],
-        ['Timer resolution tools', '', '', 'On Windows 11, a background timer tool may not affect your game at all.', [], 'Easy Util leaves the timer alone.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/'],
-        ['Forced HPET', '', '', 'Forcing this timer caused large FPS drops on Intel chips in 2018 tests.', [], 'Easy Util never forces it.', [], 'https://at-web1.www.anandtech.com/show/12678/a-timely-discovery-examining-amd-2nd-gen-ryzen-results/5'],
-        ['SystemResponsiveness', '', '', 'Setting it to 0 does nothing. Windows changes it back to 20.', [], 'Easy Util leaves it out.', [], 'https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service'],
-        ['Nagle and throttling edits', '', '', 'One informal test saw lower ping in one game and no clear change in the others.', [], 'Easy Util leaves them out.', [], 'https://www.makeuseof.com/i-tested-the-windows-network-tweaks-gamers-swear-by-and-only-one-lowered-my-ping/'],
-        ['Turning off SysMain', '', '', 'It changed little on a PC with 16 GB of RAM. With 4 GB, an app opened slower.', [], 'Easy Util leaves this service on.', [], 'https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/'],
-        ['Secure Boot and TPM off', '', '', 'Battlefield 6 needs both turned on.', [], 'Easy Util never touches them.', [], 'https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6'],
-        ['RAM cleaners', '', '', 'They help only when free memory runs out and causes stutter.', [], 'Easy Util doesn’t include one.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/']
+        ['Max performance driver mode', '', '33–42 W', 'more power used at idle, with no steady FPS gain.', [], 'EZ Util leaves this driver setting alone.', [], 'https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/11/'],
+        ['Ultimate power plan', '', '', 'It barely differed from High Performance, and we found no solid test showing that either beats Balanced.', [], 'EZ Util never changes your power plan. Some AMD chips need Balanced.', [], 'https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/'],
+        ['Timer resolution tools', '', '', 'On Windows 11, a background timer tool may not affect your game at all.', [], 'EZ Util leaves the timer alone.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/'],
+        ['Forced HPET', '', '', 'Forcing this timer caused large FPS drops on Intel chips in 2018 tests.', [], 'EZ Util never forces it.', [], 'https://at-web1.www.anandtech.com/show/12678/a-timely-discovery-examining-amd-2nd-gen-ryzen-results/5'],
+        ['SystemResponsiveness', '', '', 'Setting it to 0 does nothing. Windows changes it back to 20.', [], 'EZ Util leaves it out.', [], 'https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service'],
+        ['Nagle and throttling edits', '', '', 'One informal test saw lower ping in one game and no clear change in the others.', [], 'EZ Util leaves them out.', [], 'https://www.makeuseof.com/i-tested-the-windows-network-tweaks-gamers-swear-by-and-only-one-lowered-my-ping/'],
+        ['Turning off SysMain', '', '', 'It changed little on a PC with 16 GB of RAM. With 4 GB, an app opened slower.', [], 'EZ Util leaves this service on.', [], 'https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/'],
+        ['Secure Boot and TPM off', '', '', 'Battlefield 6 needs both turned on.', [], 'EZ Util never touches them.', [], 'https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6'],
+        ['RAM cleaners', '', '', 'They help only when free memory runs out and causes stutter.', [], 'EZ Util doesn’t include one.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/']
       ],
       Guides: [
         ['Undervolt your GPU', '', '47–75 W', 'saved on one RTX 4090, at about the same FPS.', ['Install MSI Afterburner and open its voltage curve.', 'Note the speed your card normally holds in a game.', 'Hold that speed at a slightly lower voltage, then apply.', 'Play a demanding game. If it crashes, go back up a step.'], 'Every card is different, so there are no ready-made numbers here.', [], 'https://hwbusters.com/news/rtx-4090-undervolt-claws-back-47w-under-dlss-5-and-the-frame-rate-never-moves/'],
@@ -539,7 +539,7 @@ class Component extends DCLogic {
     let foot = { show: false };
     if (view === 'review') foot = F('A restore point comes first', 'If Windows can’t make one, we stop and ask.', undo ? 'Put back ' + total : 'Apply ' + plural(total, 'change'), () => this.start(applyJob), !total, set({ tab, view: 'tab' }));
     else if (view === 'tab') {
-      if (tab === 'Start') foot = F('Nothing here changes your PC', 'Easy Util never scans it either.', 'Next: Optimize', set({ tab: 'Optimize', view: 'tab' }));
+      if (tab === 'Start') foot = F('Nothing here changes your PC', 'EZ Util never scans it either.', 'Next: Optimize', set({ tab: 'Optimize', view: 'tab' }));
       if (tab === 'Optimize') foot = F(plural(chosen.length, back ? 'setting' : 'tweak') + ' picked', 'Windows makes a restore point first.', 'Review changes', review, !chosen.length);
       if (tab === 'Debloat') foot = F(plural(debPicked.length, 'app') + ' picked', 'Any you don’t have are skipped.', 'Review removals', review, !debPicked.length);
       if (tab === 'Cleanup') foot = F(cleanPicked.length + ' picked', 'Files in use are skipped.', 'Clean now', () => this.start({ kind: 'clean', steps: cleanPicked.map((c) => 'Clearing ' + c.charAt(0).toLowerCase() + c.slice(1)) }), !cleanPicked.length);

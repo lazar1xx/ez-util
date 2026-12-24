@@ -8,7 +8,7 @@ BeforeDiscovery {
 
 BeforeAll {
     $root = Split-Path -Parent $PSScriptRoot
-    . (Join-Path $root 'dist/easy-util.lib.ps1')
+    . (Join-Path $root 'dist/ez-util.lib.ps1')
 
     # Commands that exist only on Windows get an empty stand-in, so they can be mocked elsewhere.
     $stubs = @{
@@ -57,15 +57,15 @@ Describe 'The build script' {
     It 'works with no src folder, and has no download address without a tag' {
         $copy = New-BuildCopy
         & (Join-Path $copy 'build.ps1')
-        . (Join-Path $copy 'dist/easy-util.lib.ps1')
+        . (Join-Path $copy 'dist/ez-util.lib.ps1')
         (Get-EuBuildInfo).Url | Should -Be ''
     }
 
     It 'writes the release address for a tag' {
         $copy = New-BuildCopy
         & (Join-Path $copy 'build.ps1') -Tag 'v0.1.0-preview'
-        . (Join-Path $copy 'dist/easy-util.lib.ps1')
-        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/easy-util.ps1'
+        . (Join-Path $copy 'dist/ez-util.lib.ps1')
+        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/ez-util.ps1'
     }
 
     It 'refuses a tag that could break the script' {
@@ -81,12 +81,13 @@ Describe 'The build script' {
     }
 
     It 'carries the license texts, because people get only this file' {
-        $text = [IO.File]::ReadAllText((Join-Path $root 'dist/easy-util.ps1'))
+        $text = [IO.File]::ReadAllText((Join-Path $root 'dist/ez-util.ps1'))
         $text | Should -Match '(?m)^# MIT License$'
         $text | Should -Match '(?m)^# SIL OPEN FONT LICENSE Version 1\.1'
         $text | Should -Match '(?m)^# Copyright \(c\) 2013-2023 Cole Bemis'
         $text | Should -Match '(?m)^# ISC License$'
-        $text.Substring($text.LastIndexOf("`nStart-EasyUtil`n") + 16) | Should -Not -Match '(?m)^[^#\r\n]'
+        $start = "`nStart-EzUtil`n"
+        $text.Substring($text.LastIndexOf($start) + $start.Length) | Should -Not -Match '(?m)^[^#\r\n]'
     }
 
     It 'embeds the data so it reads back' {
@@ -369,7 +370,7 @@ Describe 'Power and network' {
 
 Describe 'Starting as administrator' {
     It 'starts from the file, or downloads again, or gives up' {
-        Get-EuStartArgument -Path 'C:\a b\easy-util.ps1' -Url 'https://x/y' | Should -BeLike '*-STA -File "C:\a b\easy-util.ps1"'
+        Get-EuStartArgument -Path 'C:\a b\ez-util.ps1' -Url 'https://x/y' | Should -BeLike '*-STA -File "C:\a b\ez-util.ps1"'
         Get-EuStartArgument -Url 'https://x/y' | Should -BeLike "*-Command `"irm 'https://x/y' | iex`""
         Get-EuStartArgument | Should -BeNullOrEmpty
     }
@@ -432,7 +433,7 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
 
         function Add-ReportNote([string]$text) {
             Write-Host $text
-            if ($env:EASYUTIL_NOTES) { Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value $text }
+            if ($env:EZUTIL_NOTES) { Add-Content -LiteralPath $env:EZUTIL_NOTES -Value $text }
         }
 
         function Restore-FirstState($saved) {

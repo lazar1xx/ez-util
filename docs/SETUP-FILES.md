@@ -14,7 +14,7 @@ These files change how Claude behaves or what GitHub runs, so the unpack step do
 ## CLAUDE.md
 
 ```markdown
-# Easy Util
+# EZ Util
 
 A free, open source Windows 11 app that cleans up any PC and gets it ready for gaming.
 
@@ -47,7 +47,7 @@ For the roles that build (engine-builder, ui-builder, windows-specialist, test-e
 ```markdown
 ---
 name: engine-builder
-description: Builds the engine of Easy Util - applying changes, Windows defaults, restore point, background jobs and the build script.
+description: Builds the engine of EZ Util - applying changes, Windows defaults, restore point, background jobs and the build script.
 model: sonnet
 disallowedTools: Agent
 maxTurns: 80
@@ -111,7 +111,7 @@ jobs:
           echo "${{ steps.tests.outcome }}" > result.txt
           rm -rf .git && git init -q
           git checkout -q -b "ci-results-${{ matrix.name }}"
-          git config user.name "easy-util-ci"
+          git config user.name "ez-util-ci"
           git config user.email "ci@users.noreply.github.com"
           git add -A && git commit -qm "Results for $GITHUB_SHA"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "ci-results-${{ matrix.name }}"
@@ -152,7 +152,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
-        run: gh release create "$TAG" dist/easy-util.ps1 --prerelease --target "$GITHUB_SHA" --title "Easy Util $TAG" --generate-notes
+        run: gh release create "$TAG" dist/ez-util.ps1 --prerelease --target "$GITHUB_SHA" --title "EZ Util $TAG" --generate-notes
 ```
 
-A preview does not count as GitHub's "latest" release, so the README's command must point at the exact version: `releases/download/<tag>/easy-util.ps1`.
+A preview does not count as GitHub's "latest" release, so the README's command must point at the exact version: `releases/download/<tag>/ez-util.ps1`.

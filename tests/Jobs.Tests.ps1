@@ -1,7 +1,7 @@
 # Plans and the background job. The work is made up, so nothing on the machine changes.
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
 
     function Invoke-EuFakeWork {
         param([string]$Name, [int]$Ms = 0, [switch]$Fail)

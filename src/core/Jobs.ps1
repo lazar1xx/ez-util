@@ -122,7 +122,7 @@ function Add-EuResult {
 function Invoke-EuWork {
     param($Work)
     if (-not (Get-Command -Name $Work.Call -CommandType Function -ErrorAction SilentlyContinue)) {
-        return New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail 'Easy Util cannot do this yet. Nothing was changed.'
+        return New-EuResult -Name $Work.Name -Status failed -Group $Work.Group -Detail 'EZ Util cannot do this yet. Nothing was changed.'
     }
     try {
         $with = $Work.With

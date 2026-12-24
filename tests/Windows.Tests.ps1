@@ -1,7 +1,7 @@
 # The parts in src/windows, with made-up machines. Nothing here changes Windows.
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
 
     # On Linux these commands do not exist, so Pester needs something to replace.
     foreach ($name in 'Get-AppxPackage', 'Get-AppxProvisionedPackage', 'Remove-AppxPackage', 'Remove-AppxProvisionedPackage', 'Add-AppxPackage') {
@@ -13,7 +13,7 @@ BeforeAll {
         # The temp variable on Windows can be a short (8.3) path, so it is not used there.
         $temp = [IO.Path]::GetTempPath()
         if ($env:LOCALAPPDATA) { $temp = Join-Path $env:LOCALAPPDATA 'Temp' }
-        $path = Join-Path $temp ('easyutiltest-' + [guid]::NewGuid().ToString('N'))
+        $path = Join-Path $temp ('ezutiltest-' + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $path | Out-Null
         $path
     }
@@ -214,7 +214,7 @@ Describe 'Copying OneDrive files home' {
             [pscustomobject]@{ Exists = $false; Value = $null }
         }
         Mock Set-EuRegistryValue { }
-        (Copy-EuOneDriveFile -Root 'HKCU:\Software\EasyUtilTest' -ProfilePath $script:base).Status | Should -Be 'ok'
+        (Copy-EuOneDriveFile -Root 'HKCU:\Software\EzUtilTest' -ProfilePath $script:base).Status | Should -Be 'ok'
         Should -Invoke Set-EuRegistryValue -Times 1 -ParameterFilter { $Name -eq 'Personal' -and $Value -eq '%USERPROFILE%\Documents' -and $ValueKind -eq 'ExpandString' }
     }
 }
@@ -224,7 +224,7 @@ Describe 'Removing OneDrive' {
         Initialize-Eu
         $global:Eu.Restore = 'declined'
         $script:same = $true
-        Mock Get-EuUser { [pscustomobject]@{ Same = $script:same; Root = 'HKCU:\Software\EasyUtilTest'; Profile = 'x'; LocalAppData = 'x' } }
+        Mock Get-EuUser { [pscustomobject]@{ Same = $script:same; Root = 'HKCU:\Software\EzUtilTest'; Profile = 'x'; LocalAppData = 'x' } }
         Mock Get-EuOneDriveFolder { }
         Mock Get-EuOneDriveExe { if (-not $script:removed) { 'OneDrive.exe' } }
         Mock Get-EuOneDriveUninstaller { [pscustomobject]@{ File = 'OneDriveSetup.exe'; Arguments = @() } }

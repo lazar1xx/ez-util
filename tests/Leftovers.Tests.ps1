@@ -39,7 +39,7 @@ BeforeAll {
 Describe 'Nothing left behind' -Skip:(-not $canChange) {
     BeforeAll {
         # Outside every folder that is compared.
-        $script:work = Join-Path $env:EASYUTIL_OUT 'leftovers'
+        $script:work = Join-Path $env:EZUTIL_OUT 'leftovers'
         New-Item -ItemType Directory -Path $script:work -Force | Out-Null
         $script:mouse = 'HKCU:\Control Panel\Mouse'
         $script:names = 'MouseSpeed', 'MouseThreshold1', 'MouseThreshold2'
@@ -66,7 +66,7 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
                 if (-not $values.ContainsKey($k)) { "new: $k = $($valuesAfter[$k])" }
                 elseif ($values[$k] -ne $valuesAfter[$k]) { "changed: $k = $($valuesAfter[$k])" }
             }) + @(foreach ($k in $values.Keys) { if (-not $valuesAfter.ContainsKey($k)) { "gone: $k" } }) | Sort-Object
-        [IO.File]::WriteAllLines((Join-Path $env:EASYUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues + @('', 'ERROR REPORTS') + $script:crashes))
+        [IO.File]::WriteAllLines((Join-Path $env:EZUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues + @('', 'ERROR REPORTS') + $script:crashes))
     }
     AfterAll {
         foreach ($n in $script:names) { Set-ItemProperty -LiteralPath $script:mouse -Name $n -Value $script:first.$n }
@@ -85,13 +85,13 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
     # look at the places a script can write to, and leftovers.txt lists everything else to read by eye.
     It 'does not crash' {
         $script:run.ExitCode | Should -Be 0
-        @($script:crashes | Where-Object { $_ -match 'powershell|easy.?util' }) | Should -BeNullOrEmpty
+        @($script:crashes | Where-Object { $_ -match 'powershell|ez.?util' }) | Should -BeNullOrEmpty
     }
 
     It 'leaves no file or folder' {
         $me = [regex]::Escape($env:USERPROFILE)
         $found = @($script:newFiles | Where-Object {
-                $_ -match 'easy.?util' -or
+                $_ -match 'ez.?util' -or
                 # Temp folders. wsu*.tmp is Windows' own store and update service. WER\Temp is where Windows
                 # writes error reports of any program; "does not crash" checks that none is ours.
                 ($_ -match '\\Temp\\' -and $_ -notmatch '\\(Packages|Windows\\WER)\\' -and $_ -notmatch '\\wsu[0-9A-F]+\.tmp$') -or
@@ -114,7 +114,7 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         $own['HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore | SystemRestorePointCreationFrequency'] = 1
         $found = @($script:newValues | Where-Object {
                 $place = $_ -replace '^(new|changed|gone): ' -replace ' = .*$'
-                $own.ContainsKey($place) -or $_ -match 'easy.?util' -or
+                $own.ContainsKey($place) -or $_ -match 'ez.?util' -or
                 $_ -match 'StateFlags0777|EdgeUpdateDev|\\(User )?Shell Folders( |$)|OverlayTestMode' -or
                 # Policies, and any key that is not Microsoft's. Firefox is on the test machine, and its own
                 # scheduled task can write its key at any moment.

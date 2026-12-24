@@ -12,13 +12,13 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
     # Runs one part, writes what it said and how long it took into the report, and returns the result.
     function Invoke-Timed([string]$Name, [scriptblock]$Do) {
         $clock = [Diagnostics.Stopwatch]::StartNew()
         $result = @(& $Do)
         $line = 'slow test - {0}: {1} in {2} s. {3}' -f $Name, ($result.Status -join ', '), [int]$clock.Elapsed.TotalSeconds, ($result.Detail -join ' ')
-        Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value $line
+        Add-Content -LiteralPath $env:EZUTIL_NOTES -Value $line
         Write-Host $line
         $result
     }
@@ -37,7 +37,7 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         # Documents lives in OneDrive, as on many PCs. Projects is a folder the app does not copy.
         foreach ($name in 'Documents', 'Projects') {
             New-Item -ItemType Directory -Path "$me\OneDrive\$name\deep" -Force | Out-Null
-            [IO.File]::WriteAllText("$me\OneDrive\$name\deep\easyutiltest.txt", $name)
+            [IO.File]::WriteAllText("$me\OneDrive\$name\deep\ezutiltest.txt", $name)
         }
         Set-ItemProperty -LiteralPath $shell -Name 'Personal' -Value "$me\OneDrive\Documents"
         $had = @(Get-EuOneDriveExe)
@@ -54,8 +54,8 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         @(Get-EuOneDriveExe).Count | Should -Be 0
     }
     It 'copies Documents home and keeps every original' {
-        [IO.File]::ReadAllText("$me\Documents\deep\easyutiltest.txt") | Should -Be 'Documents'
-        foreach ($name in 'Documents', 'Projects') { [IO.File]::ReadAllText("$me\OneDrive\$name\deep\easyutiltest.txt") | Should -Be $name }
+        [IO.File]::ReadAllText("$me\Documents\deep\ezutiltest.txt") | Should -Be 'Documents'
+        foreach ($name in 'Documents', 'Projects') { [IO.File]::ReadAllText("$me\OneDrive\$name\deep\ezutiltest.txt") | Should -Be $name }
     }
     It 'points Documents home and leaves no block' {
         (Get-EuRegistryValue -Path $shell -Name 'Personal').Value | Should -Be '%USERPROFILE%\Documents'
@@ -99,9 +99,9 @@ Describe 'Deep clean and repairs for real' -Skip:(-not $slow) {
         try {
             Start-Sleep -Seconds 300
             $wrong = @(Test-EuTweak -Id 'windows-update' -Way Apply)
-            Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value "slow test - Windows Update after five minutes, switched back on: $($wrong -join ', ')"
+            Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - Windows Update after five minutes, switched back on: $($wrong -join ', ')"
             foreach ($e in @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7040; StartTime = $from.AddSeconds(30) } -ErrorAction SilentlyContinue)) {
-                Add-Content -LiteralPath $env:EASYUTIL_NOTES -Value "slow test - by $($e.UserId): $($e.Message)"
+                Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - by $($e.UserId): $($e.Message)"
             }
             @($wrong | Where-Object { $_ -notin 'BITS', 'wuauserv' }) | Should -BeNullOrEmpty
         }

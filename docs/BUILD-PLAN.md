@@ -7,7 +7,7 @@ Phases 1 to 3 (Plan, Confirm, Design) are done. This plan covers the rest. There
 ## Shape of the code
 
 ```
-build.ps1                 joins everything into dist/easy-util.ps1
+build.ps1                 joins everything into dist/ez-util.ps1
 config/                   tweaks, apps, debloat, repairs, text (already filled in)
 src/main.ps1              start, administrator rights, open the window
 src/core/                 Changes, Registry, Services, Tasks, User, Restore, Jobs

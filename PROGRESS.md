@@ -48,7 +48,7 @@ Next task: 8.1
 | 8.2 | OneDrive: say when files are in it, move them, then remove everything | to do | |
 | 8.3 | Fits small laptops up to big monitors | to do | |
 | 8.4 | Say up front that Windows or an antivirus may block a step | to do | |
-| 8.5 | The name EZ Util everywhere | to do | |
+| 8.5 | The name EZ Util everywhere | working | Changed in the app, tests and documents. The branch keeps its name |
 | 8.6 | Safety and design review of phase 8 | to do | |
 
 ## Parked

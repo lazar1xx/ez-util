@@ -1,10 +1,10 @@
-# Easy Util
+# EZ Util
 
 A free, open source app that cleans up a Windows 11 PC and gets it ready for gaming. Settings and app removals are shown to you before they happen, and a restore point comes first.
 
 ![The Optimize tab](docs/pictures/optimize.png)
 
-> **Preview.** Easy Util was tested on GitHub's Windows machines, not yet on many real PCs. Read [What is not tested](#what-is-not-tested) first.
+> **Preview.** EZ Util was tested on GitHub's Windows machines, not yet on many real PCs. Read [What is not tested](#what-is-not-tested) first.
 
 ## Start it
 
@@ -12,7 +12,7 @@ A free, open source app that cleans up a Windows 11 PC and gets it ready for gam
 2. Paste this line and press Enter:
 
 ```powershell
-irm https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/easy-util.ps1 | iex
+irm https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/ez-util.ps1 | iex
 ```
 
 A window opens. The black PowerShell window stays open behind it. Leave that one alone until you are done.
@@ -32,7 +32,7 @@ This line works once the preview is on the [releases page](https://github.com/la
 | Myths | Tweaks that do nothing or cause harm |
 | Guides | Short help for the things only you can do |
 
-Easy Util does not promise more FPS. Where there is a published test, the app shows the result. Tweaks without a good test are marked "Unproven", and nothing picks them for you.
+EZ Util does not promise more FPS. Where there is a published test, the app shows the result. Tweaks without a good test are marked "Unproven", and nothing picks them for you.
 
 ## What it changes
 
@@ -54,11 +54,11 @@ The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources 
 - **One setting:** open Optimize, then Custom, switch to **Windows default**, pick the setting and apply.
 - **Edge, OneDrive, Copilot or Windows Update:** use **Put things back** in Fix-it.
 - **Other apps:** install them again from the Microsoft Store. What you saved inside a removed app does not come back.
-- **All settings:** open **Restore points** in Fix-it and pick the one called Easy Util.
+- **All settings:** open **Restore points** in Fix-it and pick the one called EZ Util.
 
 ## If Windows blocks it
 
-- **Smart App Control** can block scripts that are not signed, and Easy Util is not signed yet. The app never turns this off. If it blocks Easy Util, Easy Util will not run on that PC for now.
+- **Smart App Control** can block scripts that are not signed, and EZ Util is not signed yet. The app never turns this off. If it blocks EZ Util, EZ Util will not run on that PC for now.
 - **Your antivirus** may warn you, because the app removes programs and changes settings. Every line of the script can be read, and nothing is hidden or encoded. If you are not sure, don't run it.
 - **On a work or school PC**, ask whoever looks after it first.
 
@@ -70,7 +70,7 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 - The network adapter tweak. No test machine has the right adapter.
 - Whether Windows Update stays off for days. In some test runs another program switched two of its services back on within minutes. The setting that stops automatic updates stayed in place.
 - The buttons that only open one of Windows' own pages.
-- What games gain. Easy Util shows published tests, not its own.
+- What games gain. EZ Util shows published tests, not its own.
 - PCs where someone else types the administrator password.
 - Antivirus programs other than Microsoft Defender.
 
@@ -80,6 +80,6 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 
 ## For developers
 
-`build.ps1` joins `src/` and `config/` into one script, `dist/easy-util.ps1`. Tests run with `tests/run.ps1`. Start with [CLAUDE.md](CLAUDE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+`build.ps1` joins `src/` and `config/` into one script, `dist/ez-util.ps1`. Tests run with `tests/run.ps1`. Start with [CLAUDE.md](CLAUDE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-Easy Util is under the [MIT License](LICENSE). Work by others is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+EZ Util is under the [MIT License](LICENSE). Work by others is listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

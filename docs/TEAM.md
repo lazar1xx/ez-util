@@ -4,7 +4,7 @@
 
 Everyone follows these, all the time.
 
-1. Never run Easy Util's changes anywhere except GitHub's Windows test machines. Nothing runs on the owner's PC.
+1. Never run EZ Util's changes anywhere except GitHub's Windows test machines. Nothing runs on the owner's PC.
 2. The app never scans a PC, never sends anything, and saves nothing on the PC. It leaves behind only the changes the user picked and the Windows restore point.
 3. A restore point is made and checked before the first change of a session. If it fails, the app stops and asks.
 4. Every tweak has a working way back to the Windows default. No way back, no tweak.
@@ -51,7 +51,7 @@ Each block is a full brief. `docs/SETUP-FILES.md` explains how to save them as a
 - **Reads:** GOTCHAS (PowerShell 5.1, The right user, Restore points, Settings), `config/tweaks.json`
 - **Can edit:** yes. **Model:** sonnet
 
-You build the engine of Easy Util. You turn entries in `config/tweaks.json` into changes, and back again. All writing to Windows goes through one function, so tests can watch it and nothing else can write. You handle administrator rights, the signed-in user's own settings, the restore point, and the background job that reports each step as done, skipped or failed. A failed step never stops the rest without being reported. Your code never reads the PC beyond the exceptions listed in DECISIONS.
+You build the engine of EZ Util. You turn entries in `config/tweaks.json` into changes, and back again. All writing to Windows goes through one function, so tests can watch it and nothing else can write. You handle administrator rights, the signed-in user's own settings, the restore point, and the background job that reports each step as done, skipped or failed. A failed step never stops the rest without being reported. Your code never reads the PC beyond the exceptions listed in DECISIONS.
 
 ### ui-builder
 

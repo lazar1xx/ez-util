@@ -136,7 +136,7 @@
       "big": "33\u201342 W",
       "caption": "more power used at idle, with no steady FPS gain.",
       "steps": [],
-      "note": "Easy Util leaves this driver setting alone.",
+      "note": "EZ Util leaves this driver setting alone.",
       "buttons": [],
       "link": "https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/11/"
     },
@@ -146,7 +146,7 @@
       "big": "",
       "caption": "It barely differed from High Performance, and we found no solid test showing that either beats Balanced.",
       "steps": [],
-      "note": "Easy Util never changes your power plan. Some AMD chips need Balanced.",
+      "note": "EZ Util never changes your power plan. Some AMD chips need Balanced.",
       "buttons": [],
       "link": "https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/"
     },
@@ -156,7 +156,7 @@
       "big": "",
       "caption": "On Windows 11, a background timer tool may not affect your game at all.",
       "steps": [],
-      "note": "Easy Util leaves the timer alone.",
+      "note": "EZ Util leaves the timer alone.",
       "buttons": [],
       "link": "https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/"
     },
@@ -166,7 +166,7 @@
       "big": "",
       "caption": "Forcing this timer caused large FPS drops on Intel chips in 2018 tests.",
       "steps": [],
-      "note": "Easy Util never forces it.",
+      "note": "EZ Util never forces it.",
       "buttons": [],
       "link": "https://www.overclockers.at/articles/the-hpet-bug-what-it-is-and-what-it-isnt"
     },
@@ -176,7 +176,7 @@
       "big": "",
       "caption": "Setting it to 0 does nothing. Windows changes it back to 20.",
       "steps": [],
-      "note": "Easy Util leaves it out.",
+      "note": "EZ Util leaves it out.",
       "buttons": [],
       "link": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
     },
@@ -186,7 +186,7 @@
       "big": "",
       "caption": "One informal test saw lower ping in one game and no clear change in the others.",
       "steps": [],
-      "note": "Easy Util leaves them out.",
+      "note": "EZ Util leaves them out.",
       "buttons": [],
       "link": "https://www.makeuseof.com/i-tested-the-windows-network-tweaks-gamers-swear-by-and-only-one-lowered-my-ping/"
     },
@@ -196,7 +196,7 @@
       "big": "",
       "caption": "It changed little on a PC with 16 GB of RAM. With 4 GB, an app opened slower.",
       "steps": [],
-      "note": "Easy Util leaves this service on.",
+      "note": "EZ Util leaves this service on.",
       "buttons": [],
       "link": "https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/"
     },
@@ -206,7 +206,7 @@
       "big": "",
       "caption": "Battlefield 6 needs both turned on.",
       "steps": [],
-      "note": "Easy Util never touches them.",
+      "note": "EZ Util never touches them.",
       "buttons": [],
       "link": "https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6"
     },
@@ -216,7 +216,7 @@
       "big": "",
       "caption": "They help only when free memory runs out and causes stutter.",
       "steps": [],
-      "note": "Easy Util doesn\u2019t include one.",
+      "note": "EZ Util doesn\u2019t include one.",
       "buttons": [],
       "link": "https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/"
     }

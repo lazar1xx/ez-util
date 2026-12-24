@@ -89,13 +89,13 @@ The window reads `Eu.Job` from a `DispatcherTimer`. It never calls a `src/window
 
 `build.ps1 [-Tag v0.1.0-preview]` writes:
 
-- `dist/easy-util.ps1`: the whole app, ending in `Start-EasyUtil`. JSON and XAML sit inside as readable text.
-- `dist/easy-util.lib.ps1`: the same without the last line, for tests.
+- `dist/ez-util.ps1`: the whole app, ending in `Start-EzUtil`. JSON and XAML sit inside as readable text.
+- `dist/ez-util.lib.ps1`: the same without the last line, for tests.
 
 Order: header, data, `src/core`, `src/windows`, `src/ui`, `src/tabs`, `src/flow`, `src/main.ps1`.
 
 ## Tests
 
-- `*.Tests.ps1` (Pester 5) dot-source `dist/easy-util.lib.ps1` after building it. `tests/run.ps1` builds first.
+- `*.Tests.ps1` (Pester 5) dot-source `dist/ez-util.lib.ps1` after building it. `tests/run.ps1` builds first.
 - Tests that change Windows check `$env:GITHUB_ACTIONS -eq 'true'` and are skipped anywhere else. Set `$global:Eu.Restore = 'declined'` first.
 - Linux runs everything that needs no Windows, with `Eu.Preview` or Pester mocks.

@@ -10,7 +10,7 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
     function New-TestFile([string]$Path, [string]$Text) {
         New-Item -ItemType Directory -Path (Split-Path -Parent $Path) -Force | Out-Null
         [IO.File]::WriteAllText($Path, $Text)
@@ -45,9 +45,9 @@ Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
     BeforeAll {
         Initialize-Eu
         $global:Eu.Restore = 'declined'
-        $root = 'HKCU:\Software\EasyUtilTest'
+        $root = 'HKCU:\Software\EzUtilTest'
         $explorer = "$root\Software\Microsoft\Windows\CurrentVersion\Explorer"
-        $base = Join-Path $env:LOCALAPPDATA 'Temp\easyutiltest-onedrive'
+        $base = Join-Path $env:LOCALAPPDATA 'Temp\ezutiltest-onedrive'
     }
     BeforeEach {
         New-Item -Path "$explorer\User Shell Folders" -Force | Out-Null
@@ -126,7 +126,7 @@ Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
 Describe 'Clearing a fake temp folder' -Skip:(-not $onTestMachine) {
     It 'leaves locked files, junction targets and Downloads' {
         Initialize-Eu
-        $base = Join-Path $env:LOCALAPPDATA 'Temp\easyutiltest-temp'
+        $base = Join-Path $env:LOCALAPPDATA 'Temp\ezutiltest-temp'
         New-TestFile "$base\Temp\old.txt" 'old'
         New-TestFile "$base\Temp\held.txt" 'held'
         New-TestFile "$base\Downloads\keep.txt" 'keep'
@@ -146,7 +146,7 @@ Describe 'Quick clean for real' -Skip:(-not $onTestMachine) {
     BeforeEach { Initialize-Eu; $global:Eu.Restore = 'declined' }
 
     It 'clears old temp files, and leaves new ones and files in use' {
-        $folders = "$env:LOCALAPPDATA\Temp\easyutiltest-quick", "$env:SystemRoot\Temp\easyutiltest-quick"
+        $folders = "$env:LOCALAPPDATA\Temp\ezutiltest-quick", "$env:SystemRoot\Temp\ezutiltest-quick"
         foreach ($folder in $folders) {
             foreach ($name in 'old.txt', 'held.txt') {
                 New-TestFile "$folder\$name" $name
@@ -169,7 +169,7 @@ Describe 'Quick clean for real' -Skip:(-not $onTestMachine) {
 
     It 'empties the Recycle Bin, and does not call an empty one a problem' {
         Add-Type -AssemblyName Microsoft.VisualBasic
-        $file = Join-Path $env:USERPROFILE 'easyutiltest-bin.txt'
+        $file = Join-Path $env:USERPROFILE 'ezutiltest-bin.txt'
         New-TestFile $file 'x'
         [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($file, 'OnlyErrorDialogs', 'SendToRecycleBin')
         Get-EuRecycleCount | Should -BeGreaterThan 0
@@ -184,18 +184,18 @@ Describe 'Leftover system files for real' -Skip:(-not $onTestMachine) {
     It 'clears error reports and crash files, and nothing next to them' {
         Initialize-Eu
         $global:Eu.Restore = 'declined'
-        $report = "$env:ProgramData\Microsoft\Windows\WER\ReportArchive\easyutiltest"
+        $report = "$env:ProgramData\Microsoft\Windows\WER\ReportArchive\ezutiltest"
         $crash = "$env:SystemRoot\Minidump"
         $had = Test-Path -LiteralPath $crash
         New-TestFile "$report\Report.wer" 'x'
-        New-TestFile "$crash\easyutiltest.dmp" 'x'
-        New-TestFile "$crash\easyutiltest.txt" 'keep'
+        New-TestFile "$crash\ezutiltest.dmp" 'x'
+        New-TestFile "$crash\ezutiltest.txt" 'keep'
         $result = Invoke-EuCleanup -Id 'system-files'
         $result.Status | Should -Be 'done' -Because $result.Detail
         Test-Path -LiteralPath $report | Should -BeFalse
-        Test-Path -LiteralPath "$crash\easyutiltest.dmp" | Should -BeFalse
-        Test-Path -LiteralPath "$crash\easyutiltest.txt" | Should -BeTrue
-        Remove-Item -LiteralPath "$crash\easyutiltest.txt" -Force
+        Test-Path -LiteralPath "$crash\ezutiltest.dmp" | Should -BeFalse
+        Test-Path -LiteralPath "$crash\ezutiltest.txt" | Should -BeTrue
+        Remove-Item -LiteralPath "$crash\ezutiltest.txt" -Force
         if (-not $had) { Remove-Item -LiteralPath $crash -Force }
     }
 }

@@ -10,7 +10,7 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/ez-util.lib.ps1')
 }
 
 AfterAll {
@@ -21,7 +21,7 @@ Describe 'Removing Edge for real' -Skip:(-not $onWindows11) {
     BeforeAll {
         Initialize-Eu
         $global:Eu.Restore = 'declined'
-        $marker = Join-Path (Get-EuUser).LocalAppData 'Microsoft\Edge\User Data\easyutil-marker.txt'
+        $marker = Join-Path (Get-EuUser).LocalAppData 'Microsoft\Edge\User Data\ezutil-marker.txt'
         New-Item -ItemType Directory -Path (Split-Path -Parent $marker) -Force | Out-Null
         Set-Content -LiteralPath $marker -Value 'keep me'
         $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdateDev'

@@ -43,7 +43,7 @@ function Invoke-EuTweak {
                     'powercfg' { Invoke-EuPowerAction -Action $action -Way $Way }
                     'dns' { Invoke-EuDnsAction -Action $action -Way $Way }
                     'netAdapterProperty' { Invoke-EuAdapterAction -Action $action -Way $Way }
-                    default { throw "Easy Util does not know how to do this: $($action.type)" }
+                    default { throw "EZ Util does not know how to do this: $($action.type)" }
                 })
             if ($answer -contains 'skipped') { $skipped++ } else { $worked++ }
             $notes += @($answer | Where-Object { $_ -ne 'done' -and $_ -ne 'skipped' })

@@ -4,7 +4,7 @@ param([Parameter(Mandatory = $true)][string]$Out)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$lib = Join-Path $root 'dist/easy-util.lib.ps1'
+$lib = Join-Path $root 'dist/ez-util.lib.ps1'
 $failed = 0
 $count = 0
 

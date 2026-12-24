@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Writes and runs the tests of Easy Util on both Windows machines and reads failed runs.
+description: Writes and runs the tests of EZ Util on both Windows machines and reads failed runs.
 model: sonnet
 disallowedTools: Agent
 maxTurns: 80

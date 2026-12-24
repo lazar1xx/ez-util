@@ -1,5 +1,7 @@
 # Easy Util plan
 
+The app is now called EZ Util. This page is kept as it was written.
+
 > Reference copy. The plan as the owner approved it. Where it differs from `docs/DECISIONS.md`, DECISIONS wins.
 
 Easy Util is a free, open source Windows 11 app that cleans up any PC and gets it ready for gaming. It suits a fresh install, an everyday PC, or an old one that has become slow. It opens from one PowerShell command, looks the same for everyone, and never scans the computer.

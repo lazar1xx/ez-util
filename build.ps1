@@ -1,12 +1,12 @@
 # Joins src/ and config/ into one script.
-#   .\build.ps1                          -> dist/easy-util.ps1 and dist/easy-util.lib.ps1
+#   .\build.ps1                          -> dist/ez-util.ps1 and dist/ez-util.lib.ps1
 #   .\build.ps1 -Tag v0.1.0-preview      -> the same, with the download address inside
 param([string]$Tag = '')
 
 $ErrorActionPreference = 'Stop'
 
 # The app name lives here and nowhere else.
-$appName = 'Easy Util'
+$appName = 'EZ Util'
 $repo = 'lazardmedenica-tech/ez-util'
 
 if ($Tag -and $Tag -cnotmatch '^v[0-9A-Za-z.\-]+\z') { throw "Bad tag '$Tag'. Use something like v0.1.0-preview." }
@@ -14,7 +14,7 @@ $version = 'dev'
 $url = ''
 if ($Tag) {
     $version = $Tag
-    $url = "https://github.com/$repo/releases/download/$Tag/easy-util.ps1"
+    $url = "https://github.com/$repo/releases/download/$Tag/ez-util.ps1"
 }
 
 $root = $PSScriptRoot
@@ -93,10 +93,10 @@ if ($hasMain) {
         if ($name -eq 'Space Grotesk') { $what = 'The letter shapes of the headings are' }
         $legal += "`n`n$what from $name.`n`n" + $text.Groups[1].Value
     }
-    $app = $library + "`nStart-EasyUtil`n`n" + ($legal -replace '(?m)^', '# ' -replace '(?m)^# $', '#') + "`n"
+    $app = $library + "`nStart-EzUtil`n`n" + ($legal -replace '(?m)^', '# ' -replace '(?m)^# $', '#') + "`n"
 }
 
 $ascii = [Text.Encoding]::ASCII
-[IO.File]::WriteAllText((Join-Path $dist 'easy-util.lib.ps1'), $library, $ascii)
-[IO.File]::WriteAllText((Join-Path $dist 'easy-util.ps1'), $app, $ascii)
-Write-Host ("Built dist/easy-util.ps1 ({0}, {1} bytes)" -f $version, $app.Length)
+[IO.File]::WriteAllText((Join-Path $dist 'ez-util.lib.ps1'), $library, $ascii)
+[IO.File]::WriteAllText((Join-Path $dist 'ez-util.ps1'), $app, $ascii)
+Write-Host ("Built dist/ez-util.ps1 ({0}, {1} bytes)" -f $version, $app.Length)

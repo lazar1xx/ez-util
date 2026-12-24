@@ -74,7 +74,7 @@ function Install-EuApp {
     )
     if (-not $Id) {
         $known = @((Get-EuData 'apps').apps | Where-Object { $_.name -eq $Name })
-        if (-not $known.Count) { return New-EuResult -Name $Name -Status failed -Group install -Detail 'Easy Util does not know how to install this.' }
+        if (-not $known.Count) { return New-EuResult -Name $Name -Status failed -Group install -Detail 'EZ Util does not know how to install this.' }
         $Id = $known[0].winget
     }
     $winget = Get-EuWinget

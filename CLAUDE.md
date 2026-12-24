@@ -1,4 +1,4 @@
-# Easy Util
+# EZ Util
 
 A free, open source Windows 11 app that cleans up any PC and gets it ready for gaming.
 
