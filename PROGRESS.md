@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 20:42 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 22:01 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Next task: none for the team. The owner reads `docs/MORNING.md`
+Next task: 8.1
 
 ## Tasks
 
@@ -44,6 +44,12 @@ Next task: none for the team. The owner reads `docs/MORNING.md`
 | 7.4 | Full design review | done | All screens match the mockup. One large point, Review on small screens, was fixed and checked in new pictures |
 | 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
 | 7.6 | Morning report and draft pull request | done | `docs/MORNING.md`, and draft pull request 1 |
+| 8.1 | Windows Update Blocker for "Windows Update off" | working | First a look at what it changes, on both machines |
+| 8.2 | OneDrive: say when files are in it, move them, then remove everything | to do | |
+| 8.3 | Fits small laptops up to big monitors | to do | |
+| 8.4 | Say up front that Windows or an antivirus may block a step | to do | |
+| 8.5 | The name EZ Util everywhere | to do | |
+| 8.6 | Safety and design review of phase 8 | to do | |
 
 ## Parked
 
