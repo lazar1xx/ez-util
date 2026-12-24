@@ -32,3 +32,8 @@ Choices the team made while building, newest last. The owner's own decisions are
 | 2026-12-24 | The footer of Review says "9 settings to change, 18 apps to remove", and the restore point moved to the line below it | On a small screen the warnings push the list of apps out of sight, while Apply is ready | design-reviewer, lead |
 | 2026-12-24 | Windows Update off no longer says "Stays off until you turn it back on". It says "Turns off automatic updates", and the warning says other programs can turn it back on | We watched it. In some runs BITS and wuauserv were switched back on within minutes, by a program of the signed-in account that we could not name. The update policy, the update scheduler and its tasks stayed off | lead |
 | 2026-12-24 | Windows' update repair service is left alone | With that service off, the two services still came back. Turning off more of Windows would not help | lead |
+| 2026-12-24 | OneDrive files outside the normal folders go to `Documents\From OneDrive` | One clear place, and nothing in Documents is mixed up or overwritten | lead |
+| 2026-12-24 | "I'll do it first" leaves OneDrive installed and the rest goes ahead | Nobody loses files, and the other picks do not have to wait | lead |
+| 2026-12-24 | If the app cannot look into the OneDrive folder, it acts as if there are files in it | Being careful costs nothing here | lead |
+| 2026-12-24 | The window's content grows more slowly than the window, up to 2.2 times, and shrinks to 0.85 at the least | A big monitor shows more and is easy to read. Smaller than 0.85 is hard to read | lead |
+| 2026-12-24 | The Windows checks run in parts, each on a fresh machine at the same time | Faster, and one part cannot disturb another | lead |

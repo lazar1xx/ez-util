@@ -28,6 +28,7 @@ function Get-EuOneDriveState {
     try {
         if (-not @(Get-EuOneDriveExe).Count) { return 'none' }
         $user = Get-EuUser
+        if (Get-EuOneDriveProblem -Root $user.Root -ProfilePath $user.Profile) { return 'files' }
         foreach ($folder in @(Get-EuOneDriveFolder -Root $user.Root -ProfilePath $user.Profile)) {
             if ((Test-Path -LiteralPath $folder) -and (Test-EuHasFile -Path $folder)) { return 'files' }
         }
@@ -48,15 +49,20 @@ function Get-EuOneDriveRestTarget {
     Join-Path $documents ('From ' + [IO.Path]::GetFileName($Folder))
 }
 
-# Asks OneDrive to keep these files on the PC, and waits until they are. $false when that does not work.
+# Asks OneDrive to keep these files on the PC, and waits until they are. $false when that does not work,
+# and then the files that did not arrive get their old marks back.
 function Wait-EuOneDriveDownload {
     param([string[]]$Files, [int]$StallSec = 900, [int]$PauseMs = 3000)
     if (-not @(Get-Process -Name OneDrive -ErrorAction SilentlyContinue).Count) { return $false }
+    $before = @{}
+    $arrived = $false
     try {
         Invoke-EuWrite -Kind download -Target "$($Files.Count) files that are only online" -Do {
             foreach ($file in $Files) {
                 # "Always keep on this device" on (0x80000), "free up space" off (0x100000). The rest stays.
-                $marks = ([int][IO.File]::GetAttributes($file) -band 0x27) -bor 0x80000
+                $old = [int][IO.File]::GetAttributes($file)
+                $before[$file] = $old -band 0x180027
+                $marks = ($old -band 0x27) -bor 0x80000
                 [IO.File]::SetAttributes($file, [Enum]::ToObject([IO.FileAttributes], $marks))
             }
         }
@@ -64,7 +70,7 @@ function Wait-EuOneDriveDownload {
         $clock = [Diagnostics.Stopwatch]::StartNew()
         while ($true) {
             $now = @($left | Where-Object { Test-EuOnlineOnly ([long][IO.File]::GetAttributes($_)) })
-            if (-not $now.Count) { return $true }
+            if (-not $now.Count) { $arrived = $true; return $true }
             if ($now.Count -ne $left.Count) { $clock.Restart() }
             $left = $now
             if ($clock.Elapsed.TotalSeconds -gt $StallSec) { return $false }
@@ -74,6 +80,21 @@ function Wait-EuOneDriveDownload {
         }
     }
     catch { $false }
+    finally {
+        if (-not $arrived -and $before.Count) {
+            Invoke-EuWrite -Kind download -Target 'files that did not arrive, as they were' -Do {
+                foreach ($file in @($before.Keys)) {
+                    try {
+                        if (-not (Test-EuOnlineOnly ([long][IO.File]::GetAttributes($file)))) { continue }
+                        $marks = $before[$file]
+                        if (-not $marks) { $marks = 0x80 }
+                        [IO.File]::SetAttributes($file, [Enum]::ToObject([IO.FileAttributes], $marks))
+                    }
+                    catch { Write-Verbose "Could not put the marks back on ${file}: $($_.Exception.Message)" }
+                }
+            }
+        }
+    }
 }
 
 # The folders of this person that Windows still looks for inside the old OneDrive folder.
@@ -92,7 +113,7 @@ function Get-EuFolderStillUsed {
 # Deletes folders that are empty, from the inside out. Never a folder with something in it.
 function Remove-EuEmptyFolder {
     param([Parameter(Mandatory = $true)][string]$Path)
-    $inside = @((Get-EuFolderContent -Path $Path).Folders | Sort-Object { $_.Split('\', '/').Count } -Descending | ForEach-Object { Join-Path $Path $_ })
+    $inside = @((Get-EuFolderContent -Path $Path).Folders | Sort-Object { ($_ -split '[\\/]').Count } -Descending | ForEach-Object { Join-Path $Path $_ })
     foreach ($folder in $inside + $Path) {
         $items = @(Get-ChildItem -LiteralPath $folder -Force -ErrorAction Stop)
         if (@($items | Where-Object { $_.PSIsContainer -or -not (Test-EuOwnFile $_.Name) }).Count) { continue }
@@ -109,6 +130,25 @@ function Remove-EuEmptyFolder {
     }
 }
 
+# Deletes From when To holds exactly the same. Both stay open meanwhile: nobody can change the original,
+# and if both names lead to one and the same file, Windows refuses to delete it.
+function Remove-EuOriginal {
+    param([Parameter(Mandatory = $true)][string]$From, [Parameter(Mandatory = $true)][string]$To)
+    $copy = [IO.File]::Open($To, 'Open', 'Read', 'Read')
+    try {
+        $original = [IO.File]::Open($From, 'Open', 'Read', 'Read, Delete')
+        try {
+            if (-not (Test-EuSameFile -First $From -Second $To)) { return }
+            Invoke-EuWrite -Kind file -Target "delete $From" -Do {
+                [IO.File]::SetAttributes($From, [IO.FileAttributes]::Normal)
+                [IO.File]::Delete($From)
+            }
+        }
+        finally { $original.Dispose() }
+    }
+    finally { $copy.Dispose() }
+}
+
 # Only after OneDrive is gone, so nothing is deleted online. An original goes only when its copy is
 # exactly the same. Returns the names of what stayed behind.
 function Clear-EuOneDriveFolder {
@@ -123,11 +163,7 @@ function Clear-EuOneDriveFolder {
             if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { continue }
             if (-not (Test-EuInFolder -Path $from -Folders $Folders)) { continue }
             if (-not (Test-Path -LiteralPath $copy.To -PathType Leaf)) { continue }
-            if (-not (Test-EuSameFile -First $from -Second $copy.To)) { continue }
-            Invoke-EuWrite -Kind file -Target "delete $from" -Do {
-                [IO.File]::SetAttributes($from, [IO.FileAttributes]::Normal)
-                [IO.File]::Delete($from)
-            }
+            Remove-EuOriginal -From $from -To $copy.To
         }
         catch { Write-Verbose "Kept ${from}: $($_.Exception.Message)" }
     }

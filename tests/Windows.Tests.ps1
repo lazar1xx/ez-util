@@ -284,6 +284,7 @@ Describe 'Emptying the old OneDrive folder' {
         New-TestFile (Join-Path $script:from 'a.txt') 'one'
         New-TestFile (Join-Path $script:from (Join-Path 'sub' 'b.txt')) 'two'
         New-TestFile (Join-Path $script:from (Join-Path 'sub' 'desktop.ini')) 'looks'
+        New-TestFile (Join-Path $script:from (Join-Path (Join-Path 'sub' 'deeper') (Join-Path 'still' 'c.txt'))) 'three'
         $script:copies = (Copy-EuFolderSet -Folders ([pscustomobject]@{ Leaf = 'OneDrive'; Source = $script:from; Target = $script:to; Rest = $true; Skip = @() })).Copies
     }
     AfterEach { Remove-Item -LiteralPath $script:base -Recurse -Force }
@@ -330,8 +331,48 @@ Describe 'Emptying the old OneDrive folder' {
 
     It 'knows an empty OneDrive folder' {
         Test-EuHasFile -Path $script:from | Should -BeTrue
-        Remove-Item (Join-Path $script:from 'a.txt'), (Join-Path $script:from (Join-Path 'sub' 'b.txt'))
+        foreach ($copy in $script:copies) { Remove-Item -LiteralPath $copy.From }
         Test-EuHasFile -Path $script:from | Should -BeFalse
+    }
+
+    It 'stops when a folder on either side is a link, because the copy could be the original' {
+        $kind = 'SymbolicLink'
+        if ([Environment]::OSVersion.Platform -eq 'Win32NT') { $kind = 'Junction' }
+        # Documents\sub leads into OneDrive.
+        $second = Join-Path $script:base 'Second'
+        New-Item -ItemType Directory -Path $second | Out-Null
+        New-Item -ItemType $kind -Path (Join-Path $second 'sub') -Target (Join-Path $script:from 'sub') | Out-Null
+        $result = Copy-EuFolderSet -Folders ([pscustomobject]@{ Leaf = 'Documents'; Source = $script:from; Target = $second; Rest = $false; Skip = @() })
+        $result.Status | Should -Be 'link'
+        $result.Copies.Count | Should -Be 0
+        # The folder in OneDrive is itself a link home.
+        New-Item -ItemType $kind -Path (Join-Path $script:from 'Documents') -Target $script:to | Out-Null
+        (Copy-EuFolderSet -Folders ([pscustomobject]@{ Leaf = 'Documents'; Source = (Join-Path $script:from 'Documents'); Target = $script:to; Rest = $false; Skip = @() })).Status | Should -Be 'link'
+        Get-Content (Join-Path $script:from (Join-Path 'sub' 'b.txt')) | Should -Be 'two'
+        Get-Content (Join-Path $script:to 'a.txt') | Should -Be 'one'
+        foreach ($link in (Join-Path $second 'sub'), (Join-Path $script:from 'Documents')) { [IO.Directory]::Delete($link) }
+    }
+
+    It 'stops when a copy has the right size but not the same contents' {
+        $new = Join-Path $script:base 'New'
+        Mock Test-EuSameFile { $false }
+        $result = Copy-EuFolderSet -Folders ([pscustomobject]@{ Leaf = 'OneDrive'; Source = $script:from; Target = $new; Rest = $true; Skip = @() })
+        $result.Status | Should -Be 'failed'
+        Test-Path (Join-Path $script:from 'a.txt') | Should -BeTrue
+    }
+
+    It 'does not call a folder empty when its drive is not there, or when it is a whole drive' {
+        Mock Get-EuOneDriveExe { 'x' }
+        Mock Get-EuUser { [pscustomobject]@{ Root = 'HKCU:'; Profile = $script:base; Same = $true } }
+        Mock Get-EuOneDriveFolder { $script:set }
+        Mock Test-Path { $false } -ParameterFilter { $LiteralPath -eq [IO.Path]::GetPathRoot($script:from) }
+        $script:set = $script:from
+        Get-EuOneDriveProblem -Root 'HKCU:' -ProfilePath $script:base | Should -BeLike '*that drive cannot be opened now*'
+        Get-EuOneDriveState | Should -Be 'files'
+        $script:set = 'D:'
+        Get-EuOneDriveProblem -Root 'HKCU:' -ProfilePath $script:base | Should -BeLike '*holds more than OneDrive*'
+        $script:set = $script:base
+        Get-EuOneDriveProblem -Root 'HKCU:' -ProfilePath $script:base | Should -BeLike '*holds more than OneDrive*'
     }
 
     It 'says "files" when it cannot look' {

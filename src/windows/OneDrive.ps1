@@ -8,9 +8,9 @@ function Expand-EuUserPath {
     [Environment]::ExpandEnvironmentVariables($text)
 }
 
-# The folders OneDrive syncs for this person.
+# The folders OneDrive syncs for this person. All: also the ones Get-EuOneDriveProblem stops for.
 function Get-EuOneDriveFolder {
-    param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath)
+    param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath, [switch]$All)
     $found = @()
     foreach ($name in 'OneDrive', 'OneDriveConsumer', 'OneDriveCommercial') {
         $value = Get-EuRegistryValue -Path "$Root\Environment" -Name $name
@@ -27,9 +27,38 @@ function Get-EuOneDriveFolder {
         $found += @(Get-ChildItem -LiteralPath $ProfilePath -Directory -Force -ErrorAction Stop |
                 Where-Object { $_.Name -eq 'OneDrive' -or $_.Name -like 'OneDrive - *' } | ForEach-Object { $_.FullName })
     }
-    # A "OneDrive folder" that holds the whole profile is a broken setting, not a OneDrive folder.
-    @($found | ForEach-Object { $_.TrimEnd('\', '/') } |
-            Where-Object { $_ -and $_ -notmatch '^[A-Za-z]:$' -and -not (Test-EuInFolder -Path $ProfilePath -Folders $_) } | Sort-Object -Unique)
+    $found = @($found | ForEach-Object { $_.TrimEnd('\', '/') } | Where-Object { $_ } | Sort-Object -Unique)
+    if ($All) { return $found }
+    @($found | Where-Object { -not (Test-EuTooWide -Folder $_ -ProfilePath $ProfilePath) })
+}
+
+# A "OneDrive folder" that is a whole drive or holds the whole profile is a broken setting.
+function Test-EuTooWide {
+    param([string]$Folder, [string]$ProfilePath)
+    $Folder -match '^[A-Za-z]:$' -or (Test-EuInFolder -Path $ProfilePath -Folders $Folder)
+}
+
+# The first folder on the way to Path that is a link to another place, if there is one.
+function Get-EuLinkInPath {
+    param([string]$Path)
+    while ($Path) {
+        $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+        if ($item -and (Test-EuLink $item)) { return $Path }
+        $Path = [IO.Path]::GetDirectoryName($Path)
+    }
+}
+
+# Why the OneDrive folder must be left alone, in words for the person. Nothing when all is well.
+function Get-EuOneDriveProblem {
+    param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath)
+    foreach ($folder in @(Get-EuOneDriveFolder -Root $Root -ProfilePath $ProfilePath -All)) {
+        if (Test-EuTooWide -Folder $folder -ProfilePath $ProfilePath) { return "OneDrive is set to $folder, which holds more than OneDrive. Nothing was changed." }
+        # A drive that is not plugged in, or that is locked, does not mean there are no files.
+        $drive = [IO.Path]::GetPathRoot($folder)
+        if ($drive -and -not (Test-Path -LiteralPath $drive)) { return "Your OneDrive folder is on $drive, and that drive cannot be opened now. Nothing was changed." }
+        $link = Get-EuLinkInPath -Path $folder
+        if ($link) { return "$link is a link to another place, so your OneDrive files were left where they are. Nothing was changed." }
+    }
 }
 
 function Test-EuInFolder {
@@ -152,7 +181,7 @@ function Get-EuCopyTarget {
     }
 }
 
-# Copies each Source into its Target. Status is ok, online, space or failed. Copies says what went where.
+# Copies each Source into its Target. Status is ok, online, space, link or failed. Copies says what went where.
 function Copy-EuFolderSet {
     param([object[]]$Folders)
     $names = New-Object System.Collections.Generic.List[string]
@@ -172,12 +201,22 @@ function Copy-EuFolderSet {
             return & $result 'failed'
         }
         try {
-            if ((Test-Path -LiteralPath $folder.Target) -and (Test-EuLink (Get-Item -LiteralPath $folder.Target -Force))) { throw 'The target is a link.' }
             $content = Get-EuFolderContent -Path $folder.Source -Skip @($folder.Skip | Where-Object { $_ })
+            # A link on either side could lead back to the original, and then there would be no copy at all.
+            $link = @($folder.Source, $folder.Target | ForEach-Object { Get-EuLinkInPath -Path $_ })
+            foreach ($relative in $content.Folders) {
+                if ($link.Count) { break }
+                $item = Get-Item -LiteralPath (Join-Path $folder.Target $relative) -Force -ErrorAction SilentlyContinue
+                if ($item -and (Test-EuLink $item)) { $link += $item.FullName }
+            }
         }
         catch {
             $names.Add($folder.Leaf)
             return & $result 'failed'
+        }
+        if ($link.Count) {
+            $names.Add($link[0])
+            return & $result 'link'
         }
         $links += $content.Links
         if ($folder.Rest) {
@@ -255,6 +294,7 @@ function Copy-EuFolderSet {
                 $to = $copy.To
                 # $false: an existing file is never written over.
                 Invoke-EuWrite -Kind copy -Target $to -Do { [IO.File]::Copy($from, $to, $false) }
+                if (-not $global:Eu.Preview -and -not (Test-EuSameFile -First $from -Second $to)) { throw 'The copy is not the same.' }
             }
             if ((Get-Item -LiteralPath $copy.To -Force -ErrorAction Stop).Length -ne $copy.Length) { throw 'The copy has the wrong size.' }
         }
@@ -391,7 +431,13 @@ function Remove-EuOneDrive {
         return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "OneDrive's own uninstaller is missing. Nothing was changed.")
     }
 
+    $problem = Get-EuOneDriveProblem -Root $user.Root -ProfilePath $user.Profile
+    if ($problem) { return New-EuResult -Name $left -Status failed -Group app -Detail $problem }
+
     $copied = Copy-EuOneDriveFile -Root $user.Root -ProfilePath $user.Profile
+    if ($copied.Status -eq 'link') {
+        return New-EuResult -Name $left -Status failed -Group app -Detail "$($copied.Names[0]) is a link to another place, so your files were left where they are. Nothing was changed."
+    }
     if ($copied.Status -eq 'online') {
         return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "Some files are only online and could not be downloaded, such as $($copied.Names[0]). Open OneDrive, check that you're signed in, then try again. Nothing was lost.")
     }
@@ -422,7 +468,7 @@ function Remove-EuOneDrive {
 
     $places = @(@($copied.Folders) + @($copied.Rest) | Where-Object { $_ })
     $detail = 'There were no files in it.'
-    if ($places.Count) { $detail = "Your files are now in $($places -join ', '). What is at onedrive.com stays there." }
+    if ($places.Count) { $detail = "Your files are now in $($places -join ', '). What is at onedrive.com stays there. A restore point does not move them back." }
     if ($copied.Folders -contains 'Desktop') { $detail += ' Your desktop can look empty until you restart.' }
     if ($kept.Count) { $detail += " Something is left in $($kept -join ', '), so look there before you delete it." }
     New-EuResult -Name 'OneDrive' -Status done -Group app -Restart -Detail $detail

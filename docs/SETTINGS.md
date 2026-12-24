@@ -102,12 +102,12 @@ Microsoft’s settings that block Edge installs apply only to [PCs joined to a c
 
 **OneDrive**
 
-1. Check whether Desktop, Documents and Pictures point inside the OneDrive folder. If they do not, skip to step 5.
-2. Copy the files to the normal folders. Copy, never move, so the originals stay put.
-3. If any file fails to copy, such as one stored only online, stop and list it. Change nothing.
-4. Point the three folders back to the user’s own profile folder.
+1. When Review opens with OneDrive picked, look whether its folder on this PC holds any file. If it is empty, say that nothing is lost. If it has files, say so and offer two choices: **Move them for me**, or **I'll do it first**, which leaves OneDrive alone for now.
+2. Ask OneDrive to download files that are only online. If that does not work, stop and name one. No file is moved. Files that did arrive stay on the PC.
+3. Copy Desktop, Documents, Pictures, Music, Videos and Downloads to the normal folders, and everything else to `Documents\From OneDrive`. Compare every copy with its original. If one fails, or if a folder on either side is a link to another place, stop and delete nothing. Also stop when the OneDrive folder is on a drive that cannot be opened.
+4. Point those folders back to the user’s own profile folder.
 5. Block deletion on the OneDrive folder, run OneDrive’s own uninstaller, then lift the block.
-6. Leave the old OneDrive folder in place if it still holds files.
+6. Only when OneDrive is gone, so nothing is deleted online: delete each original whose copy is exactly the same, then the empty folders. Anything else stays, and Finished says where.
 
 **Copilot**
 
@@ -203,4 +203,4 @@ These run by themselves on every change.
 - [ ] Turning updates off and on returns every service and task to normal
 - [ ] Nothing is left on the PC after the app closes, apart from the changes themselves
 
-Cloud machines cannot sign in to OneDrive, so its removal cannot be fully tested there. It ships with the most cautious steps, and it stops rather than guesses.
+Cloud machines cannot sign in to OneDrive, so files that are only online cannot be tested there. It ships with the most cautious steps, and it stops rather than guesses.

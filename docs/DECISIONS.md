@@ -27,6 +27,9 @@ These are the owner's final choices. If another document says something differen
 | Memory Integrity off | Custom only, with a small warning. |
 | Windows Update off | Custom only, with a warning. It stays off until the user turns it back on. No timed pause. |
 | Edge, OneDrive and Copilot | Ticked by default and completely removed. "No questions asked": no extra pop-ups. The Review screen carries the Edge reminder. |
+| Files in OneDrive | Changed on December 24, 2026. An empty OneDrive is deleted fully. If there are files in it, the app says so, and moves them or lets the person do it, before OneDrive is fully deleted. |
+| Being blocked | The app says before it starts that Smart App Control or an antivirus may stop a step, so people know what to expect. |
+| Screen sizes | The window adapts to laptops, desktops and big monitors. |
 | Debloat list | Ready-made, and people can edit it. |
 | Install list | Steam, Epic Games, Battle.net, EA app, Ubisoft Connect, Discord, Chrome and Brave. Keep it simple. |
 | Myths and Fix-it | Both are in. |
@@ -52,7 +55,7 @@ These are the owner's final choices. If another document says something differen
 | RESEARCH mentions a "saved undo list" for debloat | Nothing is saved. Going back means a restore point, or a reinstall from Fix-it. |
 | RESEARCH says signing is "needed too" | Not needed for the preview. It is an idea for later. |
 | ORIGINAL-PLAN gives every tweak its own "Windows default" button | One "Apply / Windows default" switch in Custom does this for the whole list. |
-| ORIGINAL-PLAN says OneDrive removal "moves" files | It copies them, never moves them, and stops if any file fails. |
+| ORIGINAL-PLAN says OneDrive removal "moves" files | It copies them, compares every copy, and deletes the originals only after OneDrive is gone. It stops if any file fails. |
 | ORIGINAL-PLAN does not list usage data under a mode | "Usage data off" is in the Gaming preset. It turns off one service, DiagTrack. |
 | RESEARCH says recording costs 2 to 3% | That figure is for Nvidia's recorder. Windows' own recorder cost about 1 FPS, and that is what the app shows. |
 | ORIGINAL-PLAN calls the Design phase "next" | The design is finished. Foundation is next. |
@@ -64,7 +67,8 @@ Each of these keeps people safe. Do not add more without writing them in `IDEAS.
 - The Windows light or dark setting, to pick the theme.
 - Whether the restore point really exists.
 - Whether a value the app just wrote is really there, for "Checking everything worked".
-- Where Desktop, Documents and Pictures point, only while removing OneDrive.
+- Where Desktop, Documents, Pictures, Music, Videos and Downloads point, only while removing OneDrive.
+- Whether there are files in the OneDrive folder, only when OneDrive is picked.
 - Whether Chrome or Brave is installed, only while removing Edge.
 - The active network adapters, only for the two network tweaks.
 - Which account is signed in, so settings go to the right person (see GOTCHAS).

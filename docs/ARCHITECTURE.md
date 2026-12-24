@@ -66,7 +66,9 @@ Each returns one or more `New-EuResult` objects. A thrown error becomes a `faile
 | --- | --- |
 | `Remove-EuApp -Name` | Packages from `debloat.json`; missing is `skipped`. Handles Copilot too. Refuses anything on `neverList` |
 | `Remove-EuEdge -Browser Chrome/Brave` | |
-| `Remove-EuOneDrive` | |
+| `Remove-EuOneDrive` | Copies every file home, uninstalls, then empties the old folder |
+| `Get-EuOneDriveState` | For Review: `none`, `empty` or `files` |
+| `Get-EuBlockText <error>` | Plain words when Windows or an antivirus blocked something |
 | `Invoke-EuCleanup -Id` | `temp-files`, `recycle-bin`, `old-updates`, `system-files` |
 | `Invoke-EuRepair -Id` | The six repairs and four "put back" installs or switches |
 | `Install-EuApp -Name [-Id] [-Source winget]` | One app through WinGet |
@@ -79,11 +81,12 @@ Each returns one or more `New-EuResult` objects. A thrown error becomes a `faile
 | `Show-EuApp` | Builds the window, shows it, returns when it closes |
 | `New-EuWindow [-Theme Dark/Light]` | Builds the window without showing it |
 | `Set-EuView -View tab/review/work/done/norestore [-Tab name]` | Draws a screen |
+| `Set-EuFit <width> <height>` | Scales the window's content, and switches to the short layout on low windows |
 | `Open-EuLink <address or program>` | The only way the window opens pages and Windows tools |
 
 The window reads `Eu.Job` from a `DispatcherTimer`. It never calls a `src/windows` function directly; it makes a plan and starts a job.
 
-`EuUi` picks: `Tab`, `View`, `Mode`, `Way`, `Group`, `Flipped` (Safe/Gaming rows turned off), `Custom`, `Debloat`, `DebloatTab`, `Clean`, `Apps`, `Browser`, `Pick` (open row per reading tab).
+`EuUi` picks: `Tab`, `View`, `Mode`, `Way`, `Group`, `Flipped` (Safe/Gaming rows turned off), `Custom`, `Debloat`, `DebloatTab`, `Clean`, `Apps`, `Browser`, `OneDrive` (move/later), `Pick` (open row per reading tab).
 
 ## Build
 
@@ -98,4 +101,5 @@ Order: header, data, `src/core`, `src/windows`, `src/ui`, `src/tabs`, `src/flow`
 
 - `*.Tests.ps1` (Pester 5) dot-source `dist/ez-util.lib.ps1` after building it. `tests/run.ps1` builds first.
 - Tests that change Windows check `$env:GITHUB_ACTIONS -eq 'true'` and are skipped anywhere else. Set `$global:Eu.Restore = 'declined'` first.
+- `tests/run.ps1 -Part <name>` runs one part. GitHub gives each part its own machine, at the same time: `app`, `leftovers` and `edge`, and with `[slow]` in the commit message also `slow-apps`, `slow-repairs` and `slow-updates`. `tools/ci-save.sh` joins the reports.
 - Linux runs everything that needs no Windows, with `Eu.Preview` or Pester mocks.

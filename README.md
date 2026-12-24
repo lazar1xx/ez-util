@@ -40,7 +40,7 @@ EZ Util does not promise more FPS. Where there is a published test, the app show
 - **Cleanup deletes for good.** The Recycle Bin is only emptied if you tick it.
 - **A restore point comes first.** If Windows can't make one, the app stops and asks you.
 - **Edge, OneDrive and Copilot are ticked on the Debloat tab.** Untick what you want to keep. Chrome or Brave goes in before Edge is removed.
-- **OneDrive:** Desktop, Documents and Pictures are copied back to your PC first. If one file can't be copied, OneDrive stays. Everything else stays in your old OneDrive folder or at onedrive.com, so keep that folder.
+- **OneDrive:** the app looks whether there are files in it and tells you. It can move them for you, or you move them first. Every file is copied to your normal folders and compared before the original is deleted. If one can't be copied, OneDrive stays and nothing is deleted. Your files at onedrive.com are not touched.
 - **It never changes** Microsoft Defender's settings, the firewall, Secure Boot, TPM, anti-cheat or Game Bar, and it never removes the Microsoft Store.
 - **Two choices in Custom make a PC less safe:** turning off Windows Update and turning off Memory Integrity. Nothing picks them for you, and both show a warning. Without Windows Update, Microsoft Store downloads stop too.
 - **It does not scan your PC, send anything or save anything.** It only downloads the apps and repair files you ask for.
@@ -54,10 +54,11 @@ The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources 
 - **One setting:** open Optimize, then Custom, switch to **Windows default**, pick the setting and apply.
 - **Edge, OneDrive, Copilot or Windows Update:** use **Put things back** in Fix-it.
 - **Other apps:** install them again from the Microsoft Store. What you saved inside a removed app does not come back.
-- **All settings:** open **Restore points** in Fix-it and pick the one called EZ Util.
+- **All settings:** open **Restore points** in Fix-it and pick the one called EZ Util. A restore point does not move files. If OneDrive files were moved, Windows may look for Documents in the old OneDrive folder again, while your files stay in your normal folders.
 
 ## If Windows blocks it
 
+- **This can happen, and it is normal for an app like this one.** If Windows or your antivirus stops only one step, that step is left out and the last screen says which.
 - **Smart App Control** can block scripts that are not signed, and EZ Util is not signed yet. The app never turns this off. If it blocks EZ Util, EZ Util will not run on that PC for now.
 - **Your antivirus** may warn you, because the app removes programs and changes settings. Every line of the script can be read, and nothing is hidden or encoded. If you are not sure, don't run it.
 - **On a work or school PC**, ask whoever looks after it first.

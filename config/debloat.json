@@ -11,7 +11,7 @@
     },
     {
       "name": "OneDrive", "warningFiles": "You have files in it. We move them to your normal folders, check every copy, then delete OneDrive and its folder. Other people on this PC lose OneDrive too.",
-      "warningLater": "You have files in it, so OneDrive stays for now. Move them somewhere else, then run this again.",
+      "warningLater": "You have files in it, so OneDrive stays for now. Move them somewhere else, then run this again. Until OneDrive is gone, moving files out also takes them off onedrive.com.",
       "warningEmpty": "Its folder on this PC is empty, so nothing is lost. Other people on this PC lose OneDrive too.",
       "ticked": true,
       "note": "Your files are moved to your normal folders first.",

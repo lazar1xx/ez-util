@@ -88,6 +88,16 @@ Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
         Get-Content "$base\Pictures\file.txt" | Should -Be 'Pictures'
     }
 
+    It 'never deletes a file whose copy is that same file' {
+        New-TestFile "$base\OneDrive\Only\one.txt" 'the only one'
+        New-Item -ItemType Junction -Path "$base\Linked" -Target "$base\OneDrive\Only" | Out-Null
+        $same = [pscustomobject]@{ From = "$base\OneDrive\Only\one.txt"; To = "$base\Linked\one.txt" }
+        { Remove-EuOriginal -From $same.From -To $same.To } | Should -Throw
+        $null = Clear-EuOneDriveFolder -Copies $same -Folders "$base\OneDrive"
+        Get-Content -LiteralPath $same.From | Should -Be 'the only one'
+        [IO.Directory]::Delete("$base\Linked")
+    }
+
     It 'notices a folder that Windows still looks for in OneDrive' {
         New-ItemProperty -LiteralPath "$explorer\User Shell Folders" -Name 'Favorites' -Value "$base\OneDrive\Favorites" -PropertyType ExpandString -Force | Out-Null
         $null = Copy-EuOneDriveFile -Root $root -ProfilePath $base

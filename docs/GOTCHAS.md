@@ -51,7 +51,7 @@ Read the section for your part before you write code. These come from reading Wi
 - **Edge:** its own `setup.exe` refuses to uninstall until it is unlocked. The steps are in `docs/SETTINGS.md`. Leave out `--delete-profile`, or bookmarks and passwords are lost. Win11Debloat treats exit codes 0, 19 and 29 as success (29 means restart). Windows updates may bring Edge back, so never promise it stays gone.
 - **Order for Edge:** confirm that Chrome or Brave opens before removing Edge.
 - **WebView2 is not Edge.** Many launchers need it. Check that it is still there afterward.
-- **OneDrive** can hold the only copy of someone's Desktop, Documents and Pictures. Copy, never move. If one file fails, stop and change nothing. An online-only file can look normal but have no data on the PC.
+- **OneDrive** can hold the only copy of someone's Desktop, Documents and Pictures. Copy first, and delete an original only when its copy is exactly the same and OneDrive is gone. While OneDrive still runs, deleting a file also deletes it online. A folder that is a link can make the "copy" and the original one and the same file, so stop when there is a link on either side. A missing folder on a drive that is not plugged in is not an empty folder. If one file fails, stop and change nothing. An online-only file can look normal but have no data on the PC.
 - **Apps:** use `Remove-AppxPackage -AllUsers` and `Remove-AppxProvisionedPackage -Online`. A missing app is a skip, not an error.
 - `DISM /StartComponentCleanup` is fine. Never add `/ResetBase`.
 - Do not start Disk Cleanup. It does its work but stays open until the mouse moves, 20 minutes long on both test machines.
@@ -66,3 +66,4 @@ Read the section for your part before you write code. These come from reading Wi
 
 - Antivirus programs dislike scripts that remove apps or stop updates. Keep the code readable, never hide or encode it, and never turn protection off to get past it. If something is blocked, explain it and stop.
 - Smart App Control can block unsigned scripts. The README explains it. The app never turns it off.
+- When a program is blocked, Windows answers with error 4551 (Smart App Control), 1260 (a rule on the PC), 225 or 226 (antivirus). `Get-EuBlockText` turns these into plain words.
