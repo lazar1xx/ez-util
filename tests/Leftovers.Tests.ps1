@@ -51,9 +51,13 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         $files = Get-FileList
         $values = Get-RegistryList
         $log = Join-Path $script:work 'app.txt'
+        $began = Get-Date
         $script:run = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', ('"' + (Join-Path $PSScriptRoot 'leftovers.ps1') + '"'))
         $script:log = [IO.File]::ReadAllText($log)
+        # Crash and error reports Windows wrote in the meantime, by any program.
+        $script:crashes = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001, 1002, 1026; StartTime = $began } -ErrorAction SilentlyContinue |
+                ForEach-Object { "$($_.ProviderName): $($_.Message -replace '\s+', ' ')" })
         $filesAfter = Get-FileList
         $valuesAfter = Get-RegistryList
 
@@ -62,7 +66,7 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
                 if (-not $values.ContainsKey($k)) { "new: $k = $($valuesAfter[$k])" }
                 elseif ($values[$k] -ne $valuesAfter[$k]) { "changed: $k = $($valuesAfter[$k])" }
             }) + @(foreach ($k in $values.Keys) { if (-not $valuesAfter.ContainsKey($k)) { "gone: $k" } }) | Sort-Object
-        [IO.File]::WriteAllLines((Join-Path $env:EASYUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues))
+        [IO.File]::WriteAllLines((Join-Path $env:EASYUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues + @('', 'ERROR REPORTS') + $script:crashes))
     }
     AfterAll {
         foreach ($n in $script:names) { Set-ItemProperty -LiteralPath $script:mouse -Name $n -Value $script:first.$n }
@@ -79,12 +83,18 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
 
     # Windows is always busy with its own files and keys, above all on a fresh machine. So these two
     # look at the places a script can write to, and leftovers.txt lists everything else to read by eye.
+    It 'does not crash' {
+        $script:run.ExitCode | Should -Be 0
+        @($script:crashes | Where-Object { $_ -match 'powershell|easy.?util' }) | Should -BeNullOrEmpty
+    }
+
     It 'leaves no file or folder' {
         $me = [regex]::Escape($env:USERPROFILE)
         $found = @($script:newFiles | Where-Object {
                 $_ -match 'easy.?util' -or
-                # Temp folders. wsu*.tmp is Windows' own store and update service.
-                ($_ -match '\\Temp\\' -and $_ -notmatch '\\Packages\\' -and $_ -notmatch '\\wsu[0-9A-F]+\.tmp$') -or
+                # Temp folders. wsu*.tmp is Windows' own store and update service. WER\Temp is where Windows
+                # writes error reports of any program; "does not crash" checks that none is ours.
+                ($_ -match '\\Temp\\' -and $_ -notmatch '\\(Packages|Windows\\WER)\\' -and $_ -notmatch '\\wsu[0-9A-F]+\.tmp$') -or
                 # The top of the drive, the public folders, and the person's own folders.
                 $_ -match '^.:\\[^\\]+$' -or $_ -match '^.:\\Users\\Public\\' -or $_ -match "^$me\\(?!AppData(\\|$))" -or
                 # A new folder of its own next to the other programs. Firefox and the Start menu made these two.
