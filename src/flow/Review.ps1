@@ -1,0 +1,105 @@
+# Review: warnings on top, then everything that will happen.
+
+function Get-EuReviewPicks {
+    $ui = $global:EuUi
+    $fromDebloat = $ui.Tab -eq 'Debloat'
+    $undo = (Test-EuUndo) -and -not $fromDebloat
+    $tweaks = @()
+    $withDebloat = $fromDebloat
+    if (-not $fromDebloat) {
+        $chosen = @(Get-EuChosenTweaks)
+        $tweaks = @($chosen | Where-Object { $_.id -ne 'debloat' })
+        $withDebloat = @($chosen | Where-Object { $_.id -eq 'debloat' }).Count -gt 0
+    }
+    $apps = @()
+    if ($withDebloat) { $apps = @(Get-EuDebloatPicks) }
+    @{ Tweaks = $tweaks; Apps = $apps; Undo = $undo; Total = $tweaks.Count + $apps.Count }
+}
+
+function Get-EuReviewWarnings($Picks) {
+    $warnings = @()
+    if (@($Picks.Apps | Where-Object { $_.name -eq 'Edge' }).Count) {
+        $warnings += @{ Name = 'Edge will be removed'; Text = 'Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick.'; Edge = $true }
+    }
+    if (-not $Picks.Undo) {
+        foreach ($t in $Picks.Tweaks) {
+            if ($t.warning -and -not $t.unproven) { $warnings += @{ Name = (Get-EuTweakTitle $t); Text = $t.warning } }
+        }
+        if (@($Picks.Tweaks | Where-Object { $_.unproven }).Count) {
+            $warnings += @{ Name = 'Unproven tweaks'; Text = 'We found no good test showing these help.' }
+        }
+    }
+    foreach ($a in $Picks.Apps) {
+        if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
+    }
+    $warnings
+}
+
+function New-EuWarningRow($Warning) {
+    $icon = New-EuIcon (Get-EuIconData 'Triangle') 20 warn
+    $icon.VerticalAlignment = 'Top'
+    $words = New-EuStack -Children @(
+        (New-EuText (ConvertTo-EuText $Warning.Name) -Line 20 -Weight SemiBold -Color warn),
+        (New-EuText (ConvertTo-EuText $Warning.Text) -Size 14 -Line 20)
+    )
+    $g = New-EuGrid -Columns '20', '12', '*', 'Auto'
+    Add-EuCell $g $icon 0
+    Add-EuCell $g $words 2
+    if ($Warning.Edge) {
+        $sides = New-EuStack -Across
+        foreach ($name in 'Chrome', 'Brave') {
+            $b = New-EuRadio -Content $name -Style EuSeg -Checked ($global:EuUi.Browser -eq $name) -Do browser -Arg $name -Name $name -Group EuBrowser
+            $b.Height = 40
+            [void]$sides.Children.Add($b)
+        }
+        $box = New-EuBorder -Child $sides -Background panel -Radius 12 -Padding '3' -Margin '12,0,0,0'
+        $box.VerticalAlignment = 'Top'
+        Add-EuCell $g $box 3
+    }
+    $g
+}
+
+function New-EuReviewList([string]$Title, [string]$Mark, [string[]]$Names) {
+    $items = @()
+    foreach ($n in $Names) {
+        $icon = New-EuIcon $Mark 14 ic -Box 14
+        $icon.VerticalAlignment = 'Center'
+        $g = New-EuGrid -Columns '14', '10', '*'
+        Add-EuCell $g $icon 0
+        Add-EuCell $g (New-EuText $n -Line 20) 2
+        $items += $g
+    }
+    New-EuStack -Gap 10 -Children @(
+        (New-EuText $Title -Size 18 -Line 23 -Head),
+        (New-EuColumnGrid -Items $items -Count 3 -Gap 20 -RowGap 9)
+    )
+}
+
+function New-EuReviewPage {
+    $picks = Get-EuReviewPicks
+    $head = New-EuHeading 'Review your changes' 'Nothing has changed yet. This is everything that will happen.'
+    $body = New-EuStack
+    $body.Margin = '0,0,0,18'
+
+    $warnings = @(Get-EuReviewWarnings $picks)
+    if ($warnings.Count) {
+        $rows = New-EuStack -Gap 12 -Children @(foreach ($w in $warnings) { New-EuWarningRow $w })
+        $box = New-EuBorder -Child $rows -Background warnbg -Radius 12 -Padding '18,16'
+        Set-EuName $box 'Read these first'
+        Add-EuChild $body @($box) 20
+    }
+    if ($picks.Tweaks.Count) {
+        $title = 'Settings to change'
+        $names = @($picks.Tweaks | ForEach-Object { Get-EuTweakTitle $_ })
+        if ($picks.Undo) {
+            $title = 'Settings going back to normal'
+            $names = @($picks.Tweaks | ForEach-Object { $_.name })
+        }
+        Add-EuChild $body @((New-EuReviewList $title 'M2.5 7.5l3 3 6-7' $names)) 20
+    }
+    if ($picks.Apps.Count) {
+        $names = @($picks.Apps | ForEach-Object { $_.name })
+        Add-EuChild $body @((New-EuReviewList 'Apps to remove' 'M3 7h8' $names)) 20
+    }
+    New-EuPage -Children @($head, (New-EuScroll $body)) -Gap 18
+}
