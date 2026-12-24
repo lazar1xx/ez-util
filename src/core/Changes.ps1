@@ -32,6 +32,12 @@ function Invoke-EuTweak {
     $skipped = 0
     $errors = @()
     $notes = @()
+    # Windows Update is locked while it is off, so the lock comes off first and goes on last.
+    $locks = $Id -eq 'windows-update' -and (Get-Command Invoke-EuUpdateBlocker -ErrorAction SilentlyContinue)
+    if ($locks -and -not $global:Eu.Preview) {
+        try { Unlock-EuUpdateService }
+        catch { $errors += "the lock on Windows Update: $($_.Exception.Message)" }
+    }
 
     foreach ($action in @($tweak.actions)) {
         try {
@@ -78,6 +84,13 @@ function Invoke-EuTweak {
         }
         catch { $errors += $_.Exception.Message }
     }
+
+    if ($locks -and $Way -eq 'Apply' -and -not $errors.Count) {
+        $why = Invoke-EuUpdateBlocker
+        if ($why) { $notes += "The extra lock was not added: $why. Another program can turn updates back on." }
+        else { $notes += 'Locked with Windows Update Blocker by Sordum, so other programs cannot turn it back on.' }
+    }
+    elseif ($locks -and -not $global:Eu.Preview) { $notes += @(Get-EuBlockerLeftover) }
 
     $status = 'done'
     $detail = $notes -join ' '

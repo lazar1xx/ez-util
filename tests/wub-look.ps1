@@ -105,40 +105,27 @@ function Show-Difference([string]$Title, $Old, $New, $Skip) {
     foreach ($line in @($all | Select-Object -First 250)) { Write-Host $line.Substring(0, [Math]::Min($line.Length, 1500)) }
 }
 
+# With the code the app ships: the normal state, off with the lock, and back on. What is left at the end?
+Note "to normal: $((Invoke-EuTweak -Id 'windows-update' -Way Default | Out-String).Trim())"
 $a = Get-State
 Start-Sleep -Seconds 20
 $b = Get-State
 $noise = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($line in [EuLook]::Diff($a, $b, $null)) { [void]$noise.Add((($line -split "`n")[0].Substring(8) -split ' = ')[0]) }
 Note "by itself: $($noise.Count)"
-
 $from = [DateTime]::UtcNow.ToFileTimeUtc()
-Note "the blocker says: [$(Invoke-EuUpdateBlocker)]"
+Note "off: $((Invoke-EuTweak -Id 'windows-update' -Way Apply | Out-String).Trim())"
 $found = New-Object System.Collections.Generic.List[string]
 [EuLook]::Since([Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE'), 'SOFTWARE', $from, $found)
 [EuLook]::Since([Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet'), 'SYSTEM', $from, $found)
-[EuLook]::Since([Microsoft.Win32.Registry]::CurrentUser, 'HKCU', $from, $found)
 Note "=== keys written since it started ($($found.Count))"
 foreach ($line in @($found | Select-Object -First 200)) { Write-Host $line }
-Note "files left in Windows\Temp: $(@(Get-ChildItem "$env:SystemRoot\Temp" -Filter 'EZUtil*').Count)"
-Start-Sleep -Seconds 3
 $c = Get-State
-Show-Difference 'after /D /P' $b $c $noise
-foreach ($n in 'wuauserv', 'BITS', 'UsoSvc', 'DoSvc') {
+Show-Difference 'after off' $b $c $noise
+foreach ($n in 'wuauserv', 'BITS', 'UsoSvc') {
     try { Set-Service -Name $n -StartupType Manual -ErrorAction Stop; Note "$n could be set to Manual by an administrator" } catch { Note "$n refused Manual: $($_.Exception.Message)" }
 }
-Note "our own way back, on top of the blocker: $((Invoke-EuTweak -Id 'windows-update' -Way Default | Out-String).Trim())"
-
-$folder = New-EuGuardedFolder
-$ProgressPreference = 'SilentlyContinue'
-Invoke-WebRequest -Uri (Get-EuBlockerInfo).Url -UseBasicParsing -TimeoutSec 60 -OutFile "$folder\w.zip"
-[IO.File]::WriteAllBytes("$folder\Wub_x64.exe", (Get-EuBlockerProgram -Zip "$folder\w.zip"))
-[IO.File]::WriteAllText("$folder\Wub.ini", (Get-EuBlockerSetting), [Text.Encoding]::Unicode)
-$run = Invoke-EuTool -File "$folder\Wub_x64.exe" -Arguments '/E' -TimeoutSec 120 -AnyExit
-Note "/E ended with $($run.ExitCode), too slow: $($run.TimedOut), files: $(@(Get-ChildItem $folder).Name -join ', ')"
+Note "on: $((Invoke-EuTweak -Id 'windows-update' -Way Default | Out-String).Trim())"
 Start-Sleep -Seconds 3
-$e = Get-State
-Show-Difference 'after /E, compared with the start' $b $e $noise
-Note "our own way back, after /E: $((Invoke-EuTweak -Id 'windows-update' -Way Default | Out-String).Trim())"
-Show-Difference 'after /E and our own way back, compared with the start' $b (Get-State) $noise
+Show-Difference 'after on, compared with normal' $b (Get-State) $noise
 exit 0

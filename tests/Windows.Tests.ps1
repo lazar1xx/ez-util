@@ -166,8 +166,20 @@ Describe 'Windows Update Blocker' {
         Mock New-EuGuardedFolder { (New-Item -ItemType Directory -Path $script:work).FullName }
         Mock Invoke-WebRequest { Copy-Item -LiteralPath $script:zip -Destination $OutFile }
         Mock Invoke-EuTool { }
+        Mock Get-EuLockedService { 'wuauserv', 'BITS', 'UsoSvc', 'WaaSMedicSvc' }
     }
     AfterEach { Remove-Item -LiteralPath $script:base -Recurse -Force }
+
+    It 'does not say it locked when there is no lock' {
+        Mock Get-EuLockedService { 'BITS' }
+        Invoke-EuUpdateBlocker | Should -Be 'it ran, but the services are not locked'
+    }
+
+    It 'locks only the services this app turns off itself' {
+        $lines = @((Get-EuBlockerSetting) -split "`r?`n" | Where-Object { $_ -match '=\d,\d' })
+        ($lines -replace '=.*' | Sort-Object) -join ' ' | Should -Be 'BITS UsoSvc WaaSMedicSvc wuauserv'
+        Get-EuBlockerSetting | Should -Not -Match 'Block_Process_List|TrustedInstaller|DoSvc|InstallService'
+    }
 
     It 'starts only the version that was tested, and leaves nothing behind' {
         Invoke-EuUpdateBlocker | Should -BeNullOrEmpty
@@ -194,6 +206,54 @@ Describe 'Windows Update Blocker' {
         $global:Eu.Preview = $true
         Invoke-EuUpdateBlocker | Should -BeNullOrEmpty
         Should -Invoke Invoke-WebRequest -Times 0 -Exactly
+    }
+}
+
+Describe 'Windows Update off and on, with the lock' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $script:order = New-Object System.Collections.Generic.List[string]
+        Mock Invoke-EuRegistryAction { 'done' }
+        Mock Invoke-EuServiceAction { $script:order.Add('service'); 'done' }
+        Mock Test-EuServiceAction { }
+        Mock Invoke-EuTaskAction { 'done' }
+        Mock Unlock-EuUpdateService { $script:order.Add('unlock') }
+        Mock Invoke-EuUpdateBlocker { $script:order.Add('lock') }
+        Mock Repair-EuUpdateDefault { }
+        Mock Get-EuBlockerLeftover { }
+    }
+
+    It 'takes an old lock off first, and locks last' {
+        $result = Invoke-EuTweak -Id 'windows-update' -Way Apply
+        $result.Status | Should -Be 'done'
+        $result.Detail | Should -BeLike '*Windows Update Blocker by Sordum*'
+        $script:order -join ' ' | Should -Be 'unlock service service service lock'
+    }
+
+    It 'still turns updates off when the lock cannot be added, and says so' {
+        Mock Invoke-EuUpdateBlocker { 'its website did not give the file' }
+        $result = Invoke-EuTweak -Id 'windows-update' -Way Apply
+        $result.Status | Should -Be 'done'
+        $result.Detail | Should -BeLike '*lock was not added: its website did not give the file. Another program can turn updates back on.'
+    }
+
+    It 'goes back without the tool' {
+        (Invoke-EuTweak -Id 'windows-update' -Way Default).Status | Should -Be 'done'
+        $script:order -join ' ' | Should -Be 'unlock service service service'
+        Should -Invoke Invoke-EuUpdateBlocker -Times 0 -Exactly
+    }
+
+    It 'says so when the lock does not come off' {
+        Mock Unlock-EuUpdateService { throw 'Windows did not allow taking the lock off.' }
+        $result = Invoke-EuTweak -Id 'windows-update' -Way Default
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike '*the lock on Windows Update: Windows did not allow*'
+    }
+
+    It 'never runs the tool for another tweak' {
+        $null = Invoke-EuTweak -Id 'game-mode' -Way Apply
+        $script:order.Count | Should -Be 0
     }
 }
 

@@ -93,8 +93,9 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         $found = @($script:newFiles | Where-Object {
                 $_ -match 'ez.?util' -or
                 # Temp folders. wsu*.tmp is Windows' own store and update service. WER\Temp is where Windows
-                # writes error reports of any program; "does not crash" checks that none is ours.
-                ($_ -match '\\Temp\\' -and $_ -notmatch '\\(Packages|Windows\\WER)\\' -and $_ -notmatch '\\wsu[0-9A-F]+\.tmp$') -or
+                # writes error reports of any program; "does not crash" checks that none is ours. NotifyIcon is the
+                # picture of a message next to the clock, here from Windows Security. This app has no such icon.
+                ($_ -match '\\Temp\\' -and $_ -notmatch '\\(Packages|Windows\\WER)\\' -and $_ -notmatch '\\(wsu[0-9A-F]+\.tmp|NotifyIconGeneratedAumid_\d+\.png)$') -or
                 # The top of the drive, the public folders, and the person's own folders.
                 $_ -match '^.:\\[^\\]+$' -or $_ -match '^.:\\Users\\Public\\' -or $_ -match "^$me\\(?!AppData(\\|$))" -or
                 # A new folder of its own next to the other programs. Firefox and the Start menu made these two.

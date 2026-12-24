@@ -20,6 +20,18 @@ function New-EuGuardedFolder {
     $path
 }
 
+# An antivirus can still be looking at the program just after it ended, so this tries for ten seconds.
+function Remove-EuGuardedFolder {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    Invoke-EuWrite -Kind file -Target 'delete the temporary folder' -Do {
+        for ($i = 0; $i -lt 20 -and (Test-Path -LiteralPath $Path); $i++) {
+            if ($i) { Start-Sleep -Milliseconds 500 }
+            try { [IO.Directory]::Delete($Path, $true) }
+            catch { Write-Verbose "Could not delete ${Path} yet: $($_.Exception.Message)" }
+        }
+    }
+}
+
 # The program out of the downloaded zip, as bytes. Anything but the tested version is an error.
 function Get-EuBlockerProgram {
     param([Parameter(Mandatory = $true)][string]$Zip)
@@ -43,64 +55,26 @@ function Get-EuBlockerProgram {
     , $bytes
 }
 
-# The settings its makers ship with it. Two are stricter: UsoSvc and BITS go fully off, like in our own switch.
+# Only the lock, and only on the four services this app already turns off. With the settings its makers
+# ship, the tool also blocks downloads of the Store and Xbox, points Windows to an update server that does
+# not exist and loosens the rights of an unrelated service. All of that is left out here.
 function Get-EuBlockerSetting {
     @'
 [Main]
 Language=Auto
 LastSelected=1
-SetTaskScheduler=1
-SetRegNoAutoUpdate=1
-SetRegNoTrayIcon=1
-SetImagePath=1
-ProcessBlockOptions=1
-ProcessCloseOptions=1
+SetTaskScheduler=0
+SetRegNoAutoUpdate=0
+SetRegNoTrayIcon=0
+SetImagePath=0
+ProcessBlockOptions=0
+ProcessCloseOptions=0
 
 [Service_List]
-wuauserv=2,4
-dosvc=2,4
-WaaSMedicSvc=3,4
+wuauserv=3,4
 UsoSvc=2,4
 BITS=3,4
-InstallService=3,4
-
-[TaskScheduler_List]
-Microsoft\Windows\WindowsUpdate\*=1,2
-Microsoft\Windows\UpdateOrchestrator\Schedule Maintenance Work=0,2
-Microsoft\Windows\UpdateOrchestrator\Schedule Wake To Work=0,2
-Microsoft\Windows\UpdateOrchestrator\Schedule Work=0,2
-Microsoft\Windows\UpdateOrchestrator\*=1,2
-Microsoft\Windows\WaaSMedic\PerformRemediation=1,2
-
-[Block_Process_List]
-WaaSMedic.exe=1,2
-WaasMedicAgent.exe=1,2
-Windows10Upgrade.exe=1,2
-Windows10UpgraderApp.exe=1,2
-UpdateAssistant.exe=1,2
-UsoClient.exe=1,2
-remsh.exe=1,2
-EOSnotify.exe=1,2
-SihClient.exe=1,2
-InstallAgent.exe=1,2
-MusNotification.exe=1,2
-MusNotificationUx.exe=1,2
-MoNotificationUx.exe=1,2
-upfc.exe=1,0
-dismHost.exe=1,0
-
-[Close_Process_List]
-MusNotifyIcon.exe=0,1
-MusNotification.exe=0,1
-MusNotificationUx.exe=0,1
-MoNotificationUx.exe=0,1
-MoUsoCoreWorker.exe=0,1
-
-[Service_Check]
-SU10Guard=4,3
-WinUpdStopSvc=4,3
-PushToInstall=3,3
-TrustedInstaller=3,3
+WaaSMedicSvc=3,4
 '@
 }
 
@@ -131,6 +105,8 @@ function Invoke-EuUpdateBlocker {
             [IO.File]::WriteAllText((Join-Path $folder 'Wub.ini'), (Get-EuBlockerSetting), [Text.Encoding]::Unicode)
         }
         [void](Invoke-EuTool -File $program -Arguments '/D', '/P' -Target "$label, /D /P" -TimeoutSec 120 -ExpectSec 20)
+        $locked = @(Get-EuLockedService)
+        if (@('wuauserv', 'BITS', 'UsoSvc' | Where-Object { $locked -notcontains $_ }).Count) { throw 'it ran, but the services are not locked' }
     }
     catch {
         $why = Get-EuBlockText $_.Exception
@@ -138,9 +114,113 @@ function Invoke-EuUpdateBlocker {
         $_.Exception.Message
     }
     finally {
-        if ($folder -and (Test-Path -LiteralPath $folder)) {
-            try { Invoke-EuWrite -Kind file -Target 'delete the temporary folder' -Do { [IO.Directory]::Delete($folder, $true) } }
-            catch { Write-Verbose "Could not delete ${folder}: $($_.Exception.Message)" }
-        }
+        if ($folder) { Remove-EuGuardedFolder -Path $folder }
     }
+}
+
+# --- The way back. It needs no download: these are our own steps. ---
+
+# What each service is on a normal PC. The last two are only locked by the tool itself, when someone
+# used it without this app.
+function Get-EuLockable {
+    [ordered]@{ wuauserv = 'Manual'; BITS = 'Manual'; UsoSvc = 'Automatic'; WaaSMedicSvc = 'Manual'; DoSvc = 'Automatic'; InstallService = 'Manual' }
+}
+
+# The services that are locked now.
+function Get-EuLockedService {
+    foreach ($name in (Get-EuLockable).Keys) {
+        if ((Get-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$name" -Name 'WubLock').Exists) { $name }
+    }
+}
+
+function Add-EuPrivilegeType {
+    if ('EuNative.Privilege' -as [type]) { return }
+    Add-Type -Namespace EuNative -Name Privilege -MemberDefinition @'
+[DllImport("kernel32.dll")] static extern System.IntPtr GetCurrentProcess();
+[DllImport("kernel32.dll")] static extern bool CloseHandle(System.IntPtr handle);
+[DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(System.IntPtr process, uint access, out System.IntPtr token);
+[DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string system, string name, out long id);
+[DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(System.IntPtr token, bool none, ref State state, int size, System.IntPtr old, System.IntPtr oldSize);
+[StructLayout(LayoutKind.Sequential, Pack = 1)] struct State { public int Count; public long Id; public int Attributes; }
+// Switches one right of this program on or off, such as the right to take over a registry key.
+public static bool Set(string name, bool on) {
+    System.IntPtr token;
+    if (!OpenProcessToken(GetCurrentProcess(), 0x28, out token)) return false;
+    try {
+        State state = new State(); state.Count = 1; state.Attributes = on ? 2 : 0;
+        if (!LookupPrivilegeValue(null, name, out state.Id)) return false;
+        return AdjustTokenPrivileges(token, false, ref state, 0, System.IntPtr.Zero, System.IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;
+    }
+    finally { CloseHandle(token); }
+}
+'@
+}
+
+# Gives a registry key below HKLM the rights of the key above it again, as Windows had it, with the keys
+# inside. The lock never changes a key inside that has only rights of its own, so that one stays as it is.
+function Reset-EuKeyRight {
+    param([Parameter(Mandatory = $true)][string]$Path, [switch]$Inside)
+    $rights = [Security.AccessControl.RegistryRights]
+    $write = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree
+    $read = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadSubTree
+    $sid = [Security.Principal.SecurityIdentifier]
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $read, $rights::ReadPermissions -bor $rights::ReadKey)
+    if (-not $key) { return }
+    try {
+        $old = $key.GetAccessControl('Access, Owner')
+        $names = @($key.GetSubKeyNames())
+    }
+    finally { $key.Close() }
+    if ($Inside -and $old.AreAccessRulesProtected) { return }
+
+    $owner = $old.GetOwner($sid)
+    $mine = New-Object Security.AccessControl.RegistrySecurity
+    $mine.SetOwner((New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-544'))
+    $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::TakeOwnership)
+    try { $key.SetAccessControl($mine) } finally { $key.Close() }
+    try {
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::ChangePermissions -bor $rights::ReadPermissions)
+        try {
+            $new = $key.GetAccessControl('Access')
+            $new.SetAccessRuleProtection($false, $false)
+            if (-not $Inside) { foreach ($rule in @($new.GetAccessRules($true, $false, $sid))) { $new.RemoveAccessRuleSpecific($rule) } }
+            $key.SetAccessControl($new)
+        }
+        finally { $key.Close() }
+    }
+    finally {
+        $back = New-Object Security.AccessControl.RegistrySecurity
+        $back.SetOwner($owner)
+        $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, $write, $rights::TakeOwnership)
+        try { $key.SetAccessControl($back) } finally { $key.Close() }
+    }
+    foreach ($name in $names) { Reset-EuKeyRight -Path "$Path\$name" -Inside }
+}
+
+# Takes the lock off, so the switch can change the services again. Does nothing when there is no lock.
+function Unlock-EuUpdateService {
+    $locked = @(Get-EuLockedService)
+    if (-not $locked.Count) { return }
+    Invoke-EuWrite -Kind registry -Target "take the lock off $($locked -join ', ')" -Do {
+        Add-EuPrivilegeType
+        $needed = 'SeTakeOwnershipPrivilege', 'SeRestorePrivilege'
+        try {
+            foreach ($name in $needed) { if (-not [EuNative.Privilege]::Set($name, $true)) { throw 'Windows did not allow taking the lock off.' } }
+            foreach ($name in $locked) { Reset-EuKeyRight -Path "SYSTEM\CurrentControlSet\Services\$name" }
+        }
+        finally { foreach ($name in $needed) { [void][EuNative.Privilege]::Set($name, $false) } }
+    }
+    $normal = Get-EuLockable
+    foreach ($name in $locked) {
+        Remove-EuRegistryValue -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$name" -Name 'WubLock'
+        # The switch itself takes care of the first three, and Repair-EuUpdateDefault of the fourth.
+        if ($name -in 'DoSvc', 'InstallService') { Invoke-EuWrite -Kind service -Target "$name startup $($normal[$name])" -Do { Set-Service -Name $name -StartupType $normal[$name] -ErrorAction Stop } }
+    }
+}
+
+# Someone may have used the tool without this app. Then more than the lock is changed, and only the tool
+# knows all of it.
+function Get-EuBlockerLeftover {
+    $server = Get-EuRegistryValue -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'WUServer'
+    if ([string]$server.Value -eq 'localserver.localdomain.wsus') { 'Windows Update Blocker was also used without EZ Util on this PC. Open it and pick Enable Updates, or updates stay off.' }
 }

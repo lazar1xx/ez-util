@@ -269,10 +269,28 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
         (Invoke-EuRepair -Id 'flicker-undo').Status | Should -Be 'skipped'
     }
 
-    It 'turns Windows Update back on' {
-        $null = Invoke-EuTweak -Id 'windows-update' -Way Apply
+    # Twice off, because the second time the lock is already there.
+    It 'turns Windows Update off with the lock, and back on without a trace of it' {
+        function Get-Right([string]$Path) {
+            $key = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($Path, 'ReadSubTree', 'ReadPermissions, ReadKey')
+            "$Path $($key.GetAccessControl('Access, Owner').GetSecurityDescriptorSddlForm('Access, Owner'))"
+            foreach ($name in $key.GetSubKeyNames()) { Get-Right "$Path\$name" }
+        }
+        $services = 'wuauserv', 'BITS', 'UsoSvc', 'WaaSMedicSvc'
+        $null = Invoke-EuRepair -Id 'update-on'
+        $before = @(foreach ($n in $services) { Get-Right "SYSTEM\CurrentControlSet\Services\$n" })
+        foreach ($i in 1, 2) {
+            $off = Invoke-EuTweak -Id 'windows-update' -Way Apply
+            $off.Status | Should -Be 'done' -Because $off.Detail
+        }
+        $locked = @(Get-EuLockedService)
+        Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "Windows Update off. Locked: $($locked -join ', '). $($off.Detail)"
+        if ($locked.Count) { { Set-Service -Name wuauserv -StartupType Manual -ErrorAction Stop } | Should -Throw }
         $result = Invoke-EuRepair -Id 'update-on'
         $result.Status | Should -Be 'done' -Because $result.Detail
         @(Test-EuTweak -Id 'windows-update' -Way Default).Count | Should -Be 0
+        @(Get-EuLockedService) | Should -BeNullOrEmpty
+        @(foreach ($n in $services) { Get-Right "SYSTEM\CurrentControlSet\Services\$n" }) | Should -Be $before
+        @(Get-ChildItem -LiteralPath "$env:SystemRoot\Temp" -Filter 'EZUtil-*' -Force) | Should -BeNullOrEmpty
     }
 }

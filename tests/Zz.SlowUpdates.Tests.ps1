@@ -28,20 +28,22 @@ AfterAll { Remove-Variable Eu -Scope Global -ErrorAction SilentlyContinue }
 Describe 'Windows Update off for real' -Skip:(-not $slow) {
     BeforeAll { Initialize-Eu; $global:Eu.Restore = 'declined' }
 
-    # The app promises that automatic updates stay off: the policy, the update scheduler and its tasks.
-    # It does not promise that no program ever switches BITS or wuauserv back on. That was seen on both
-    # machines, done by the signed-in account and not by Windows, so it is written in the report.
-    It 'keeps automatic updates off for five minutes' {
+    # With the lock nothing may come back. Without it (its website does not always give the file) another
+    # program can switch BITS and wuauserv back on, and then the app says so.
+    It 'keeps Windows Update off for five minutes' {
         $from = Get-Date
-        (Invoke-EuTweak -Id 'windows-update' -Way Apply).Status | Should -Be 'done'
+        $off = Invoke-EuTweak -Id 'windows-update' -Way Apply
+        $off.Status | Should -Be 'done'
         try {
             Start-Sleep -Seconds 300
             $wrong = @(Test-EuTweak -Id 'windows-update' -Way Apply)
-            Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - Windows Update after five minutes, switched back on: $($wrong -join ', ')"
+            $locked = @(Get-EuLockedService)
+            Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - Windows Update after five minutes. Locked: $($locked -join ', '). Switched back on: $($wrong -join ', '). $($off.Detail)"
             foreach ($e in @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7040; StartTime = $from.AddSeconds(30) } -ErrorAction SilentlyContinue)) {
                 Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - by $($e.UserId): $($e.Message)"
             }
-            @($wrong | Where-Object { $_ -notin 'BITS', 'wuauserv' }) | Should -BeNullOrEmpty
+            if ($locked.Count) { $wrong | Should -BeNullOrEmpty }
+            else { @($wrong | Where-Object { $_ -notin 'BITS', 'wuauserv' }) | Should -BeNullOrEmpty }
         }
         finally { (Invoke-EuRepair -Id 'update-on').Status | Should -Be 'done' }
     }

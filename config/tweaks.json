@@ -764,7 +764,7 @@
       "group": "Updates",
       "presets": [],
       "label": "Warning",
-      "warning": "Your PC will stop getting security fixes, and Microsoft Store downloads can stop working. Turn it back on in Fix-it. Other programs can turn it back on too.",
+      "warning": "Your PC will stop getting security fixes, and Microsoft Store downloads can stop working. Turn it back on in Fix-it. Windows Update Blocker, a free tool by Sordum, is downloaded to lock it. Without that lock, other programs can turn it back on.",
       "unproven": false,
       "restart": true,
       "windowsDefault": "On",
