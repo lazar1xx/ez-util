@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 23:43 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 23:47 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Next task: 8.1
+Next task: none. Everything is built. The owner has the next steps in `docs/MORNING.md`.
 
 ## Tasks
 
@@ -48,7 +48,7 @@ Next task: 8.1
 | 8.2 | OneDrive: say when files are in it, move them, then remove everything | done | For real on Windows 11: both test files moved and compared, and nothing of OneDrive is left: no files, tasks, settings or start entries |
 | 8.3 | Fits small laptops up to big monitors | done | Pictures from a small laptop up to 4K on both machines, looked at by eye and by the design-reviewer |
 | 8.4 | Say up front that Windows or an antivirus may block a step | done | On the Review screen, in the README and, when it happens, on the last screen. The error codes are tested. A real block is not tested |
-| 8.5 | The name EZ Util everywhere | working | Changed in the app, tests and documents. The branch keeps its name |
+| 8.5 | The name EZ Util everywhere | done | A search finds the old name only in the handoff and older documents. The branch keeps its name. New pictures and report are in `docs/` |
 | 8.6 | Safety and design review of phase 8 | done | Three reviews. Two "Stop" findings, a link in OneDrive and an unlock that failed, are fixed and tested. Nothing is open |
 
 ## Parked

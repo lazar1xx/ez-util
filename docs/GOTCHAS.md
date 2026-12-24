@@ -59,6 +59,7 @@ Read the section for your part before you write code. These come from reading Wi
 ## Installing things
 
 - WinGet may be missing or old on a fresh PC. Offer "Repair app installs" instead of failing silently.
+- `Repair-WinGetPackageManager` without `-Latest` looks on GitHub for the version that is on the PC. The Windows 11 test machine has 1.30.319, which was never published there, so it said "Not Found". With `-Latest` it works.
 - When the app runs as administrator, some installers put the program in the administrator's profile. Confirm this for Discord and Brave.
 - Installs must still work when Windows Update is off. Microsoft Store installs will not, so say so for Copilot.
 

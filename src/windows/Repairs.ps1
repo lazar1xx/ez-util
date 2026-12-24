@@ -89,16 +89,17 @@ function Invoke-EuWingetModuleRepair {
     '[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; ' +
     'Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null; ' +
     'Install-Module -Name Microsoft.WinGet.Client -Repository PSGallery -Scope AllUsers -Force; ' +
-    'Import-Module Microsoft.WinGet.Client; Repair-WinGetPackageManager -AllUsers } ' +
+    'Import-Module Microsoft.WinGet.Client; Repair-WinGetPackageManager -AllUsers{0} } ' +
     'catch { ''Reason: '' + $_.Exception.Message; exit 1 }'
     try {
         $powershell = Get-EuSystemTool 'WindowsPowerShell\v1.0\powershell.exe'
-        # It downloads from two places, and one of them is sometimes busy. So it gets a second try.
-        foreach ($try in 1, 2) {
-            $run = Invoke-EuTool -File $powershell -Arguments '-NoProfile', '-NonInteractive', '-Command', $command -Target 'Repair-WinGetPackageManager -AllUsers' -ExpectSec 180 -TimeoutSec 900 -AnyExit
+        # First the newest version. Without that word it looks for the version that is on the PC, and some of
+        # those can't be downloaded anywhere. The second try is for a busy website.
+        foreach ($which in ' -Latest', '') {
+            $run = Invoke-EuTool -File $powershell -Arguments '-NoProfile', '-NonInteractive', '-Command', $command.Replace('{0}', $which) -Target "Repair-WinGetPackageManager -AllUsers$which" -ExpectSec 180 -TimeoutSec 900 -AnyExit
             if ($run.TimedOut) { throw 'The repair took too long and was stopped.' }
             if ($run.ExitCode -eq 0) { break }
-            if ($try -eq 2) { throw "The repair did not work. $((([string]$run.Output).Trim() -split '(?=Reason: )')[-1])" }
+            if (-not $which) { throw "The repair did not work. $((([string]$run.Output).Trim() -split '(?=Reason: )')[-1])" }
             Start-Sleep -Seconds 10
         }
     }

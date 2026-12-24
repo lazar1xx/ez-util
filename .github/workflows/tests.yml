@@ -62,26 +62,6 @@ jobs:
           name: ${{ matrix.name }}.${{ matrix.part }}
           path: out
           retention-days: 5
-  # Temporary: why WinGet's own repair says "Not Found" on the Windows 11 machine.
-  winget-look:
-    if: contains(github.event.head_commit.message, '[winget]')
-    runs-on: windows-11-arm
-    timeout-minutes: 10
-    steps:
-      - name: Look
-        shell: powershell
-        run: |
-          $ProgressPreference = 'SilentlyContinue'
-          Get-AppxPackage -AllUsers -Name Microsoft.DesktopAppInstaller | Select-Object Version, Architecture, InstallLocation | Format-List
-          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
-          Install-Module -Name Microsoft.WinGet.Client -Repository PSGallery -Scope AllUsers -Force
-          Import-Module Microsoft.WinGet.Client
-          Get-Module Microsoft.WinGet.Client | Select-Object Version | Format-List
-          foreach ($way in @{ AllUsers = $true }, @{ AllUsers = $true; Latest = $true }, @{ AllUsers = $true; Latest = $true; Force = $true }) {
-            Write-Host "=== $($way.Keys -join ' ')"
-            try { Repair-WinGetPackageManager @way -Verbose -ErrorAction Stop; Write-Host 'worked' } catch { Write-Host "failed: $($_.Exception.GetType().FullName) $($_.Exception.Message)" }
-          }
-          Get-AppxPackage -AllUsers -Name Microsoft.DesktopAppInstaller | Select-Object Version, Architecture, InstallLocation | Format-List
   # One report for each machine. A part without a report counts as failed.
   results:
     needs: [windows, slow]
