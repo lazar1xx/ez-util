@@ -108,6 +108,7 @@ Microsoft’s settings that block Edge installs apply only to [PCs joined to a c
 4. Point those folders back to the user’s own profile folder.
 5. Block deletion on the OneDrive folder, run OneDrive’s own uninstaller, then lift the block.
 6. Only when OneDrive is gone, so nothing is deleted online: delete each original whose copy is exactly the same, then the empty folders. Anything else stays, and Finished says where.
+7. Delete what its uninstaller leaves for this person: `HKCU\Software\Microsoft\OneDrive`, the start entries `OneDrive` and `OneDriveSetup` (that one would install it again), the variables that point to it, its two scheduled tasks, and its program folders. `ProgramData\Microsoft OneDrive` stays while another person on the PC still has OneDrive. A program file that Windows has open stays until a restart, and Finished says which folder to delete.
 
 **Copilot**
 

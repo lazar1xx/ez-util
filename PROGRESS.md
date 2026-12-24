@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 23:35 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 23:43 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -45,7 +45,7 @@ Next task: 8.1
 | 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
 | 7.6 | Morning report and draft pull request | done | `docs/MORNING.md`, and draft pull request 1 |
 | 8.1 | Windows Update Blocker for "Windows Update off" | done | Off and on for real on both machines: the lock holds, a five-minute test found nothing switched back on, and going back restores every service and its rights exactly. Defender still updated itself meanwhile |
-| 8.2 | OneDrive: say when files are in it, move them, then remove everything | working | For real on Windows 11: both test files moved, OneDrive gone. Being checked: what is left of its program folder |
+| 8.2 | OneDrive: say when files are in it, move them, then remove everything | done | For real on Windows 11: both test files moved and compared, and nothing of OneDrive is left: no files, tasks, settings or start entries |
 | 8.3 | Fits small laptops up to big monitors | done | Pictures from a small laptop up to 4K on both machines, looked at by eye and by the design-reviewer |
 | 8.4 | Say up front that Windows or an antivirus may block a step | done | On the Review screen, in the README and, when it happens, on the last screen. The error codes are tested. A real block is not tested |
 | 8.5 | The name EZ Util everywhere | working | Changed in the app, tests and documents. The branch keeps its name |
