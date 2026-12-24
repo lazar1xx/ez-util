@@ -161,7 +161,15 @@ function Update-EuFooter {
         $plan = Get-EuReviewPicks
         $label = 'Apply ' + (Get-EuCountText $plan.Total 'change')
         if ($plan.Undo) { $label = "Put back $($plan.Total)" }
-        Set-EuFooter "A restore point comes first" "If Windows can't make one, we stop and ask." $label apply ($plan.Total -eq 0) $true
+        # The lists above can be longer than a small screen, so the footer always says what is in them.
+        $what = @()
+        if ($plan.Tweaks.Count) {
+            $end = ' to change'
+            if ($plan.Undo) { $end = ' going back to normal' }
+            $what += (Get-EuCountText $plan.Tweaks.Count 'setting') + $end
+        }
+        if ($plan.Apps.Count) { $what += (Get-EuCountText $plan.Apps.Count 'app') + ' to remove' }
+        Set-EuFooter ($what -join ', ') 'A restore point comes first. If that fails, we stop and ask.' $label apply ($plan.Total -eq 0) $true
         return
     }
     if ($ui.View -ne 'tab') { $ui.Foot.Visibility = 'Collapsed'; return }

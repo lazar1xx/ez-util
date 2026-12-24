@@ -100,6 +100,15 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
         }
     }
 
+    It 'always says in the footer of Review how many settings and apps it is about' {
+        $global:EuUi.Mode = 'Gaming'
+        Set-EuView -View review -Tab Optimize
+        $picks = Get-EuReviewPicks
+        $picks.Apps.Count | Should -BeGreaterThan 10
+        $global:EuUi.FootHead.Text | Should -Be "$($picks.Tweaks.Count) settings to change, $($picks.Apps.Count) apps to remove"
+        Set-EuView -View tab -Tab Optimize
+    }
+
     It 'swaps every color with the theme' {
         Set-EuView -View tab -Tab Start
         Set-EuTheme Light
@@ -187,6 +196,7 @@ Describe 'Using only the keyboard' -Skip:(-not $script:onWindows) {
         $global:EuUi.FootHead.Text | Should -Be '1 tweak picked'
         Send-Press $global:EuUi.FootGo 'the Review button'
         $global:EuUi.View | Should -Be 'review'
+        $global:EuUi.FootHead.Text | Should -Be '1 setting to change'
         Send-Press $global:EuUi.FootGo 'the Apply button'
         Wait-Ui { $global:EuUi.View -eq 'norestore' } -What 'the restore point question'
         Send-Press $global:EuUi.Ids['stop|Stop here'] 'Stop here'

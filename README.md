@@ -68,7 +68,7 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 
 - OneDrive with a signed-in account and files that are only online. The test machines have no account.
 - The network adapter tweak. No test machine has the right adapter.
-- Whether Windows Update stays off for days. Windows has its own repair service that may turn it back on.
+- Whether Windows Update stays off for days. In some test runs another program switched two of its services back on within minutes. Automatic updates themselves stayed off.
 - What games gain. Easy Util shows published tests, not its own.
 - PCs where someone else types the administrator password.
 - Antivirus programs other than Microsoft Defender.

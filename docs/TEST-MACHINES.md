@@ -38,3 +38,7 @@ WPF can load a `GlyphTypeface` from memory, but not a `FontFamily`, so normal te
 Turning updates back on must not switch these on, or the PC ends up different from a normal one: `WakeUpAndContinueUpdates`, `WakeUpAndScanForUpdates`, `Schedule Wake To Work`, `Schedule Maintenance Work`. `Schedule Work` and `Scheduled Start` were off too; Windows turns those on and off by itself.
 
 The Appraiser task is now called `Microsoft Compatibility Appraiser Exp` on 25H2.
+
+## Windows Update does not always stay off
+
+After the app turns updates off, something on these machines sometimes sets `wuauserv` to Manual and `BITS` to Automatic again: after a few seconds once, after 190 seconds once. System event 7040 names the signed-in account (`-500`), not SYSTEM, and it also happened with `WaaSMedicSvc` off. The policy, `UsoSvc` and the tasks stayed off every time.

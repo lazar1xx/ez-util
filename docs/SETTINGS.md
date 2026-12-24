@@ -150,6 +150,8 @@ This matches how WinUtil does it. A “Turn updates back on” button reverses e
 4. Turn off the scheduled tasks for Windows Update, Update Orchestrator, Update Assistant and WaaSMedic.
 5. Ask for a restart.
 
+Other programs can switch `BITS` and `wuauserv` back on. The test machines showed this within minutes, also with the update repair service (`WaaSMedicSvc`) off, so that one is left alone.
+
 ## Cleanup and Fix-it
 
 | Action | How |
