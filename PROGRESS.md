@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 22:01 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 22:32 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -44,10 +44,10 @@ Next task: 8.1
 | 7.4 | Full design review | done | All screens match the mockup. One large point, Review on small screens, was fixed and checked in new pictures |
 | 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
 | 7.6 | Morning report and draft pull request | done | `docs/MORNING.md`, and draft pull request 1 |
-| 8.1 | Windows Update Blocker for "Windows Update off" | working | First a look at what it changes, on both machines |
-| 8.2 | OneDrive: say when files are in it, move them, then remove everything | to do | |
-| 8.3 | Fits small laptops up to big monitors | to do | |
-| 8.4 | Say up front that Windows or an antivirus may block a step | to do | |
+| 8.1 | Windows Update Blocker for "Windows Update off" | working | The download, the check of the version and the run are built. The way back is being measured on both machines |
+| 8.2 | OneDrive: say when files are in it, move them, then remove everything | working | Built. Safety review found one "Stop" (a link could make the copy and the original the same file) and six smaller points, all fixed. Not yet run on Windows |
+| 8.3 | Fits small laptops up to big monitors | working | Built. Not yet run on Windows |
+| 8.4 | Say up front that Windows or an antivirus may block a step | working | Built. Not yet run on Windows |
 | 8.5 | The name EZ Util everywhere | working | Changed in the app, tests and documents. The branch keeps its name |
 | 8.6 | Safety and design review of phase 8 | to do | |
 
