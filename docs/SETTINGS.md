@@ -67,6 +67,16 @@ These make Windows feel quicker. None has a proven FPS gain, so they sit in Cust
 - Leave Windows services at their defaults, except `DiagTrack` and the Windows Update off switch
 - If Windows blocks the script, explain why and stop before changing anything
 
+## The three tweaks that were "check first"
+
+Confirmed on December 24, 2026. No test shows that any of them helps, so all three stay in Custom, marked "Unproven".
+
+| Tweak | Confirmed | Source |
+| --- | --- | --- |
+| USB power saving off | Group `2a737441-1930-4402-8d77-b2bebba308a3`, setting `48e6b7a6-50f5-4782-a5d4-53bb8f07e226`. 0 is off, 1 is on, and Windows starts with 1. Microsoft recommends leaving it on | [Microsoft, USB selective suspend](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-selective-suspend), and the same command in [Microsoft’s Teams Rooms help](https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-rooms-and-devices/usb-selective-suspend-status-unhealthy) |
+| Network adapter tweaks | Keyword `*EEE`, 0 is off. `Reset-NetAdapterAdvancedProperty` accepts only `-DisplayName`, and works for one property | [Microsoft, power management keywords](https://learn.microsoft.com/en-us/windows-hardware/drivers/network/standardized-inf-keywords-for-power-management), [Reset-NetAdapterAdvancedProperty](https://learn.microsoft.com/en-us/powershell/module/netadapter/reset-netadapteradvancedproperty) |
+| Custom DNS | `1.1.1.1`, `1.0.0.1`, `2606:4700:4700::1111`, `2606:4700:4700::1001`. `-ResetServerAddresses` goes back to automatic | [Cloudflare, IP addresses](https://developers.cloudflare.com/1.1.1.1/ip-addresses), [Set-DnsClientServerAddress](https://learn.microsoft.com/en-us/powershell/module/dnsclient/set-dnsclientserveraddress) |
+
 ## Never touch
 
 - Defender, the firewall and Security Center

@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 12:39 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 12:45 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -20,7 +20,7 @@ Next task: 4.2 to 4.6 (engine-builder and ui-builder are working side by side)
 | 4.6 | Window, tabs, dark and light | working | |
 | 4.7 | Screenshots of every screen | to do | |
 | 4.8 | One tweak all the way through | to do | |
-| 5.1 | Confirm the three "check first" tweaks | to do | |
+| 5.1 | Confirm the three "check first" tweaks | done | All three confirmed from Microsoft and Cloudflare pages; sources in docs/SETTINGS.md |
 | 5.2 | Optimize tab | to do | |
 | 5.3 | Round trip for all tweaks | to do | |
 | 5.4 | Review, Working, Finished, no restore point | to do | |

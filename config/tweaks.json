@@ -1008,7 +1008,7 @@
       "restart": false,
       "windowsDefault": "On",
       "proof": "",
-      "methodStatus": "check first",
+      "methodStatus": "confirmed",
       "actions": [
         {
           "type": "powercfg",
@@ -1020,7 +1020,8 @@
           "defaultDC": 1
         }
       ],
-      "buildNote": "Edits one setting inside the current plan with powercfg /setacvalueindex and /setdcvalueindex on SCHEME_CURRENT, then /setactive SCHEME_CURRENT. It never switches the power plan."
+      "buildNote": "Edits one setting inside the current plan with powercfg /setacvalueindex and /setdcvalueindex on SCHEME_CURRENT, then /setactive SCHEME_CURRENT. It never switches the power plan.",
+      "methodSource": "https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-selective-suspend"
     },
     {
       "id": "network-adapter",
@@ -1035,7 +1036,7 @@
       "restart": false,
       "windowsDefault": "Adapter defaults",
       "proof": "",
-      "methodStatus": "check first",
+      "methodStatus": "confirmed",
       "actions": [
         {
           "type": "netAdapterProperty",
@@ -1044,7 +1045,8 @@
           "default": "reset"
         }
       ],
-      "buildNote": "Turns off Energy-Efficient Ethernet on physical adapters that offer it (Set-NetAdapterAdvancedProperty). Going back uses Reset-NetAdapterAdvancedProperty for that one property. The connection drops for a moment, so say so in Review. The fact-checker confirms the exact call before it ships; leave the tweak out if it cannot be confirmed."
+      "buildNote": "Turns off Energy-Efficient Ethernet on physical adapters that offer it: Set-NetAdapterAdvancedProperty -RegistryKeyword '*EEE' -RegistryValue 0. Going back uses Reset-NetAdapterAdvancedProperty, which only accepts -DisplayName, so read the display name of the *EEE property first. The connection drops for a moment, so say so in Review.",
+      "methodSource": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/standardized-inf-keywords-for-power-management"
     },
     {
       "id": "custom-dns",
@@ -1059,7 +1061,7 @@
       "restart": false,
       "windowsDefault": "Automatic",
       "proof": "",
-      "methodStatus": "check first",
+      "methodStatus": "confirmed",
       "actions": [
         {
           "type": "dns",
@@ -1074,7 +1076,8 @@
           "default": "reset"
         }
       ],
-      "buildNote": "Cloudflare DNS on physical adapters that are up, with Set-DnsClientServerAddress. Going back uses -ResetServerAddresses. Name the provider in Review."
+      "buildNote": "Cloudflare DNS on physical adapters that are up, with Set-DnsClientServerAddress. Going back uses -ResetServerAddresses. Name the provider in Review.",
+      "methodSource": "https://developers.cloudflare.com/1.1.1.1/ip-addresses"
     }
   ]
 }
