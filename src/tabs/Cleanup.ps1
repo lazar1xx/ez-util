@@ -11,7 +11,7 @@ function New-EuCleanCard([string]$Title, [string]$Text, $Items) {
     $list = New-EuStack -Children @($name, $desc)
     $first = $true
     foreach ($i in @($Items)) {
-        $words = New-EuStack -Children @((New-EuText $i.name -Line 20 -Weight Medium), (New-EuText $i.note -Size 14 -Line 20 -Color sub))
+        $words = New-EuStack -Children @((New-EuText $i.name -Line 20 -Weight SemiBold), (New-EuText $i.note -Size 14 -Line 20 -Color sub))
         $c = New-EuCheck -Content $words -Style EuCheckCard -Checked $global:EuUi.Clean[$i.id] -Do clean -Arg $i.id -Name $i.name
         $c.MinHeight = 64
         $c.Padding = '0,8'
@@ -24,7 +24,7 @@ function New-EuCleanCard([string]$Title, [string]$Text, $Items) {
 # A line with a title, a quiet note and one button.
 function New-EuActionRow {
     param([string]$Title, [string]$Note, $Button, [double]$MinHeight, [string]$NoteColor = 'sub', [double]$NoteLine = 20)
-    $words = New-EuStack -Children @((New-EuText $Title -Line 20 -Weight Medium), (New-EuText $Note -Size 14 -Line $NoteLine -Color $NoteColor))
+    $words = New-EuStack -Children @((New-EuText $Title -Line 20 -Weight SemiBold), (New-EuText $Note -Size 14 -Line $NoteLine -Color $NoteColor))
     $words.VerticalAlignment = 'Center'
     $words.Margin = '0,6,14,6'
     $g = New-EuGrid -Columns '*', 'Auto'

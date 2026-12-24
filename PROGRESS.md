@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 13:21 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 13:33 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Next task: 4.8 (ui-builder), 5.5 to 5.10 and 6.2, 6.3 (windows-specialist), 5.3 (lead)
+Next task: read the slow test results, then finish phase 7
 
 ## Tasks
 
@@ -19,23 +19,23 @@ Next task: 4.8 (ui-builder), 5.5 to 5.10 and 6.2, 6.3 (windows-specialist), 5.3 
 | 4.5 | Background job and progress | done | Tests with fake slow jobs on both machines |
 | 4.6 | Window, tabs, dark and light | done | Pictures from both machines compared with the mockup |
 | 4.7 | Screenshots of every screen | done | 40 pictures in `/tmp/ci/server/screens` and `/tmp/ci/win11/screens` |
-| 4.8 | One tweak all the way through | working |  |
+| 4.8 | One tweak all the way through | done | The real window is clicked through on both machines: one tweak on and back, with a real restore point on `win11` |
 | 5.1 | Confirm the three "check first" tweaks | done | All three confirmed from Microsoft and Cloudflare pages; sources in docs/SETTINGS.md |
-| 5.2 | Optimize tab | working |  |
-| 5.3 | Round trip for all tweaks | working |  |
+| 5.2 | Optimize tab | done | Pictures of every mode on both machines compared with the mockup |
+| 5.3 | Round trip for all tweaks | done | 21 of 22 tweaks go on and back on both machines. The network adapter tweak is not possible here: no test machine has such an adapter |
 | 5.4 | Review, Working, Finished, no restore point | working |  |
-| 5.5 | Debloat tab and app removal | working |  |
-| 5.6 | Edge removal | working |  |
+| 5.5 | Debloat tab and app removal | done | Clipchamp and Solitaire removed for real on `win11`, also for new accounts |
+| 5.6 | Edge removal | done | Edge removed and put back for real on both machines. WebView2 and the Edge profile stay |
 | 5.7 | OneDrive removal | working |  |
 | 5.8 | Copilot removal | working |  |
-| 5.9 | Windows Update off and on | working |  |
+| 5.9 | Windows Update off and on | done | Off and on again on both machines, also from Fix-it |
 | 5.10 | Cleanup tab | working |  |
-| 6.1 | Start tab | working |  |
+| 6.1 | Start tab | done | Text checked word for word against the data on both machines |
 | 6.2 | Apps tab and installs | working |  |
 | 6.3 | Fix-it tab | working |  |
 | 6.4 | Myths and Guides | working |  |
-| 6.5 | Follow the Windows theme | working |  |
-| 6.6 | Motion | working |  |
+| 6.5 | Follow the Windows theme | done | Colors change with the theme on both machines |
+| 6.6 | Motion | done | No motion on `server`, where Windows animations are off |
 | 6.7 | Keyboard, screen readers, scaling | working |  |
 | 6.8 | Nothing left behind | to do | |
 | 7.1 | README | to do | |

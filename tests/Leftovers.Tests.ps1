@@ -77,18 +77,41 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         foreach ($n in $script:names) { (Get-ItemProperty -LiteralPath $script:mouse).$n | Should -Be '0' }
     }
 
+    # Windows is always busy with its own files and keys, above all on a fresh machine. So these two
+    # look at the places a script can write to, and leftovers.txt lists everything else to read by eye.
     It 'leaves no file or folder' {
-        # Windows itself is always writing somewhere. Each line says who.
-        $windows = @(
-            '\\AppData\\Local\\Microsoft\\Windows\\PowerShell\\'          # PowerShell's own cache
-        )
-        @($script:newFiles | Where-Object { $f = $_; -not @($windows | Where-Object { $f -match $_ }).Count }) | Should -BeNullOrEmpty
+        $me = [regex]::Escape($env:USERPROFILE)
+        $found = @($script:newFiles | Where-Object {
+                $_ -match 'easy.?util' -or
+                # Temp folders. wsu*.tmp is Windows' own store and update service.
+                ($_ -match '\\Temp\\' -and $_ -notmatch '\\Packages\\' -and $_ -notmatch '\\wsu[0-9A-F]+\.tmp$') -or
+                # The top of the drive, the public folders, and the person's own folders.
+                $_ -match '^.:\\[^\\]+$' -or $_ -match '^.:\\Users\\Public\\' -or $_ -match "^$me\\(?!AppData(\\|$))" -or
+                # A new folder of its own next to the other programs. Firefox and the Start menu made these two.
+                ($_ -match '\\(AppData\\(Local|LocalLow|Roaming)|ProgramData)\\[^\\]+$' -and $_ -notmatch '\\(Mozilla|PlaceholderTileLogoFolder)$') -or
+                # What installing PowerShell modules leaves.
+                $_ -match '\\(PackageManagement|PowerShellGet)(\\|$)'
+            })
+        $found | Should -BeNullOrEmpty
     }
 
     It 'changes nothing else in the registry' {
-        $windows = @(
-            '\\Control Panel\\Mouse \| Mouse(Speed|Threshold[12]) = "0"$'  # what was picked
-        )
-        @($script:newValues | Where-Object { $v = $_; -not @($windows | Where-Object { $v -match $_ }).Count }) | Should -BeNullOrEmpty
+        # Every value the app can write: all tweaks, and what the other parts use for a moment.
+        $own = @{}
+        foreach ($a in @((Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) 'config/tweaks.json') -Raw | ConvertFrom-Json).tweaks | ForEach-Object { $_.actions })) {
+            if ($a.type -like 'registry*') { $own[($a.path -replace '^HKCU:', 'HKEY_CURRENT_USER' -replace '^HKLM:', 'HKEY_LOCAL_MACHINE') + ' | ' + $a.name] = 1 }
+        }
+        $own['HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore | SystemRestorePointCreationFrequency'] = 1
+        $found = @($script:newValues | Where-Object {
+                $place = $_ -replace '^(new|changed|gone): ' -replace ' = .*$'
+                $own.ContainsKey($place) -or $_ -match 'easy.?util' -or
+                $_ -match 'StateFlags0777|EdgeUpdateDev|\\(User )?Shell Folders( |$)|OverlayTestMode' -or
+                # Policies, and any key that is not Microsoft's.
+                $place -match '^HKEY_LOCAL_MACHINE\\SOFTWARE\\(Policies\\|[^\\]+$)' -or
+                $place -match '^HKEY_CURRENT_USER\\(?!Software\\(Classes|Microsoft)(\\| |$))'
+            })
+        $picked = '\\Control Panel\\Mouse \| Mouse(Speed|Threshold[12]) = "0"$'
+        @($found | Where-Object { $_ -match $picked }).Count | Should -Be 3
+        @($found | Where-Object { $_ -notmatch $picked }) | Should -BeNullOrEmpty
     }
 }

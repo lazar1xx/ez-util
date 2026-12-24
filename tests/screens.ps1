@@ -216,7 +216,7 @@ try {
             (New-Row 'Game Mode' done setting),
             (New-Row 'Delay big updates' skipped setting 'This needs Windows Pro.'),
             (New-Row 'Clipchamp' done app),
-            (New-Row 'Edge' failed app 'Chrome did not open, so Edge was kept.')
+            (New-Row 'Edge was left alone' failed app 'Chrome could not be installed, so Edge stays. Nothing was removed.')
         ) $true
         $global:EuUi.Run = @{ Kind = 'apply'; Settings = 2; Undo = $false; Shown = 100.0 }
         Set-EuView -View done -Tab Optimize

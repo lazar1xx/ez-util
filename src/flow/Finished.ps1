@@ -1,7 +1,7 @@
 # Finished: one line for each outcome. Nothing that failed or was skipped is hidden.
 
-function New-EuOutcome([string]$Title, [string]$Text, [bool]$Bad = $false) {
-    @{ Title = (ConvertTo-EuText $Title); Text = (ConvertTo-EuText $Text); Bad = $Bad }
+function New-EuOutcome([string]$Title, [string]$Text, [string]$Mark = 'Done') {
+    @{ Title = (ConvertTo-EuText $Title); Text = (ConvertTo-EuText $Text); Mark = $Mark; Bad = $Mark -eq 'Triangle' }
 }
 
 function Get-EuOutcomes {
@@ -26,14 +26,14 @@ function Get-EuOutcomes {
             $apps = @($done | Where-Object { $_.Group -eq 'app' }).Count
             if ($apps) { $rows += New-EuOutcome ((Get-EuCountText $apps 'app') + ' cleared') "Any you didn't have were skipped." }
             elseif (@($results | Where-Object { $_.Group -eq 'app' -and $_.Status -eq 'skipped' }).Count) {
-                $rows += New-EuOutcome 'No apps to remove' 'The ones you picked are not on this PC.'
+                $rows += New-EuOutcome 'No apps to remove' 'The ones you picked are not on this PC.' Skipped
             }
             # A change that worked but has something to tell, such as where the files are now.
             foreach ($r in @($done | Where-Object { $_.Detail -and @('setting', 'app') -contains $_.Group })) {
                 $rows += New-EuOutcome $r.Name ([string]$r.Detail)
             }
             foreach ($r in @($results | Where-Object { $_.Status -eq 'skipped' -and $_.Detail -notmatch 'not on this PC\.$' })) {
-                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail)
+                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail) Skipped
             }
         }
         'clean' {
@@ -41,26 +41,28 @@ function Get-EuOutcomes {
             $ok = @($all | Where-Object { $_.Status -eq 'done' }).Count
             if ($ok) { $rows += New-EuOutcome 'Cleaned up' "$ok of $($all.Count) finished. Files in use were skipped." }
             foreach ($r in @($all | Where-Object { $_.Status -eq 'skipped' })) {
-                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail)
+                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail) Skipped
             }
         }
         'install' {
             $names = @($done | Where-Object { $_.Group -eq 'install' } | ForEach-Object { $_.Name })
             if ($names.Count) { $rows += New-EuOutcome ((Get-EuCountText $names.Count 'app') + ' installed') ($names -join ', ') }
             foreach ($r in @($results | Where-Object { $_.Status -eq 'skipped' })) {
-                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail)
+                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail) Skipped
             }
         }
         default {
             foreach ($r in @($results | Where-Object { $_.Group -ne 'restore' -and $_.Status -ne 'failed' })) {
                 $text = 'This finished without errors.'
                 if ($r.Detail) { $text = [string]$r.Detail }
-                $rows += New-EuOutcome $r.Name $text
+                $mark = 'Done'
+                if ($r.Status -eq 'skipped') { $mark = 'Skipped' }
+                $rows += New-EuOutcome $r.Name $text $mark
             }
         }
     }
     foreach ($r in @($results | Where-Object { $_.Status -eq 'failed' })) {
-        $rows += New-EuOutcome $r.Name ([string]$r.Detail) $true
+        $rows += New-EuOutcome $r.Name ([string]$r.Detail) Triangle
     }
     $rows
 }
@@ -80,10 +82,8 @@ function New-EuDonePage {
     )
     $list = New-EuStack
     foreach ($r in $rows) {
-        $data = Get-EuIconData 'Done'
-        $color = 'ic'
-        if ($r.Bad) { $data = Get-EuIconData 'Triangle'; $color = 'warn' }
-        $icon = New-EuIcon $data 22 $color -Thickness 2.2
+        $color = @{ Done = 'ic'; Skipped = 'sub'; Triangle = 'warn' }[$r.Mark]
+        $icon = New-EuIcon (Get-EuIconData $r.Mark) 22 $color -Thickness 2.2
         $icon.VerticalAlignment = 'Top'
         $words = New-EuStack -Gap 2 -Children @(
             (New-EuText $r.Title -Size 16 -Line 22 -Weight SemiBold),

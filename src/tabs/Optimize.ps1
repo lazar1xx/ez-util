@@ -51,7 +51,7 @@ function New-EuTweakRow($Tweak) {
     if ($undo) { $title = $Tweak.name }
 
     $top = New-EuGrid -Columns '*', 'Auto'
-    Add-EuCell $top (New-EuText $title -Line 20 -Weight Medium) 0
+    Add-EuCell $top (New-EuText $title -Line 20 -Weight SemiBold) 0
     if ($Tweak.label -and -not $undo) {
         $color = 'sub'
         if ($Tweak.label -eq 'Warning') { $color = 'warn' }

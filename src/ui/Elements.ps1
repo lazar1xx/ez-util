@@ -25,7 +25,6 @@ function New-EuText {
     if ($Head) {
         $t.FontFamily = New-Object Windows.Media.FontFamily 'Segoe UI Variable Display, Segoe UI'
         $t.FontWeight = 'SemiBold'
-        [Windows.Media.TextOptions]::SetTextFormattingMode($t, 'Ideal')
     }
     if ($Weight) { $t.FontWeight = $Weight }
     # SemiBold needs the family that has a real semibold face.
@@ -161,6 +160,7 @@ function Get-EuIconData([string]$Name) {
         'Guides' { 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' }
         'Triangle' { 'M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.5v0.01' }
         'Done' { 'M5 12.5l4.5 4.5L19 7' }
+        'Skipped' { 'M6 12h12' }
     }
 }
 

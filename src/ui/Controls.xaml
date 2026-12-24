@@ -65,7 +65,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -110,7 +111,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -155,7 +157,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -200,7 +203,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -277,7 +281,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -317,7 +322,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -366,7 +372,8 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -409,7 +416,8 @@
     <Style x:Key="EuLink" TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource ic}"/>
         <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -448,7 +456,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid Width="20" Height="20" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                    <Border x:Name="box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
+                                    <Border x:Name="box" UseLayoutRounding="False" SnapsToDevicePixels="False" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
                                     <Path x:Name="tick" Data="M6,10.2 L8.7,12.9 L14,7.6" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="Transparent"/>
                                 </Grid>
                                 <ContentPresenter Grid.Column="2" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -493,7 +501,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Grid Width="20" Height="20" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                                    <Border x:Name="box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
+                                    <Border x:Name="box" UseLayoutRounding="False" SnapsToDevicePixels="False" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
                                     <Path x:Name="tick" Data="M6,10.2 L8.7,12.9 L14,7.6" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="Transparent"/>
                                 </Grid>
                                 <ContentPresenter Grid.Column="2" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -532,7 +540,7 @@
                             <Grid>
                                 <ContentPresenter/>
                                 <Grid Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <Border x:Name="box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
+                                    <Border x:Name="box" UseLayoutRounding="False" SnapsToDevicePixels="False" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
                                     <Path x:Name="tick" Data="M6,10.2 L8.7,12.9 L14,7.6" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="Transparent"/>
                                 </Grid>
                             </Grid>
@@ -578,7 +586,7 @@
                             <Grid>
                                 <ContentPresenter/>
                                 <Grid Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                    <Border x:Name="box" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
+                                    <Border x:Name="box" UseLayoutRounding="False" SnapsToDevicePixels="False" Width="20" Height="20" CornerRadius="6" BorderThickness="1.5" BorderBrush="{DynamicResource ckline}" Background="Transparent"/>
                                     <Path x:Name="tick" Data="M6,10.2 L8.7,12.9 L14,7.6" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stroke="Transparent"/>
                                 </Grid>
                             </Grid>
@@ -625,6 +633,7 @@
     <Style TargetType="ScrollBar">
         <Setter Property="Width" Value="8"/>
         <Setter Property="MinWidth" Value="8"/>
+        <Setter Property="Margin" Value="12,0,0,0"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <Setter.Value>

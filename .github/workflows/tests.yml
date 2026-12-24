@@ -19,7 +19,8 @@ jobs:
           - { os: windows-latest, name: server }
           - { os: windows-11-arm, name: win11 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # A commit with [slow] in its message also runs the slow repairs and removals.
+    timeout-minutes: ${{ contains(github.event.head_commit.message, '[slow]') && 100 || 30 }}
     steps:
       - uses: actions/checkout@v7
       - name: Run every check in Windows PowerShell 5.1

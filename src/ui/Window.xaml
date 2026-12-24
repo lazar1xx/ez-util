@@ -7,7 +7,7 @@
     </WindowChrome.WindowChrome>
     <Grid x:Name="Root" Background="{DynamicResource bg}" UseLayoutRounding="True" SnapsToDevicePixels="True"
           TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" TextElement.FontSize="15"
-          TextElement.Foreground="{DynamicResource tx}" TextOptions.TextFormattingMode="Display">
+          TextElement.Foreground="{DynamicResource tx}" TextOptions.TextFormattingMode="Ideal">
         <AdornerDecorator>
           <Grid>
             <Grid x:Name="Main">
