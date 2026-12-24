@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 20:10 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-24 20:42 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Next task: read the last slow test results, last design review, morning report
+Next task: none for the team. The owner reads `docs/MORNING.md`
 
 ## Tasks
 
@@ -28,27 +28,27 @@ Next task: read the last slow test results, last design review, morning report
 | 5.6 | Edge removal | done | Edge removed and put back for real on `win11`. WebView2 and the Edge profile stay. Not run on `server` |
 | 5.7 | OneDrive removal | done | Installed and removed for real on `win11`, with Documents inside it. Not tested: a signed-in account, no test machine has one |
 | 5.8 | Copilot removal | done | Installed from the Store and removed for real on `win11` |
-| 5.9 | Windows Update off and on | done | Off and on again on both machines. Automatic updates stay off, but another program can switch two services back on. The app says so |
-| 5.10 | Cleanup tab | done | Test files in temp, error report and crash folders go. Files in use and Downloads stay. Old update files cleared for real on both machines |
-| 6.1 | Start tab | done | Text checked word for word against the data on both machines |
+| 5.9 | Windows Update off and on | done | Off and on again on both machines. The update policy, scheduler and tasks stay off, but another program can switch two services back on. The app says so |
+| 5.10 | Cleanup tab | done | Temp files, Recycle Bin, error reports and old update files are cleared for real. Files in use, new files and Downloads stay |
+| 6.1 | Start tab | done | Text checked word for word against the data on both machines. Not tested: clicking the buttons that open Windows pages |
 | 6.2 | Apps tab and installs | done | WinGet knows all eight apps, and 7-Zip installs for real, on both machines |
 | 6.3 | Fix-it tab | done | Every repair and "put back" button ran for real. "Restore points" opens Windows' own window and was not clicked |
 | 6.4 | Myths and Guides | done | Every link was opened. One was dead and has a new source. Intel and TechPowerUp block robots, so those two need a look by a person |
 | 6.5 | Follow the Windows theme | done | Colors change with the theme on both machines |
-| 6.6 | Motion | done | No motion on `server`, where Windows animations are off |
-| 6.7 | Keyboard, screen readers, scaling | done | Tab and Space alone go through the whole flow on both machines. Nothing is cut off at 125%, 150% or on a small laptop |
+| 6.6 | Motion | done | No motion on `server`, where Windows animations are off. Not tested: how the motion looks, since pictures stand still |
+| 6.7 | Keyboard, screen readers, scaling | done | With only Tab and Space you can pick, review and apply on both machines. Nothing is cut off at 125%, 150% or on a small laptop |
 | 6.8 | Nothing left behind | done | The app was used from start to finish on both machines. Only the picked setting was left |
 | 7.1 | README | done | Written, with pictures from `win11`. The start command works only after the owner makes the release |
 | 7.2 | License and credits | done | Icons from Feather and Lucide and the heading font are credited. The one file people get now ends with the license texts |
 | 7.3 | Full safety review | done | One "Stop" and seven smaller points, all fixed. The reviewer checked again: no "Stop" left |
-| 7.4 | Full design review | working | All screens match the mockup. One large point (Review on small screens) is fixed, waiting for new pictures |
+| 7.4 | Full design review | done | All screens match the mockup. One large point, Review on small screens, was fixed and checked in new pictures |
 | 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
-| 7.6 | Morning report and draft pull request | to do | |
+| 7.6 | Morning report and draft pull request | done | `docs/MORNING.md`, and draft pull request 1 |
 
 ## Parked
 
-Nothing yet. For each parked task: what was tried, what the error said, and what would unblock it.
+None.
 
 ## Refused by a rule
 
-Nothing yet. For each one: what was refused, what it was for, and what the owner can do.
+None.

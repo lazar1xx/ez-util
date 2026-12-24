@@ -106,9 +106,10 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
                 $place = $_ -replace '^(new|changed|gone): ' -replace ' = .*$'
                 $own.ContainsKey($place) -or $_ -match 'easy.?util' -or
                 $_ -match 'StateFlags0777|EdgeUpdateDev|\\(User )?Shell Folders( |$)|OverlayTestMode' -or
-                # Policies, and any key that is not Microsoft's.
+                # Policies, and any key that is not Microsoft's. Firefox is on the test machine, and its own
+                # scheduled task can write its key at any moment.
                 $place -match '^HKEY_LOCAL_MACHINE\\SOFTWARE\\(Policies\\|[^\\]+$)' -or
-                $place -match '^HKEY_CURRENT_USER\\(?!Software\\(Classes|Microsoft)(\\| |$))'
+                $place -match '^HKEY_CURRENT_USER\\(?!Software\\(Classes|Microsoft|Mozilla)(\\| |$))'
             })
         $picked = '\\Control Panel\\Mouse \| Mouse(Speed|Threshold[12]) = "0"$'
         @($found | Where-Object { $_ -match $picked }).Count | Should -Be 3

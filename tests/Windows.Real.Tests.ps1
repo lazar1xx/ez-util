@@ -142,6 +142,43 @@ Describe 'Clearing a fake temp folder' -Skip:(-not $onTestMachine) {
     }
 }
 
+Describe 'Quick clean for real' -Skip:(-not $onTestMachine) {
+    BeforeEach { Initialize-Eu; $global:Eu.Restore = 'declined' }
+
+    It 'clears old temp files, and leaves new ones and files in use' {
+        $folders = "$env:LOCALAPPDATA\Temp\easyutiltest-quick", "$env:SystemRoot\Temp\easyutiltest-quick"
+        foreach ($folder in $folders) {
+            foreach ($name in 'old.txt', 'held.txt') {
+                New-TestFile "$folder\$name" $name
+                $file = Get-Item -LiteralPath "$folder\$name"
+                $file.CreationTime = $file.LastWriteTime = (Get-Date).AddDays(-2)
+            }
+            New-TestFile "$folder\new.txt" 'new'
+        }
+        $locks = foreach ($folder in $folders) { [IO.File]::Open("$folder\held.txt", 'Open', 'Read', 'None') }
+        try { $result = Invoke-EuCleanup -Id 'temp-files' }
+        finally { foreach ($lock in $locks) { $lock.Close() } }
+        $result.Status | Should -Be 'done' -Because $result.Detail
+        foreach ($folder in $folders) {
+            Test-Path -LiteralPath "$folder\old.txt" | Should -BeFalse -Because $folder
+            Test-Path -LiteralPath "$folder\held.txt" | Should -BeTrue -Because $folder
+            Test-Path -LiteralPath "$folder\new.txt" | Should -BeTrue -Because $folder
+            Remove-Item -LiteralPath $folder -Recurse -Force
+        }
+    }
+
+    It 'empties the Recycle Bin, and says so when it is already empty' {
+        Add-Type -AssemblyName Microsoft.VisualBasic
+        $file = Join-Path $env:USERPROFILE 'easyutiltest-bin.txt'
+        New-TestFile $file 'x'
+        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($file, 'OnlyErrorDialogs', 'SendToRecycleBin')
+        Get-EuRecycleCount | Should -BeGreaterThan 0
+        (Invoke-EuCleanup -Id 'recycle-bin').Status | Should -Be 'done'
+        Get-EuRecycleCount | Should -Be 0
+        (Invoke-EuCleanup -Id 'recycle-bin').Status | Should -Be 'skipped'
+    }
+}
+
 Describe 'Leftover system files for real' -Skip:(-not $onTestMachine) {
     It 'clears error reports and crash files, and nothing next to them' {
         Initialize-Eu
