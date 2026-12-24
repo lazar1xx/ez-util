@@ -1,0 +1,152 @@
+# The parts in src/windows on a real Windows test machine. Runs only on GitHub's machines.
+
+BeforeDiscovery {
+    $onTestMachine = $env:GITHUB_ACTIONS -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT'
+    $onWindows11 = $false
+    if ($onTestMachine) {
+        $system = Get-CimInstance -ClassName Win32_OperatingSystem
+        $onWindows11 = $system.ProductType -eq 1 -and [int]$system.BuildNumber -ge 22000
+    }
+}
+
+BeforeAll {
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/easy-util.lib.ps1')
+    function New-TestFile([string]$Path, [string]$Text) {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $Path) -Force | Out-Null
+        [IO.File]::WriteAllText($Path, $Text)
+    }
+}
+
+AfterAll {
+    Remove-Variable Eu -Scope Global -ErrorAction SilentlyContinue
+}
+
+Describe 'Removing apps for real' -Skip:(-not $onWindows11) {
+    BeforeAll {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+    }
+
+    It 'removes <app> and new accounts do not get it' -ForEach @(
+        @{ app = 'Clipchamp'; package = 'Clipchamp.Clipchamp' }, @{ app = 'Solitaire'; package = 'Microsoft.MicrosoftSolitaireCollection' }) {
+        $result = @(Remove-EuApp -Name $app)
+        $result.Count | Should -Be 1
+        $result[0].Status | Should -BeIn 'done', 'skipped' -Because $result[0].Detail
+        @(Get-AppxPackage -AllUsers -Name $package | Where-Object { Test-EuStillInstalled $_ }).Count | Should -Be 0
+        @(Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq $package }).Count | Should -Be 0
+    }
+
+    It 'skips an app that is not there' {
+        (Remove-EuApp -Name 'Netflix').Status | Should -Be 'skipped'
+    }
+}
+
+Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
+    BeforeAll {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $root = 'HKCU:\Software\EasyUtilTest'
+        $explorer = "$root\Software\Microsoft\Windows\CurrentVersion\Explorer"
+        $base = Join-Path $env:LOCALAPPDATA 'Temp\easyutiltest-onedrive'
+    }
+    BeforeEach {
+        New-Item -Path "$explorer\User Shell Folders" -Force | Out-Null
+        New-Item -Path "$explorer\Shell Folders" -Force | Out-Null
+        foreach ($pair in @(@('Desktop', 'Desktop'), @('Personal', 'Documents'), @('My Pictures', 'Pictures'))) {
+            New-TestFile "$base\OneDrive\$($pair[1])\file.txt" $pair[1]
+            New-ItemProperty -LiteralPath "$explorer\User Shell Folders" -Name $pair[0] -Value "$base\OneDrive\$($pair[1])" -PropertyType ExpandString -Force | Out-Null
+        }
+    }
+    AfterEach {
+        Remove-Item -LiteralPath $base -Recurse -Force
+        Remove-Item -LiteralPath $root -Recurse -Force
+    }
+
+    It 'copies the files and points the folders home' {
+        (Copy-EuOneDriveFile -Root $root -ProfilePath $base).Status | Should -Be 'ok'
+        foreach ($leaf in 'Desktop', 'Documents', 'Pictures') {
+            Get-Content "$base\$leaf\file.txt" | Should -Be $leaf
+            Test-Path "$base\OneDrive\$leaf\file.txt" | Should -BeTrue
+        }
+        $value = Get-EuRegistryValue -Path "$explorer\User Shell Folders" -Name 'Personal'
+        $value.Value | Should -Be '%USERPROFILE%\Documents'
+        $value.ValueKind | Should -Be 'ExpandString'
+        (Get-EuRegistryValue -Path "$explorer\Shell Folders" -Name 'My Pictures').Value | Should -Be "$base\Pictures"
+    }
+
+    It 'leaves the folders as they were when a file is locked' {
+        $lock = [IO.File]::Open("$base\OneDrive\Documents\file.txt", 'Open', 'Read', 'None')
+        try { $result = Copy-EuOneDriveFile -Root $root -ProfilePath $base }
+        finally { $lock.Close() }
+        $result.Status | Should -Be 'failed'
+        (Get-EuRegistryValue -Path "$explorer\User Shell Folders" -Name 'Desktop').Value | Should -Be "$base\OneDrive\Desktop"
+    }
+
+    It 'does not count a OneDrive setting that holds the whole profile' {
+        New-Item -Path "$root\Environment" -Force | Out-Null
+        New-ItemProperty -LiteralPath "$root\Environment" -Name 'OneDrive' -Value $base -Force | Out-Null
+        @(Get-EuOneDriveFolder -Root $root -ProfilePath $base) | Should -Be "$base\OneDrive"
+    }
+
+    It 'copies nothing when a file is only online' {
+        [IO.File]::SetAttributes("$base\OneDrive\Pictures\file.txt", [IO.FileAttributes]::Offline)
+        (Copy-EuOneDriveFile -Root $root -ProfilePath $base).Status | Should -Be 'online'
+        Test-Path "$base\Documents\file.txt" | Should -BeFalse
+    }
+
+    It 'blocks deleting and takes the block off again' {
+        Mock Get-EuOneDriveExe { }
+        Mock Invoke-EuTool { Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeTrue }
+        Invoke-EuOneDriveUninstall -Uninstaller ([pscustomobject]@{ File = 'none'; Arguments = @() }) -Folders "$base\OneDrive"
+        Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeFalse
+    }
+}
+
+Describe 'Clearing a fake temp folder' -Skip:(-not $onTestMachine) {
+    It 'leaves locked files, junction targets and Downloads' {
+        Initialize-Eu
+        $base = Join-Path $env:LOCALAPPDATA 'Temp\easyutiltest-temp'
+        New-TestFile "$base\Temp\old.txt" 'old'
+        New-TestFile "$base\Temp\held.txt" 'held'
+        New-TestFile "$base\Downloads\keep.txt" 'keep'
+        New-Item -ItemType Junction -Path "$base\Temp\jump" -Value "$base\Downloads" | Out-Null
+        $lock = [IO.File]::Open("$base\Temp\held.txt", 'Open', 'Read', 'None')
+        try { $null = Clear-EuFolder -Path "$base\Temp" }
+        finally { $lock.Close() }
+        Test-Path "$base\Temp\old.txt" | Should -BeFalse
+        Test-Path "$base\Temp\held.txt" | Should -BeTrue
+        Test-Path "$base\Downloads\keep.txt" | Should -BeTrue
+        [IO.Directory]::Delete("$base\Temp\jump")
+        Remove-Item -LiteralPath $base -Recurse -Force
+    }
+}
+
+Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+    }
+
+    It 'installs a small app through WinGet' {
+        $result = Install-EuApp -Name '7-Zip' -Id '7zip.7zip'
+        $result.Status | Should -BeIn 'done', 'skipped' -Because $result.Detail
+        (Install-EuApp -Name '7-Zip' -Id '7zip.7zip').Status | Should -Be 'skipped'
+    }
+
+    It 'turns the flicker fix on, and can take it off' {
+        $path = 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm'
+        $before = Get-EuRegistryValue -Path $path -Name 'OverlayTestMode'
+        (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'done'
+        (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Value | Should -Be 5
+        if ($before.Exists) { Set-EuRegistryValue -Path $path -Name 'OverlayTestMode' -Value $before.Value }
+        else { Remove-EuRegistryValue -Path $path -Name 'OverlayTestMode' }
+        (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Exists | Should -Be $before.Exists
+    }
+
+    It 'turns Windows Update back on' {
+        $null = Invoke-EuTweak -Id 'windows-update' -Way Apply
+        $result = Invoke-EuRepair -Id 'update-on'
+        $result.Status | Should -Be 'done' -Because $result.Detail
+        @(Test-EuTweak -Id 'windows-update' -Way Default).Count | Should -Be 0
+    }
+}

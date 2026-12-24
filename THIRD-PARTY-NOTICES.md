@@ -1,6 +1,6 @@
 # Third-party notices
 
-No code from other projects is included yet. One font is: the letter shapes of Space Grotesk, used for headings. WinUtil and Win11Debloat were read to check our methods. If any of their code is reused, list the file here and keep the matching notice below.
+No code from other projects is included yet. One font is: the letter shapes of Space Grotesk, used for headings. WinUtil and Win11Debloat were read to check our methods, including how Edge's own uninstaller is unlocked (`src/windows/Edge.ps1`). The code is our own. If any of their code is reused, list the file here and keep the matching notice below.
 
 | Our file | Taken from | What was reused |
 | --- | --- | --- |
