@@ -81,7 +81,7 @@ function Invoke-EuTweak {
     }
     elseif (-not $worked) {
         $status = 'skipped'
-        if (-not $detail) { $detail = 'This PC does not have what this setting changes.' }
+        if (-not $detail) { $detail = 'There was nothing to change on this PC.' }
     }
     New-EuResult -Name $tweak.name -Status $status -Detail $detail -Group setting -Restart:([bool]$tweak.restart) -Id $Id
 }

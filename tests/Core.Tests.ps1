@@ -21,6 +21,9 @@ BeforeAll {
         'Enable-ScheduledTask'             = 'param($TaskName, $TaskPath)'
         'Get-NetAdapter'                   = 'param([switch]$Physical)'
         'Get-NetAdapterAdvancedProperty'   = 'param($Name, $RegistryKeyword)'
+        'Get-NetIPInterface'               = 'param($InterfaceIndex, $AddressFamily)'
+        'Get-DnsClientServerAddress'       = 'param($InterfaceIndex, $AddressFamily)'
+        'Set-DnsClientServerAddress'       = 'param($InterfaceIndex, $ServerAddresses, [switch]$ResetServerAddresses)'
         'Set-NetAdapterAdvancedProperty'   = 'param($Name, $RegistryKeyword, $RegistryValue)'
         'Reset-NetAdapterAdvancedProperty' = 'param($Name, $DisplayName)'
     }
@@ -123,6 +126,12 @@ Describe 'The signed-in user' {
         Resolve-EuPath 'HKCU:\Software\X' | Should -Be 'Registry::HKEY_USERS\S-person\Software\X'
         (Get-EuUser).LocalAppData | Should -Be 'C:\Users\person\AppData\Local'
         (Get-EuUser).Same | Should -BeFalse
+    }
+
+    It 'stops when Windows cannot say whose desktop it is' {
+        Mock Get-EuCurrentSid { 'S-admin' }
+        Mock Get-EuExplorerSid { throw 'broken' }
+        { Resolve-EuPath 'HKCU:\Software\X' } | Should -Throw '*Restart the PC*'
     }
 
     It 'uses the current account when the desktop is not running' {
@@ -290,6 +299,29 @@ Describe 'Power and network' {
         Mock Invoke-EuNative { }
         (Invoke-EuTweak -Id 'usb-power-saving').Status | Should -Be 'done'
         Should -Invoke Invoke-EuNative -ParameterFilter { $Arguments -contains 'SCHEME_CURRENT' } -Times 3 -Exactly
+    }
+
+    It 'leaves DNS alone on a connection with a typed-in address' {
+        Mock Get-NetAdapter {
+            foreach ($i in 1, 2) { New-Object psobject -Property @{ Name = "Net $i"; Status = 'Up'; InterfaceIndex = $i; InterfaceGuid = "$i" } }
+        }
+        Mock Get-DnsClientServerAddress { }
+        Mock Set-DnsClientServerAddress { }
+        Mock Get-NetIPInterface { New-Object psobject -Property @{ Dhcp = @{ 1 = 'Enabled'; 2 = 'Disabled' }[[int]$InterfaceIndex] } }
+        foreach ($way in 'Apply', 'Default') {
+            $result = Invoke-EuTweak -Id 'custom-dns' -Way $way
+            $result.Status | Should -Be 'done'
+            $result.Detail | Should -BeLike '*left alone: Net 2.'
+        }
+        Should -Invoke Set-DnsClientServerAddress -ParameterFilter { $InterfaceIndex -eq 1 } -Times 2 -Exactly
+        Should -Invoke Set-DnsClientServerAddress -ParameterFilter { $InterfaceIndex -eq 2 } -Times 0 -Exactly
+    }
+
+    It 'does not turn Memory Integrity on where it never was' {
+        Mock Get-EuRegistryValue { New-Object psobject -Property @{ Exists = $false; Value = $null; ValueKind = $null } }
+        Mock Set-EuRegistryValue { throw 'changed' }
+        (Invoke-EuTweak -Id 'memory-integrity' -Way Default).Status | Should -Be 'skipped'
+        @(Test-EuTweak -Id 'memory-integrity' -Way Default) | Should -BeNullOrEmpty
     }
 
     It 'skips the network tweaks when there is no adapter' {

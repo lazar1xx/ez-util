@@ -6,8 +6,8 @@ function Get-EuWinget {
     if ($global:Eu.Preview) { return 'winget.exe' }
     $command = @(Get-Command -Name 'winget.exe' -CommandType Application -ErrorAction SilentlyContinue)
     if ($command.Count) { return $command[0].Source }
-    $places = @((Get-EuUser).LocalAppData, $env:LOCALAPPDATA) | Select-Object -Unique
-    $aliases = @($places | Where-Object { $_ } | ForEach-Object { "$_\Microsoft\WindowsApps\winget.exe" })
+    # Only the running account's own folder. Another person's folder could hold any program.
+    $aliases = @("$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe")
     foreach ($path in $aliases) { if (Test-Path -LiteralPath $path) { return $path } }
 
     if (-not $NoRegister) {

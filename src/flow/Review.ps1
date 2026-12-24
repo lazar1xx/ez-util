@@ -28,6 +28,17 @@ function Get-EuReviewWarnings($Picks) {
         if (@($Picks.Tweaks | Where-Object { $_.unproven }).Count) {
             $warnings += @{ Name = 'Unproven tweaks'; Text = 'We found no good test showing these help.' }
         }
+        foreach ($t in $Picks.Tweaks) {
+            if ($t.reviewNote) { $warnings += @{ Name = (Get-EuTweakTitle $t); Text = $t.reviewNote } }
+        }
+    }
+    else {
+        foreach ($t in $Picks.Tweaks) {
+            if ($t.undoWarning) { $warnings += @{ Name = $t.name; Text = $t.undoWarning } }
+        }
+    }
+    if (@($Picks.Apps | Where-Object { $_.packages }).Count) {
+        $warnings += @{ Name = 'Apps go for everyone on this PC'; Text = 'What was saved inside an app goes too. Save your work somewhere else first.' }
     }
     foreach ($a in $Picks.Apps) {
         if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }

@@ -31,6 +31,11 @@ function Start-EasyUtil {
         Write-Host 'This app only runs on Windows 11.'
         return
     }
+    # 22000 is the first Windows 11.
+    if ([Environment]::OSVersion.Version.Build -lt 22000) {
+        Write-Host 'This app only runs on Windows 11. Nothing was changed.'
+        return
+    }
     Initialize-Eu
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12

@@ -15,7 +15,7 @@ The app saves nothing, so each tweak carries its own Windows default. â€œDeleteâ
 | Game Mode on | `HKCU\Software\Microsoft\GameBar` | `AllowAutoGameMode`=1, `AutoGameModeEnabled`=1 | Same (on) |
 | GPU scheduling on | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers` | `HwSchMode`=2, restart | Delete |
 | Windowed-game optimizations on | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` | `SwapEffectUpgradeEnable=1;` inside `DirectXUserGlobalSettings`. Keep the rest of the text. | `SwapEffectUpgradeEnable=0;` |
-| Background recording off | `HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR` | `AppCaptureEnabled`=0 | 1 |
+| Background recording off | `HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR` | `HistoricalCaptureEnabled`=0. Not `AppCaptureEnabled`: that turns off every Game Bar recording | Delete (off) |
 | Mouse acceleration off | `HKCU\Control Panel\Mouse` | `MouseSpeed`, `MouseThreshold1`, `MouseThreshold2` = 0 | 1, 6, 10 |
 | Multiplane overlay off | `HKLM\SOFTWARE\Microsoft\Windows\Dwm` | `OverlayTestMode`=5 | Delete |
 | Multiplane overlay fully off | `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers` | Also `DisableOverlays`=1 | Delete |
@@ -24,7 +24,7 @@ The app saves nothing, so each tweak carries its own Windows default. â€œDeleteâ
 | Stop Windows replacing drivers (Pro) | Same place | `ExcludeWUDriversInQualityUpdate`=1 | Delete |
 | Stop sharing updates with other PCs | `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization` | `DODownloadMode`=0 | Delete |
 | Recall and Click to Do off (listed for Pro) | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI` | `AllowRecallEnablement`=0, `DisableAIDataAnalysis`=1, `DisableClickToDo`=1 | Delete |
-| Memory Integrity off (Custom, warning) | `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | `Enabled`=0, restart | 1 |
+| Memory Integrity off (Custom, warning) | `HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity` | `Enabled`=0, restart | 1, only where the entry exists |
 
 ### Ads, suggestions and tracking off
 

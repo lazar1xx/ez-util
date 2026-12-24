@@ -9,7 +9,9 @@ function Get-EuExplorerSid {
     $session = (Get-Process -Id $PID).SessionId
     $desktop = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session" -ErrorAction Stop)
     if (-not $desktop.Count) { return }
-    (Invoke-CimMethod -InputObject $desktop[0] -MethodName GetOwnerSid -ErrorAction Stop).Sid
+    $sid = (Invoke-CimMethod -InputObject $desktop[0] -MethodName GetOwnerSid -ErrorAction Stop).Sid
+    if (-not $sid) { throw 'The desktop has no owner.' }
+    $sid
 }
 
 function Get-EuProfilePath {
@@ -25,9 +27,10 @@ function Get-EuUser {
         return New-Object psobject -Property ([ordered]@{ Sid = ''; Root = 'HKCU:'; Profile = $env:USERPROFILE; LocalAppData = $env:LOCALAPPDATA; Same = $true })
     }
     $me = Get-EuCurrentSid
-    $other = $null
     # Without the desktop there is nothing to compare with, so the current account is used.
-    try { $other = Get-EuExplorerSid } catch { Write-Verbose "No desktop owner: $($_.Exception.Message)" }
+    # When Windows cannot say whose desktop it is, stop: a guess could change the wrong person's settings.
+    try { $other = Get-EuExplorerSid }
+    catch { throw 'Windows could not say who is signed in. Restart the PC and try again.' }
     if ($other -and $other -ne $me) {
         $profilePath = Get-EuProfilePath -Sid $other
         $user = New-Object psobject -Property ([ordered]@{

@@ -110,12 +110,13 @@ function Clear-EuOldUpdate {
 }
 
 # What Disk Cleanup may remove. Downloads, the Recycle Bin, old Windows installs,
-# drivers and Defender files are not on this list.
+# drivers and Defender files are not on this list. Neither are "Upgrade Discarded Files" and
+# "Old ChkDsk Files": those can hold pieces of someone's own files.
 function Get-EuDiskCleanupList {
     'Active Setup Temp Folders', 'D3D Shader Cache', 'Delivery Optimization Files', 'Downloaded Program Files',
-    'Internet Cache Files', 'Old ChkDsk Files', 'Setup Log Files', 'System error memory dump files',
+    'Internet Cache Files', 'Setup Log Files', 'System error memory dump files',
     'System error minidump files', 'Temporary Setup Files', 'Thumbnail Cache', 'Update Cleanup',
-    'Upgrade Discarded Files', 'Windows Error Reporting Files', 'Windows Upgrade Log Files'
+    'Windows Error Reporting Files', 'Windows Upgrade Log Files'
 }
 
 function Clear-EuSystemFile {

@@ -125,6 +125,9 @@ function Repair-EuInstaller {
 
 function Repair-EuFlicker {
     param([string]$Name)
+    if (-not $global:Eu.Preview -and $global:Eu.Restore -ne 'made') {
+        return New-EuResult -Name $Name -Status skipped -Group fix -Detail 'Only a restore point can undo this, and there is none. Nothing was changed.'
+    }
     Set-EuRegistryValue -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name 'OverlayTestMode' -Value 5 -ValueKind DWord
     New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish. The restore point can undo this.'
 }

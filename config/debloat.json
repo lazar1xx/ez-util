@@ -10,9 +10,9 @@
       "reinstallSource": "winget"
     },
     {
-      "name": "OneDrive",
+      "name": "OneDrive", "warning": "Desktop, Documents and Pictures are copied back first. Everything else stays in the old OneDrive folder, so keep it. Other people on this PC lose OneDrive too.",
       "ticked": true,
-      "note": "Your files are copied back to their normal folders first.",
+      "note": "Desktop, Documents and Pictures are copied back first.",
       "method": "docs/SETTINGS.md, OneDrive",
       "reinstall": "Microsoft.OneDrive",
       "reinstallSource": "winget"
@@ -64,7 +64,7 @@
       ]
     },
     {
-      "name": "Teams (personal)",
+      "name": "Teams (personal)", "warning": "The same app is used for work and school. You can install it again from the Microsoft Store.",
       "packages": [
         "MSTeams",
         "MicrosoftTeams"

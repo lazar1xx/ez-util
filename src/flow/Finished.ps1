@@ -23,16 +23,26 @@ function Get-EuOutcomes {
                 $hint = 'To undo one, use {0}Windows default{1} in Custom.' -f [char]0x201C, [char]0x201D
                 $rows += New-EuOutcome ((Get-EuCountText $settings 'setting') + $what) $hint
             }
-            $apps = @($results | Where-Object { $_.Group -eq 'app' -and $_.Status -ne 'failed' }).Count
+            $apps = @($done | Where-Object { $_.Group -eq 'app' }).Count
             if ($apps) { $rows += New-EuOutcome ((Get-EuCountText $apps 'app') + ' cleared') "Any you didn't have were skipped." }
-            foreach ($r in @($results | Where-Object { $_.Status -eq 'skipped' -and $_.Group -ne 'app' })) {
+            elseif (@($results | Where-Object { $_.Group -eq 'app' -and $_.Status -eq 'skipped' }).Count) {
+                $rows += New-EuOutcome 'No apps to remove' 'The ones you picked are not on this PC.'
+            }
+            # A change that worked but has something to tell, such as where the files are now.
+            foreach ($r in @($done | Where-Object { $_.Detail -and @('setting', 'app') -contains $_.Group })) {
+                $rows += New-EuOutcome $r.Name ([string]$r.Detail)
+            }
+            foreach ($r in @($results | Where-Object { $_.Status -eq 'skipped' -and $_.Detail -notmatch 'not on this PC\.$' })) {
                 $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail)
             }
         }
         'clean' {
             $all = @($results | Where-Object { $_.Group -eq 'clean' })
-            $ok = @($all | Where-Object { $_.Status -ne 'failed' }).Count
+            $ok = @($all | Where-Object { $_.Status -eq 'done' }).Count
             if ($ok) { $rows += New-EuOutcome 'Cleaned up' "$ok of $($all.Count) finished. Files in use were skipped." }
+            foreach ($r in @($all | Where-Object { $_.Status -eq 'skipped' })) {
+                $rows += New-EuOutcome "$($r.Name) was skipped" ([string]$r.Detail)
+            }
         }
         'install' {
             $names = @($done | Where-Object { $_.Group -eq 'install' } | ForEach-Object { $_.Name })

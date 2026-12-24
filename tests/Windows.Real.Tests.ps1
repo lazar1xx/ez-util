@@ -96,9 +96,30 @@ Describe 'OneDrive copy on a fake folder' -Skip:(-not $onTestMachine) {
 
     It 'blocks deleting and takes the block off again' {
         Mock Get-EuOneDriveExe { }
-        Mock Invoke-EuTool { Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeTrue }
+        Mock Invoke-EuTool { Test-EuDeleteBlock -Path "$base\OneDrive" -Ours | Should -BeTrue }
         Invoke-EuOneDriveUninstall -Uninstaller ([pscustomobject]@{ File = 'none'; Arguments = @() }) -Folders "$base\OneDrive"
         Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeFalse
+    }
+
+    It 'takes off a block that an earlier try left behind, and only that one' {
+        $icacls = "$env:SystemRoot\System32\icacls.exe"
+        & $icacls "$base\OneDrive" /deny '*S-1-1-0:(OI)(CI)(DE,DC)' | Out-Null
+        @(Remove-EuOldDeleteBlock -Folders "$base\OneDrive") | Should -Be "$base\OneDrive"
+        Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeFalse
+        & $icacls "$base\OneDrive" /deny '*S-1-1-0:(X)' | Out-Null
+        try {
+            @(Remove-EuOldDeleteBlock -Folders "$base\OneDrive") | Should -BeNullOrEmpty
+            Test-EuDeleteBlock -Path "$base\OneDrive" | Should -BeTrue
+        }
+        finally { & $icacls "$base\OneDrive" /remove:d '*S-1-1-0' | Out-Null }
+    }
+
+    It 'knows a file Microsoft signed' {
+        foreach ($name in 'icacls.exe', 'OneDriveSetup.exe') {
+            $path = "$env:SystemRoot\System32\$name"
+            if (Test-Path -LiteralPath $path) { Test-EuMicrosoftFile -Path $path | Should -BeTrue -Because $name }
+        }
+        Test-EuMicrosoftFile -Path "$base\OneDrive\Documents\file.txt" | Should -BeFalse
     }
 }
 
@@ -136,6 +157,8 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
     It 'turns the flicker fix on, and can take it off' {
         $path = 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm'
         $before = Get-EuRegistryValue -Path $path -Name 'OverlayTestMode'
+        # It only runs with a restore point. Here the test itself puts the value back.
+        $global:Eu.Restore = 'made'
         (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'done'
         (Get-EuRegistryValue -Path $path -Name 'OverlayTestMode').Value | Should -Be 5
         if ($before.Exists) { Set-EuRegistryValue -Path $path -Name 'OverlayTestMode' -Value $before.Value }

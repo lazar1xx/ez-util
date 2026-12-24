@@ -127,19 +127,20 @@
       "warning": "",
       "unproven": false,
       "restart": false,
-      "windowsDefault": "On",
+      "windowsDefault": "Off",
       "proof": "https://www.lttlabs.com/articles/2026/08/24/your-screen-recorder-wants-to-steal-your-frames",
       "methodStatus": "confirmed",
+      "methodSource": "https://www.elevenforum.com/t/enable-or-disable-record-what-happened-for-gaming-captures-in-windows-11.17900/",
+      "buildNote": "HistoricalCaptureEnabled is the switch Record what happened. AppCaptureEnabled would turn off every Game Bar recording, and Game Bar stays alone.",
       "actions": [
         {
           "type": "registry",
           "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
-          "name": "AppCaptureEnabled",
+          "name": "HistoricalCaptureEnabled",
           "kind": "DWord",
           "apply": 0,
           "default": {
-            "action": "set",
-            "value": 1
+            "action": "delete"
           }
         }
       ]
@@ -464,6 +465,7 @@
       "presets": [],
       "label": "Warning",
       "warning": "This can add a little FPS, but it makes it easier for harmful drivers to get in.",
+      "undoWarning": "Old drivers can stop working when this goes back on. Windows Security can check them first, under Device security.",
       "unproven": false,
       "restart": true,
       "windowsDefault": "On",
@@ -478,7 +480,8 @@
           "apply": 0,
           "default": {
             "action": "set",
-            "value": 1
+            "value": 1,
+            "onlyIfThere": true
           }
         }
       ]
@@ -1069,6 +1072,7 @@
       "presets": [],
       "label": "",
       "warning": "",
+      "reviewNote": "Your PC will ask Cloudflare (1.1.1.1) for website addresses instead of your internet provider.",
       "unproven": true,
       "restart": false,
       "windowsDefault": "Automatic",
@@ -1088,7 +1092,7 @@
           "default": "reset"
         }
       ],
-      "buildNote": "Cloudflare DNS on physical adapters that are up, with Set-DnsClientServerAddress. Going back uses -ResetServerAddresses. Name the provider in Review.",
+      "buildNote": "Cloudflare DNS on physical adapters that are up, with Set-DnsClientServerAddress. Going back uses -ResetServerAddresses. Name the provider in Review. A connection with a typed-in address is left alone both ways, because Windows cannot pick a DNS address for it.",
       "methodSource": "https://developers.cloudflare.com/1.1.1.1/ip-addresses"
     }
   ]

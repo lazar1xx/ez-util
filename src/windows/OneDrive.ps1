@@ -146,7 +146,11 @@ function Copy-EuFolderSet {
     # Look at everything before copying anything.
     $sets = @()
     foreach ($folder in @($Folders)) {
-        if (-not (Test-Path -LiteralPath $folder.Source -PathType Container)) { continue }
+        # Windows points to a folder that is not there, for example on a drive that is not plugged in.
+        if (-not (Test-Path -LiteralPath $folder.Source -PathType Container)) {
+            $names.Add($folder.Leaf)
+            return & $result 'failed'
+        }
         try {
             if ((Test-Path -LiteralPath $folder.Target) -and (Test-EuLink (Get-Item -LiteralPath $folder.Target -Force))) { throw 'The target is a link.' }
             $content = Get-EuFolderContent -Path $folder.Source
@@ -229,6 +233,7 @@ function Copy-EuOneDriveFile {
     param([Parameter(Mandatory = $true)][string]$Root, [Parameter(Mandatory = $true)][string]$ProfilePath)
     $plan = @(Get-EuOneDrivePlan -Root $Root -ProfilePath $ProfilePath)
     $copied = Copy-EuFolderSet -Folders $plan
+    $copied | Add-Member -MemberType NoteProperty -Name Folders -Value @($plan | ForEach-Object { $_.Leaf } | Sort-Object -Unique)
     if ($copied.Status -ne 'ok') { return $copied }
     $explorer = "$Root\Software\Microsoft\Windows\CurrentVersion\Explorer"
     foreach ($folder in $plan) {
@@ -268,10 +273,31 @@ function Get-EuOneDriveUninstaller {
     }
 }
 
+# True when Everyone is refused something in the folder. -Ours: exactly the block this app sets.
 function Test-EuDeleteBlock {
-    param([string]$Path)
+    param([string]$Path, [switch]$Ours)
     $rules = (Get-Acl -LiteralPath $Path -ErrorAction Stop).GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier])
-    @($rules | Where-Object { [string]$_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Value -eq 'S-1-1-0' }).Count -gt 0
+    $found = @($rules | Where-Object { [string]$_.AccessControlType -eq 'Deny' -and $_.IdentityReference.Value -eq 'S-1-1-0' })
+    # Delete (0x10000) and delete inside (0x40). Windows may add "synchronize" (0x100000).
+    if ($Ours) { $found = @($found | Where-Object { ([int]$_.FileSystemRights -band -bnot 0x100000) -eq 0x10040 }) }
+    $found.Count -gt 0
+}
+
+# Takes off a block an earlier try could not, for example because the PC lost power.
+function Remove-EuOldDeleteBlock {
+    param([string[]]$Folders)
+    foreach ($folder in @($Folders)) {
+        if (-not (Test-Path -LiteralPath $folder) -or -not (Test-EuDeleteBlock -Path $folder -Ours)) { continue }
+        Invoke-EuNative -File (Get-EuSystemTool 'icacls.exe') -Arguments $folder, '/remove:d', '*S-1-1-0' -Kind acl -Target "unblock deleting in $folder" | Out-Null
+        $folder
+    }
+}
+
+# OneDrive's uninstaller can sit in a folder anyone can write to, so only Microsoft's own file runs.
+function Test-EuMicrosoftFile {
+    param([string]$Path)
+    $sign = Get-AuthenticodeSignature -LiteralPath $Path -ErrorAction Stop
+    [string]$sign.Status -eq 'Valid' -and $sign.SignerCertificate.Subject -match '(^|, )O=Microsoft Corporation(,|$)'
 }
 
 # Runs the uninstaller while deleting is blocked inside the OneDrive folders. The block always comes off.
@@ -311,12 +337,21 @@ function Remove-EuOneDrive {
         }
         return New-EuResult -Name 'OneDrive' -Status done -Group app
     }
-    if (-not @(Get-EuOneDriveExe).Count) { return New-EuResult -Name 'OneDrive' -Status skipped -Group app -Detail 'OneDrive is not on this PC.' }
-    $uninstaller = Get-EuOneDriveUninstaller
-    if (-not $uninstaller) { return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "OneDrive's own uninstaller is missing. Nothing was changed.") }
-
     $user = Get-EuUser
+    # The uninstaller works for the account that runs it, which is then not the person at the PC.
+    if (-not $user.Same) { return New-EuResult -Name $left -Status failed -Group app -Detail 'This app runs as another account than yours. Nothing was changed.' }
     $folders = @(Get-EuOneDriveFolder -Root $user.Root -ProfilePath $user.Profile)
+    $old = @(Remove-EuOldDeleteBlock -Folders $folders)
+    if (-not @(Get-EuOneDriveExe).Count) {
+        $why = 'OneDrive is not on this PC.'
+        if ($old.Count) { $why += ' You can delete files in the old OneDrive folder again.' }
+        return New-EuResult -Name 'OneDrive' -Status skipped -Group app -Detail $why
+    }
+    $uninstaller = Get-EuOneDriveUninstaller
+    if (-not $uninstaller -or -not (Test-EuMicrosoftFile -Path $uninstaller.File)) {
+        return New-EuResult -Name $left -Status failed -Group app -Detail (ConvertTo-EuText "OneDrive's own uninstaller is missing. Nothing was changed.")
+    }
+
     $copied = Copy-EuOneDriveFile -Root $user.Root -ProfilePath $user.Profile
     if ($copied.Status -eq 'online') {
         return New-EuResult -Name $left -Status failed -Group app -Detail 'Some files are only online. Download them, then try again. Nothing was lost.'
@@ -335,7 +370,8 @@ function Remove-EuOneDrive {
     if (@(Get-EuOneDriveExe).Count) {
         return New-EuResult -Name 'OneDrive' -Status failed -Group app -Restart -Detail 'Your files are in their normal folders, but OneDrive would not uninstall.'
     }
-    $detail = 'Your files were copied. The old OneDrive folder is still there.'
-    if ($copied.Links) { $detail = 'Your files were copied, but not shortcuts to other folders. The old OneDrive folder is still there.' }
+    $detail = 'Your files are still in the old OneDrive folder and at onedrive.com. Keep that folder until you have checked them.'
+    if ($copied.Folders.Count) { $detail = "Copied back: $($copied.Folders -join ', '). Your other files are still in the old OneDrive folder and at onedrive.com. Keep that folder until you have checked them." }
+    if ($copied.Links) { $detail += ' Shortcuts to other folders were not copied.' }
     New-EuResult -Name 'OneDrive' -Status done -Group app -Restart -Detail $detail
 }

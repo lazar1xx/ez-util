@@ -64,6 +64,17 @@ Describe 'Preview records every change and reads nothing' {
         $global:Eu.Writes.Count | Should -BeGreaterThan 0
     }
 
+    It 'does not fix flicker without a restore point, because nothing else can undo it' {
+        $global:Eu.Preview = $false
+        $global:Eu.Restore = 'declined'
+        Mock Set-EuRegistryValue { throw 'changed' }
+        (Invoke-EuRepair -Id 'fix-flicker').Status | Should -Be 'skipped'
+    }
+
+    It 'keeps out of the folders where pieces of personal files can be' {
+        foreach ($name in 'Upgrade Discarded Files', 'Old ChkDsk Files') { Get-EuDiskCleanupList | Should -Not -Contain $name }
+    }
+
     It 'never adds ResetBase and never cleans Downloads or the Recycle Bin' {
         $null = Invoke-EuCleanup -Id 'old-updates'
         $null = Invoke-EuCleanup -Id 'system-files'
@@ -92,7 +103,7 @@ Describe 'Removing Store apps' {
         Mock Get-AppxPackage {
             if ($script:gone -or $PackageTypeFilter -eq 'Bundle') { return }
             foreach ($name in 'Microsoft.BingNews', 'Microsoft.BingWeather') {
-                [pscustomobject]@{ Name = $name; PackageFullName = "$name_1"; NonRemovable = $false; IsFramework = $false; PackageUserInformation = @() }
+                [pscustomobject]@{ Name = $name; PackageFullName = "${name}_1"; NonRemovable = $false; IsFramework = $false; PackageUserInformation = @() }
             }
         }
         $result = @(Remove-EuApp -Name 'News, Weather and Bing')
@@ -193,6 +204,14 @@ Describe 'Copying OneDrive files home' {
         (Copy-EuFolderSet -Folders $script:set).Status | Should -Be 'failed'
     }
 
+    It 'stops when a folder cannot be found, for example on a drive that is not plugged in' {
+        $gone = [pscustomobject]@{ Leaf = 'Pictures'; Source = (Join-Path $script:base 'not-there'); Target = (Join-Path $script:base 'Pictures') }
+        $result = Copy-EuFolderSet -Folders @($script:set[0], $gone)
+        $result.Status | Should -Be 'failed'
+        $result.Names | Should -Be 'Pictures'
+        Test-Path $script:to | Should -BeFalse
+    }
+
     It 'points the folders home only after a good copy' {
         Mock Get-EuRegistryValue {
             if ($Name -eq 'Personal') { return [pscustomobject]@{ Exists = $true; Value = (Join-Path $script:from 'sub') } }
@@ -201,6 +220,51 @@ Describe 'Copying OneDrive files home' {
         Mock Set-EuRegistryValue { }
         (Copy-EuOneDriveFile -Root 'HKCU:\Software\EasyUtilTest' -ProfilePath $script:base).Status | Should -Be 'ok'
         Should -Invoke Set-EuRegistryValue -Times 1 -ParameterFilter { $Name -eq 'Personal' -and $Value -eq '%USERPROFILE%\Documents' -and $ValueKind -eq 'ExpandString' }
+    }
+}
+
+Describe 'Removing OneDrive' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        $script:same = $true
+        Mock Get-EuUser { [pscustomobject]@{ Same = $script:same; Root = 'HKCU:\Software\EasyUtilTest'; Profile = 'x'; LocalAppData = 'x' } }
+        Mock Get-EuOneDriveFolder { }
+        Mock Get-EuOneDriveExe { if (-not $script:removed) { 'OneDrive.exe' } }
+        Mock Get-EuOneDriveUninstaller { [pscustomobject]@{ File = 'OneDriveSetup.exe'; Arguments = @() } }
+        Mock Test-EuMicrosoftFile { $true }
+        Mock Get-Process { }
+        Mock Invoke-EuOneDriveUninstall { $script:removed = $true }
+        $script:removed = $false
+        $script:folders = [string[]]@('Desktop', 'Documents')
+        Mock Copy-EuOneDriveFile { [pscustomobject]@{ Status = 'ok'; Names = @(); Links = 0; Folders = $script:folders } }
+    }
+
+    It 'stops before copying when the app runs as another person' {
+        $script:same = $false
+        $result = Remove-EuOneDrive
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike '*Nothing was changed.'
+        Should -Invoke Copy-EuOneDriveFile -Times 0 -Exactly
+        Should -Invoke Invoke-EuOneDriveUninstall -Times 0 -Exactly
+    }
+
+    It 'never runs an uninstaller that is not from Microsoft' {
+        Mock Test-EuMicrosoftFile { $false }
+        (Remove-EuOneDrive).Status | Should -Be 'failed'
+        Should -Invoke Copy-EuOneDriveFile -Times 0 -Exactly
+        Should -Invoke Invoke-EuOneDriveUninstall -Times 0 -Exactly
+    }
+
+    It 'says which folders were copied, and that the rest is still in the old folder' {
+        $result = Remove-EuOneDrive
+        $result.Status | Should -Be 'done'
+        $result.Detail | Should -BeLike 'Copied back: Desktop, Documents. Your other files are still in the old OneDrive folder*'
+    }
+
+    It 'does not say files were copied when none were' {
+        $script:folders = [string[]]@()
+        (Remove-EuOneDrive).Detail | Should -Not -BeLike '*copied*'
     }
 }
 

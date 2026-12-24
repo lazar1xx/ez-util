@@ -26,19 +26,29 @@ function Invoke-EuDnsAction {
     $adapters = @(Get-EuAdapter -Up)
     if (-not $adapters.Count) { return 'skipped' }
     $addresses = [string[]](@($Action.ipv4) + @($Action.ipv6))
+    $typed = @($adapters | Where-Object { Test-EuTypedAddress $_ })
     foreach ($adapter in $adapters) {
+        if ($typed -contains $adapter) { continue }
         $index = $adapter.InterfaceIndex
         Invoke-EuWrite -Kind dns -Target "$($adapter.Name) DNS $Way" -Do {
             if ($Way -eq 'Apply') { Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses $addresses -ErrorAction Stop }
             else { Set-DnsClientServerAddress -InterfaceIndex $index -ResetServerAddresses -ErrorAction Stop }
         }
     }
-    'done'
+    if ($typed.Count -eq $adapters.Count) { 'skipped' } else { 'done' }
+    if ($typed.Count) { "A connection with a typed-in address was left alone: $(@($typed | ForEach-Object { $_.Name }) -join ', ')." }
+}
+
+# Windows cannot pick a DNS address for a typed-in connection, so there would be no way back.
+function Test-EuTypedAddress {
+    param($Adapter)
+    [string](Get-NetIPInterface -InterfaceIndex $Adapter.InterfaceIndex -AddressFamily IPv4 -ErrorAction Stop).Dhcp -eq 'Disabled'
 }
 
 function Test-EuDnsAction {
     param($Action, [string]$Way)
     foreach ($adapter in @(Get-EuAdapter -Up)) {
+        if (Test-EuTypedAddress $adapter) { continue }
         if ($Way -eq 'Apply') {
             $now = @(Get-DnsClientServerAddress -InterfaceIndex $adapter.InterfaceIndex -AddressFamily IPv4 -ErrorAction Stop |
                     ForEach-Object { $_.ServerAddresses })

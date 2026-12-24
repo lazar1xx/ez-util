@@ -1,0 +1,94 @@
+# Nothing left behind: the temp folders, the profile and the registry before and after using the app.
+# Changes one setting for real, so it only runs on GitHub's Windows machines.
+
+BeforeDiscovery {
+    $script:canChange = $env:GITHUB_ACTIONS -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT'
+}
+
+BeforeAll {
+    function Get-FileList {
+        $all = New-Object System.Collections.Generic.HashSet[string]([StringComparer]::OrdinalIgnoreCase)
+        foreach ($root in $env:USERPROFILE, "$env:SystemRoot\Temp", $env:ProgramData, $env:PUBLIC) {
+            foreach ($line in @(& "$env:SystemRoot\System32\cmd.exe" /d /c "dir /s /b /a `"$root`" 2>nul")) { [void]$all.Add($line) }
+        }
+        foreach ($item in @(Get-ChildItem -LiteralPath "$env:SystemDrive\" -Force)) { [void]$all.Add($item.FullName) }
+        , $all
+    }
+
+    # "key | name" with its data, for every value below the keys the app could reach.
+    function Get-RegistryList {
+        $all = @{}
+        $file = Join-Path $script:work 'export.reg'
+        foreach ($root in 'HKCU', 'HKLM\SOFTWARE\Policies', 'HKLM\SOFTWARE\Microsoft\Windows', 'HKLM\SOFTWARE\Microsoft\Windows NT') {
+            & "$env:SystemRoot\System32\reg.exe" export $root $file /y 2>&1 | Out-Null
+            $key = ''
+            foreach ($line in [IO.File]::ReadLines($file)) {
+                if ($line.StartsWith('[')) { $key = $line.Trim('[', ']'); $all[$key] = '' }
+                elseif ($line.StartsWith('"') -or $line.StartsWith('@')) {
+                    $cut = $line.IndexOf('=', [Math]::Max(1, $line.IndexOf('"', 1)))
+                    if ($cut -gt 0) { $all[$key + ' | ' + $line.Substring(0, $cut).Trim('"')] = $line.Substring($cut + 1) }
+                }
+            }
+            [IO.File]::Delete($file)
+        }
+        foreach ($k in @(Get-ChildItem -LiteralPath 'HKLM:\SOFTWARE')) { $all["HKEY_LOCAL_MACHINE\SOFTWARE\$($k.PSChildName)"] = '' }
+        $all
+    }
+}
+
+Describe 'Nothing left behind' -Skip:(-not $canChange) {
+    BeforeAll {
+        # Outside every folder that is compared.
+        $script:work = Join-Path $env:EASYUTIL_OUT 'leftovers'
+        New-Item -ItemType Directory -Path $script:work -Force | Out-Null
+        $script:mouse = 'HKCU:\Control Panel\Mouse'
+        $script:names = 'MouseSpeed', 'MouseThreshold1', 'MouseThreshold2'
+        $script:first = Get-ItemProperty -LiteralPath $script:mouse
+        # Start from the Windows default, so the change shows.
+        $default = @{ MouseSpeed = '1'; MouseThreshold1 = '6'; MouseThreshold2 = '10' }
+        foreach ($n in $script:names) { Set-ItemProperty -LiteralPath $script:mouse -Name $n -Value $default[$n] }
+
+        $files = Get-FileList
+        $values = Get-RegistryList
+        $log = Join-Path $script:work 'app.txt'
+        $script:run = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log -ArgumentList @(
+            '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', ('"' + (Join-Path $PSScriptRoot 'leftovers.ps1') + '"'))
+        $script:log = [IO.File]::ReadAllText($log)
+        $filesAfter = Get-FileList
+        $valuesAfter = Get-RegistryList
+
+        $script:newFiles = @($filesAfter | Where-Object { -not $files.Contains($_) } | Sort-Object)
+        $script:newValues = @(foreach ($k in $valuesAfter.Keys) {
+                if (-not $values.ContainsKey($k)) { "new: $k = $($valuesAfter[$k])" }
+                elseif ($values[$k] -ne $valuesAfter[$k]) { "changed: $k = $($valuesAfter[$k])" }
+            }) + @(foreach ($k in $values.Keys) { if (-not $valuesAfter.ContainsKey($k)) { "gone: $k" } }) | Sort-Object
+        [IO.File]::WriteAllLines((Join-Path $env:EASYUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues))
+    }
+    AfterAll {
+        foreach ($n in $script:names) { Set-ItemProperty -LiteralPath $script:mouse -Name $n -Value $script:first.$n }
+        Remove-Item -LiteralPath $script:work -Recurse -Force
+    }
+
+    It 'uses the app from start to finish' {
+        $script:run.ExitCode | Should -Be 0 -Because $script:log
+    }
+
+    It 'changes the setting that was picked' {
+        foreach ($n in $script:names) { (Get-ItemProperty -LiteralPath $script:mouse).$n | Should -Be '0' }
+    }
+
+    It 'leaves no file or folder' {
+        # Windows itself is always writing somewhere. Each line says who.
+        $windows = @(
+            '\\AppData\\Local\\Microsoft\\Windows\\PowerShell\\'          # PowerShell's own cache
+        )
+        @($script:newFiles | Where-Object { $f = $_; -not @($windows | Where-Object { $f -match $_ }).Count }) | Should -BeNullOrEmpty
+    }
+
+    It 'changes nothing else in the registry' {
+        $windows = @(
+            '\\Control Panel\\Mouse \| Mouse(Speed|Threshold[12]) = "0"$'  # what was picked
+        )
+        @($script:newValues | Where-Object { $v = $_; -not @($windows | Where-Object { $v -match $_ }).Count }) | Should -BeNullOrEmpty
+    }
+}
