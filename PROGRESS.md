@@ -44,16 +44,17 @@ Next task: 8.1
 | 7.4 | Full design review | done | All screens match the mockup. One large point, Review on small screens, was fixed and checked in new pictures |
 | 7.5 | Improvement round | done | Improver looked at the pictures. The small idea (undo for the flicker fix) is built, three are in IDEAS.md |
 | 7.6 | Morning report and draft pull request | done | `docs/MORNING.md`, and draft pull request 1 |
-| 8.1 | Windows Update Blocker for "Windows Update off" | working | The download, the check of the version and the run are built. The way back is being measured on both machines |
-| 8.2 | OneDrive: say when files are in it, move them, then remove everything | working | Built. Safety review found one "Stop" (a link could make the copy and the original the same file) and six smaller points, all fixed. Not yet run on Windows |
-| 8.3 | Fits small laptops up to big monitors | working | Built. Not yet run on Windows |
-| 8.4 | Say up front that Windows or an antivirus may block a step | working | Built. Not yet run on Windows |
+| 8.1 | Windows Update Blocker for "Windows Update off" | done | Off and on for real on both machines: the lock holds, a five-minute test found nothing switched back on, and going back restores every service and its rights exactly. Defender still updated itself meanwhile |
+| 8.2 | OneDrive: say when files are in it, move them, then remove everything | working | For real on Windows 11: both test files moved, OneDrive gone. Being checked: what is left of its program folder |
+| 8.3 | Fits small laptops up to big monitors | done | Pictures from a small laptop up to 4K on both machines, looked at by eye and by the design-reviewer |
+| 8.4 | Say up front that Windows or an antivirus may block a step | done | On the Review screen, in the README and, when it happens, on the last screen. The error codes are tested. A real block is not tested |
 | 8.5 | The name EZ Util everywhere | working | Changed in the app, tests and documents. The branch keeps its name |
-| 8.6 | Safety and design review of phase 8 | to do | |
+| 8.6 | Safety and design review of phase 8 | done | Three reviews. Two "Stop" findings, a link in OneDrive and an unlock that failed, are fixed and tested. Nothing is open |
 
 ## Parked
 
-None.
+- Windows Update Blocker through WinGet: WinGet refused it, because the file does not match its own list. Not overridden. The app takes the file from Sordum and checks it itself.
+- Reading whether releases are locked: GitHub refused it for Claude. Only the owner can see and change that setting.
 
 ## Refused by a rule
 

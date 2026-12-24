@@ -157,6 +157,8 @@ Steps 1 to 4 match how WinUtil does it. "Windows Update, Turn on" in Fix-it and 
 
 **Only its lock is used.** With its own settings the tool also points Windows to an update server that does not exist, blocks the Store's and Windows' own download programs, changes how `wuauserv` starts, and loosens the rights of `TrustedInstaller`. `Get-EuBlockerSetting` turns all of that off.
 
+**Microsoft Defender still gets its updates.** On both test machines it fetched new virus definitions and a new version of itself from Microsoft's own download page while Windows Update was locked. A slow test checks this.
+
 **The way back** is our own code and needs no download. For each locked service it gives the registry key its normal rights and owner again, removes the mark `WubLock`, and then runs steps 4 to 2 backwards. If someone used the tool without this app, with its own settings, the app takes the lock off too but says that the rest has to be undone in the tool itself.
 
 ## Cleanup and Fix-it

@@ -196,10 +196,18 @@ function Clear-EuOneDriveRest {
     }
     foreach ($folder in $folders) {
         if (-not (Test-Path -LiteralPath $folder)) { continue }
-        try { Invoke-EuWrite -Kind onedrive -Target "delete $folder" -Do { [IO.Directory]::Delete($folder, $true) } }
-        catch {
-            Write-Verbose "Kept ${folder}: $($_.Exception.Message)"
-            $folder
+        # OneDrive's own helper programs can still be running from here for a moment.
+        Invoke-EuWrite -Kind process -Target "stop programs in $folder" -Do {
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { [string]$_.Path -like "$folder\*" } | Stop-Process -Force -ErrorAction SilentlyContinue
         }
+        Invoke-EuWrite -Kind onedrive -Target "delete $folder" -Do {
+            for ($i = 0; $i -lt 5 -and (Test-Path -LiteralPath $folder); $i++) {
+                if ($i) { Start-Sleep -Seconds 1 }
+                $null = Clear-EuFolder -Path $folder
+                try { [IO.Directory]::Delete($folder, $false) }
+                catch { Write-Verbose "Kept ${folder}: $($_.Exception.Message)" }
+            }
+        }
+        if (Test-Path -LiteralPath $folder) { $folder }
     }
 }

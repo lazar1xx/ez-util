@@ -42,6 +42,13 @@ Describe 'Windows Update off for real' -Skip:(-not $slow) {
             foreach ($e in @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 7040; StartTime = $from.AddSeconds(30) } -ErrorAction SilentlyContinue)) {
                 Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - by $($e.UserId): $($e.Message)"
             }
+            # Microsoft Defender must still get its updates (project rule 5).
+            if ([string](Get-MpComputerStatus).AMRunningMode -eq 'Normal') {
+                $said = (& "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate 2>&1 | Out-String).Trim() -replace '\s+', ' '
+                $code = $LASTEXITCODE
+                Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - Defender updates while Windows Update is off ($code): $said"
+                $code | Should -Be 0 -Because $said
+            }
             if ($locked.Count) { $wrong | Should -BeNullOrEmpty }
             else { @($wrong | Where-Object { $_ -notin 'BITS', 'wuauserv' }) | Should -BeNullOrEmpty }
         }

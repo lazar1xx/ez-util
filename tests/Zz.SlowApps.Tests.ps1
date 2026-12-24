@@ -42,8 +42,13 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         $had = @(Get-EuOneDriveExe)
         $state = Get-EuOneDriveState
         $removed = Invoke-Timed 'Remove OneDrive' { Remove-EuOneDrive }
-        # What its own uninstaller leaves, the app deletes.
-        $places = "$env:LOCALAPPDATA\Microsoft\OneDrive", "$env:LOCALAPPDATA\OneDrive", "$env:ProgramData\Microsoft OneDrive", "$env:ProgramFiles\Microsoft OneDrive",
+        # What its own uninstaller leaves, the app deletes. Only files that Windows Explorer has open can stay.
+        $program = "$env:LOCALAPPDATA\Microsoft\OneDrive"
+        $inUse = @(Get-ChildItem -LiteralPath $program -Recurse -File -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+        $later = @((Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager').PendingFileRenameOperations | Where-Object { $_ -like '*OneDrive*' })
+        $holders = @(Get-Process | Where-Object { @($_.Modules | Where-Object { $_.FileName -like "$program\*" }).Count } | ForEach-Object { $_.Name })
+        Add-Content -LiteralPath $env:EZUTIL_NOTES -Value "slow test - OneDrive files still in use: $($inUse -join '; '). Open in: $($holders -join ', '). Windows deletes at the next start: $($later -join '; ')"
+        $places = "$env:LOCALAPPDATA\OneDrive", "$env:ProgramData\Microsoft OneDrive", "$env:ProgramFiles\Microsoft OneDrive",
         'HKCU:\Software\Microsoft\OneDrive', 'HKCU:\Software\Classes\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}', 'HKLM:\SOFTWARE\Microsoft\OneDrive'
         $left = @($places | Where-Object { Test-Path -LiteralPath $_ })
         $left += @(Get-ScheduledTask -TaskName 'OneDrive*' -ErrorAction SilentlyContinue | ForEach-Object { "task $($_.TaskName)" })
@@ -61,6 +66,11 @@ Describe 'OneDrive for real' -Skip:(-not ($slow -and $onWindows11)) {
         @(Get-EuOneDriveExe).Count | Should -Be 0
     }
     It 'leaves nothing of OneDrive behind' { $left | Should -BeNullOrEmpty }
+    It 'keeps only program files that are in use, and says so' {
+        if (-not $inUse.Count) { Test-Path -LiteralPath $program | Should -BeFalse; return }
+        $removed.Detail | Should -BeLike "*$program*"
+        foreach ($file in $inUse) { { [IO.File]::Delete($file) } | Should -Throw }
+    }
     It 'sees that there are files in it' { $state | Should -Be 'files' }
     It 'moves every file, and the old folder is gone' {
         [IO.File]::ReadAllText("$me\Documents\deep\ezutiltest.txt") | Should -Be 'Documents'
