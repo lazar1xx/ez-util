@@ -7,9 +7,9 @@ function New-EuReadingPage([string]$Tab) {
     $item = $list[$at]
 
     switch ($Tab) {
-        'Start' { $head = New-EuHeading 'Check your hardware first' 'A setup mistake here can cost more FPS than most Windows tweaks give back.' }
-        'Myths' { $head = New-EuHeading 'Myths' 'Popular tweaks this app skips, and the reason for each one.' }
-        default { $head = New-EuHeading 'Guides' 'Things worth doing by hand, in plain steps.' }
+        'Start' { $head = New-EuPageHeading 'Check your hardware first' 'A setup mistake here can cost more FPS than most Windows tweaks give back.' }
+        'Myths' { $head = New-EuPageHeading 'Myths' 'Popular tweaks this app skips, and the reason for each one.' }
+        default { $head = New-EuPageHeading 'Guides' 'Things worth doing by hand, in plain steps.' }
     }
 
     $rows = New-EuStack
@@ -29,9 +29,9 @@ function New-EuReadingPage([string]$Tab) {
     }
 
     $detail = New-EuStack
-    Add-EuChild $detail @((New-EuText $item.name -Size 21 -Line 26 -Head)) 16
+    Add-EuChild $detail @((New-EuHeading $item.name -Size 21 -Line 26)) 16
     if ($item.big) {
-        $big = New-EuText $item.big -Size 46 -Line 50 -Head -Color ic -Margin '0,-2,0,-2'
+        $big = New-EuHeading $item.big -Size 46 -Line 46 -Color ic -Tracking -0.03
         Add-EuChild $detail @($big) 16
     }
     Add-EuChild $detail @((New-EuText $item.caption -Line 22 -Color sub)) 16

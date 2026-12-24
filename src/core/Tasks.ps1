@@ -75,6 +75,8 @@ function Test-EuTaskAction {
     foreach ($task in @(Get-EuTask -Action $Action)) {
         if ($global:Eu.Refused.ContainsKey("$($task.TaskPath)$($task.TaskName)")) { continue }
         if (Test-EuKeptOff -Action $Action -Way $Way -Name $task.TaskName) { continue }
+        # Windows turns some of its tasks on and off by itself, seconds after we turned them on.
+        if ($Way -ne 'Apply' -and @($Action.windowsDecides) -contains $task.TaskName) { continue }
         $off = [string]$task.State -eq 'Disabled'
         if ($off -ne ($state -eq 'Disabled')) { $task.TaskName }
     }

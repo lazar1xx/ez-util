@@ -126,7 +126,7 @@ function Repair-EuInstaller {
 function Repair-EuFlicker {
     param([string]$Name)
     Set-EuRegistryValue -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name 'OverlayTestMode' -Value 5 -ValueKind DWord
-    New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish.'
+    New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC to finish. The restore point can undo this.'
 }
 
 # Defender is only asked to scan when it is the antivirus in charge. Its settings are never touched.

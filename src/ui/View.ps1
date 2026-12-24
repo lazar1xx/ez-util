@@ -29,6 +29,7 @@ function Initialize-EuNav {
     $i = 0
     foreach ($name in (Get-EuTabNames)) {
         $icon = New-EuIcon (Get-EuIconData $name) 19 sub
+        $icon.Margin = '0,1,0,0'
         $label = New-EuText $name -Margin '12,0,0,0'
         $label.VerticalAlignment = 'Center'
         $label.TextWrapping = 'NoWrap'

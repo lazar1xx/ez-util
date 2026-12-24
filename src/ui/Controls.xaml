@@ -20,6 +20,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="15"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocus}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -463,6 +464,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="box" Property="Background" Value="{DynamicResource ck}"/>
                             <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ck}"/>
+                            <Setter TargetName="box" Property="BorderThickness" Value="0"/>
                             <Setter TargetName="tick" Property="Stroke" Value="{DynamicResource tick}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -507,6 +509,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="box" Property="Background" Value="{DynamicResource ck}"/>
                             <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ck}"/>
+                            <Setter TargetName="box" Property="BorderThickness" Value="0"/>
                             <Setter TargetName="tick" Property="Stroke" Value="{DynamicResource tick}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -552,6 +555,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="box" Property="Background" Value="{DynamicResource ck}"/>
                             <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ck}"/>
+                            <Setter TargetName="box" Property="BorderThickness" Value="0"/>
                             <Setter TargetName="tick" Property="Stroke" Value="{DynamicResource tick}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -598,6 +602,7 @@
                             <Setter TargetName="edge" Property="BorderBrush" Value="{DynamicResource ic}"/>
                             <Setter TargetName="box" Property="Background" Value="{DynamicResource ck}"/>
                             <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ck}"/>
+                            <Setter TargetName="box" Property="BorderThickness" Value="0"/>
                             <Setter TargetName="tick" Property="Stroke" Value="{DynamicResource tick}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

@@ -6,7 +6,7 @@ function Get-EuCleanPicks {
 }
 
 function New-EuCleanCard([string]$Title, [string]$Text, $Items) {
-    $name = New-EuText $Title -Size 20 -Line 25 -Head
+    $name = New-EuHeading $Title -Size 20 -Line 25
     $desc = New-EuText $Text -Size 14 -Line 20 -Color sub -Margin '0,3,0,0'
     $list = New-EuStack -Children @($name, $desc)
     $first = $true
@@ -38,7 +38,7 @@ function New-EuActionRow {
 
 function New-EuCleanupPage {
     $clean = (Get-EuData 'repairs').cleanup
-    $head = New-EuHeading 'Cleanup' 'Frees up space. Your Downloads and personal files are never touched.'
+    $head = New-EuPageHeading 'Cleanup' 'Frees up space. Your Downloads and personal files are never touched.'
     $cards = New-EuColumnGrid -Count 2 -Gap 14 -Items @(
         (New-EuCleanCard 'Quick clean' 'Safe to run any time' $clean.quick),
         (New-EuCleanCard 'Deep clean' 'For slow or full PCs. This can take a while' $clean.deep)

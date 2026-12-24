@@ -30,10 +30,31 @@ function Invoke-EuAction($Control) {
             'continue' { Send-EuAnswer continue; Set-EuView -View work }
             'finish' { Complete-EuRun }
             'restart' { Restart-EuPc }
+            'keepopen' { Hide-EuCloseAsk }
+            'closeafter' { Close-EuAfterStep }
         }
+        if ($ui.Motion -and $Control -is [Windows.Controls.Primitives.ToggleButton]) { Start-EuColorFade $Control }
     }
     catch {
-        [void][Windows.MessageBox]::Show("Something went wrong.`n`n$($_.Exception.Message)", $global:Eu.Name)
+        Show-EuError "Something went wrong.`n`n$($_.Exception.Message)"
+    }
+}
+
+function Show-EuError([string]$Text) { [void][Windows.MessageBox]::Show($Text, $global:Eu.Name) }
+
+# A box or card that was just picked takes on its color in 160 ms.
+function Start-EuColorFade($Control) {
+    # Some clicks draw the page again; then the new control is the one to fade.
+    $target = $global:EuUi.Ids[$Control.Uid]
+    if (-not $target) { $target = $Control }
+    [void]$target.ApplyTemplate()
+    if (-not $target.Template) { return }
+    $time = New-Object Windows.Duration ([TimeSpan]::FromMilliseconds(160))
+    $parts = 'back'
+    if ($target -is [Windows.Controls.CheckBox]) { $parts = 'box', 'tick' }
+    foreach ($name in $parts) {
+        $part = $target.Template.FindName($name, $target)
+        if ($part) { $part.BeginAnimation([Windows.UIElement]::OpacityProperty, (New-Object Windows.Media.Animation.DoubleAnimation 0.2, 1, $time)) }
     }
 }
 
@@ -65,6 +86,6 @@ function Get-EuButtonTarget([string]$Text) {
 
 # Restarts only after a clear click on "Restart now".
 function Restart-EuPc {
-    [void](Invoke-EuNative -File "$env:SystemRoot\System32\shutdown.exe" -Arguments '/r', '/t', '0' -Target 'Restart the PC')
+    [void](Invoke-EuNative -Kind restart -File "$env:SystemRoot\System32\shutdown.exe" -Arguments '/r', '/t', '0' -Target 'Restart the PC')
     $global:EuUi.Window.Close()
 }

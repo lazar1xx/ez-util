@@ -70,14 +70,14 @@ function New-EuReviewList([string]$Title, [string]$Mark, [string[]]$Names) {
         $items += $g
     }
     New-EuStack -Gap 10 -Children @(
-        (New-EuText $Title -Size 18 -Line 23 -Head),
+        (New-EuHeading $Title -Size 18 -Line 23),
         (New-EuColumnGrid -Items $items -Count 3 -Gap 20 -RowGap 9)
     )
 }
 
 function New-EuReviewPage {
     $picks = Get-EuReviewPicks
-    $head = New-EuHeading 'Review your changes' 'Nothing has changed yet. This is everything that will happen.'
+    $head = New-EuPageHeading 'Review your changes' 'Nothing has changed yet. This is everything that will happen.'
     $body = New-EuStack
     $body.Margin = '0,0,0,18'
 

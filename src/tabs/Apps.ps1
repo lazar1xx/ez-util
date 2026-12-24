@@ -14,10 +14,10 @@ function Get-EuAppMark([string]$Name) {
 }
 
 function New-EuAppsPage {
-    $head = New-EuHeading 'Apps' 'Tick what you want and install it all in one go.'
+    $head = New-EuPageHeading 'Apps' 'Tick what you want and install it all in one go.'
     $tiles = @()
     foreach ($a in @((Get-EuData 'apps').apps)) {
-        $letters = New-EuText (Get-EuAppMark $a.name) -Size 22 -Line 28 -Head
+        $letters = New-EuHeading (Get-EuAppMark $a.name) -Size 22 -Line 28
         $letters.HorizontalAlignment = 'Center'
         $letters.VerticalAlignment = 'Center'
         $mark = New-EuBorder -Child $letters -Background line2 -Radius 13

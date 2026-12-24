@@ -325,7 +325,7 @@ function Remove-EuOneDrive {
         return New-EuResult -Name $left -Status failed -Group app -Detail 'There is not enough free space to copy your files. Nothing was lost.'
     }
     if ($copied.Status -ne 'ok') {
-        return New-EuResult -Name $left -Status failed -Group app -Detail "These could not be copied: $($copied.Names -join ', '). Your folders are as they were."
+        return New-EuResult -Name $left -Status failed -Group app -Detail "These could not be copied: $($copied.Names -join ', '). Nothing was moved or deleted."
     }
 
     Invoke-EuWrite -Kind process -Target 'stop OneDrive' -Do {

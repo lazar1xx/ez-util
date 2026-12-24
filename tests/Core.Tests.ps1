@@ -257,6 +257,16 @@ Describe 'Services and scheduled tasks' {
         Should -Invoke Disable-ScheduledTask -Times 4 -Exactly
     }
 
+    It 'turns on a task Windows switches by itself, but accepts it being off later' {
+        $action = New-Object psobject -Property @{ type = 'task'; path = '\X\'; names = @('*'); apply = 'Disabled'; default = 'Enabled'; windowsDecides = @('Other') }
+        [void](Invoke-EuTaskAction -Action $action -Way Default)
+        Should -Invoke Enable-ScheduledTask -ParameterFilter { $TaskName -eq 'Other' } -Times 1 -Exactly
+        Mock Get-ScheduledTask { New-Object psobject -Property @{ TaskName = 'Other'; TaskPath = "$TaskPath"; State = 'Disabled' } }
+        @(Test-EuTaskAction -Action $action -Way Default) | Should -BeNullOrEmpty
+        Mock Get-ScheduledTask { New-Object psobject -Property @{ TaskName = 'Other'; TaskPath = "$TaskPath"; State = 'Ready' } }
+        @(Test-EuTaskAction -Action $action -Way Apply) | Should -Contain 'Other'
+    }
+
     It 'reports a task Windows refuses without failing the tweak, and does not check it' {
         Mock Disable-ScheduledTask { if ($TaskName -eq 'UsbCeip') { throw 'Access is denied.' } }
         $result = Invoke-EuTweak -Id 'usage-data'
@@ -436,6 +446,8 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
             if ($other.Count) { Add-ReportNote "$Id : after going back, this machine differs from how it started: $($other -join '; ')" }
         }
         finally { Restore-FirstState $first }
-        @(Compare-FirstState $first @(Save-FirstState $tweak)) | Should -BeNullOrEmpty -Because 'the test must leave the machine as it was'
+        $own = @($tweak.actions | ForEach-Object { $_.windowsDecides } | Where-Object { $_ })
+        @(Compare-FirstState $first @(Save-FirstState $tweak) | Where-Object { $own -notcontains ($_ -replace " was '.*$") }) |
+            Should -BeNullOrEmpty -Because 'the test must leave the machine as it was'
     }
 }

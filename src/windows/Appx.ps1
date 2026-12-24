@@ -44,7 +44,7 @@ function Test-EuStillInstalled {
 
 function Remove-EuApp {
     param([Parameter(Mandatory = $true)][string]$Name)
-    $entry = Get-EuDebloatEntry -Name $Name
+    $entry = @(Get-EuDebloatEntry -Name $Name)
     if (-not $entry.Count) { return New-EuResult -Name $Name -Status failed -Group app -Detail 'Easy Util does not know this app. Nothing was removed.' }
     $patterns = @($entry[0].packages)
 

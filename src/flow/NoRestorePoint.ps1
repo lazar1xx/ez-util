@@ -4,7 +4,7 @@ function New-EuNoRestorePage {
     $icon = New-EuIcon (Get-EuIconData 'Triangle') 44 warn -Thickness 1.8
     $icon.HorizontalAlignment = 'Left'
     $words = New-EuStack -Gap 8 -Children @(
-        (New-EuText (ConvertTo-EuText "Windows couldn't make a restore point") -Size 30 -Line 36 -Head),
+        (New-EuHeading (ConvertTo-EuText "Windows couldn't make a restore point") -Size 30 -Line 36 -Tracking -0.01),
         (New-EuText (ConvertTo-EuText "If you continue, you can't roll everything back. Nothing has changed so far.") -Size 16 -Line 24 -Color sub)
     )
     $anyway = New-EuButton -Text 'Continue anyway' -Style EuQuiet -Do continue -Height 48
@@ -17,5 +17,5 @@ function New-EuNoRestorePage {
     $all = New-EuStack -Gap 24 -Children @($icon, $words, $buttons)
     $all.VerticalAlignment = 'Center'
     $all.Margin = '88,24'
-    $all
+    New-EuScroll $all
 }

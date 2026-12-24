@@ -39,17 +39,19 @@ function Set-EuWorkStep($Step, [string]$State) {
     $weight = 'Normal'
     if ($State -eq 'now') { $weight = 'SemiBold' }
     $Step.Text.FontWeight = $weight
+    $family = 'Segoe UI Variable Text, Segoe UI'
+    if ($State -eq 'now') { $family = 'Segoe UI' }
+    $Step.Text.FontFamily = New-Object Windows.Media.FontFamily $family
 }
 
 function New-EuWorkPage {
     $ui = $global:EuUi
-    $now = New-EuText '' -Size 30 -Line 36 -Head
+    $now = New-EuHeading '' -Size 30 -Line 36 -Tracking -0.01
     $words = New-EuStack -Gap 4 -Children @($now, (New-EuText (ConvertTo-EuText "Keep this window open until it's done.") -Line 22 -Color sub))
     $words.VerticalAlignment = 'Bottom'
-    $pct = New-EuText '0%' -Size 46 -Line 50 -Head -Color ic -Margin '24,0,0,0'
+    $pct = New-EuHeading '0%' -Size 46 -Line 50 -Color ic -Tracking -0.03
+    $pct.Margin = '24,0,0,0'
     $pct.VerticalAlignment = 'Bottom'
-    $pct.TextWrapping = 'NoWrap'
-    [Windows.Documents.Typography]::SetNumeralAlignment($pct, 'Tabular')
     $top = New-EuGrid -Columns '*', 'Auto'
     Add-EuCell $top $words 0
     Add-EuCell $top $pct 1
@@ -80,7 +82,7 @@ function New-EuWorkPage {
     $all = New-EuStack -Gap 30 -Children @((New-EuStack -Gap 18 -Children @($top, $bar)), $list)
     $all.VerticalAlignment = 'Center'
     $all.Margin = '88,24'
-    $all
+    New-EuScroll $all
 }
 
 function Update-EuWork {
@@ -95,7 +97,7 @@ function Update-EuWork {
         Set-EuWorkStep $work.Steps[$i] $steps[$i].State
         if (-not $current -and $steps[$i].State -eq 'now') { $current = $steps[$i].Name }
     }
-    if ($work.Now.Text -ne $current) { $work.Now.Text = $current }
+    Set-EuHeadingText $work.Now $current
 
     $target = [Math]::Max(0.0, [Math]::Min(100.0, [double]$job.Percent))
     $shown = $target
@@ -104,7 +106,7 @@ function Update-EuWork {
         if ([Math]::Abs($target - $shown) -lt 0.3) { $shown = $target }
         $ui.Run.Shown = $shown
     }
-    $work.Percent.Text = '{0}%' -f [int][Math]::Floor($shown)
+    Set-EuHeadingText $work.Percent ('{0}%' -f [int][Math]::Floor($shown))
     $work.Fill.Visibility = 'Visible'
     if ($shown -le 0) { $work.Fill.Visibility = 'Hidden' }
     $work.Bar.ColumnDefinitions[0].Width = New-Object Windows.GridLength ([Math]::Max($shown, 0.001)), ([Windows.GridUnitType]::Star)

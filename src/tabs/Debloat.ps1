@@ -12,11 +12,12 @@ function Get-EuDebloatPicks {
 function New-EuDebloatPage {
     $ui = $global:EuUi
     $data = Get-EuData 'debloat'
-    $head = New-EuHeading 'Debloat' 'Common junk is already ticked. Untick anything you want to keep.'
+    $head = New-EuPageHeading 'Debloat' 'Common junk is already ticked. Untick anything you want to keep.'
 
     $cards = @()
     foreach ($a in @($data.special)) {
-        $name = New-EuText $a.name -Size 18 -Line 22 -Head -Margin '0,0,28,0'
+        $name = New-EuHeading $a.name -Size 18 -Line 22
+        $name.Margin = '0,0,28,0'
         $note = New-EuText (ConvertTo-EuText $a.note) -Size 14 -Line 19 -Color sub -Margin '0,6,0,0'
         $c = New-EuCheck -Content (New-EuStack -Children @($name, $note)) -Style EuBigCard -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
         $c.MinHeight = 112

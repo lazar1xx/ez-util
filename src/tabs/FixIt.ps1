@@ -2,7 +2,9 @@
 
 function New-EuFixColumn([string]$Title, $Items) {
     $list = New-EuStack
-    [void]$list.Children.Add((New-EuText $Title -Size 20 -Line 25 -Head -Margin '0,0,0,12'))
+    $heading = New-EuHeading $Title -Size 20 -Line 25
+    $heading.Margin = '0,0,0,12'
+    [void]$list.Children.Add($heading)
     foreach ($f in @($Items)) {
         $color = 'sub'
         if ($f.warning) { $color = 'warn' }
@@ -16,7 +18,7 @@ function New-EuFixColumn([string]$Title, $Items) {
 
 function New-EuFixPage {
     $data = Get-EuData 'repairs'
-    $head = New-EuHeading 'Fix-it' 'Something not working? Each button does one repair.'
+    $head = New-EuPageHeading 'Fix-it' 'Something not working? Each button does one repair.'
     $cols = New-EuColumnGrid -Count 2 -Gap 32 -Items @(
         (New-EuFixColumn 'Repairs' $data.repairs),
         (New-EuFixColumn 'Put things back' $data.putBack)

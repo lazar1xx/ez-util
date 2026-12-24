@@ -65,7 +65,7 @@ function New-EuDonePage {
     if ($restart) { $sub = 'Restart your PC to finish.' }
 
     $head = New-EuStack -Gap 4 -Children @(
-        (New-EuText $title -Size 36 -Line 42 -Head),
+        (New-EuHeading $title -Size 36 -Line 42 -Tracking -0.015),
         (New-EuText $sub -Size 16 -Line 23 -Color sub)
     )
     $list = New-EuStack

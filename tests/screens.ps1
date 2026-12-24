@@ -6,6 +6,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $lib = Join-Path $root 'dist/easy-util.lib.ps1'
 $failed = 0
+$count = 0
 
 function Get-ErrorText($Record) {
     $lines = @("$($Record.Exception.GetType().FullName): $($Record.Exception.Message)", $Record.InvocationInfo.PositionMessage, $Record.ScriptStackTrace)
@@ -53,15 +54,15 @@ function New-FakeJob([string]$State, [bool]$Issue) {
     [hashtable]::Synchronized(@{ State = $State; Steps = $steps; Now = 'Removing apps'; Detail = ''; Percent = 62; Results = $results; Restart = $true })
 }
 
-function Save-Picture($Element, [string]$Path) {
-    $size = New-Object Windows.Size 1040, 700
+function Save-Picture($Element, [string]$Path, [int]$Width = 1040, [int]$Height = 700, [int]$Dpi = 96) {
+    $size = New-Object Windows.Size $Width, $Height
     foreach ($pass in 1, 2) {
         $Element.Measure($size)
         $Element.Arrange((New-Object Windows.Rect $size))
         $Element.UpdateLayout()
         [Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([Action] {}, [Windows.Threading.DispatcherPriority]::Background)
     }
-    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap 1040, 700, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+    $bmp = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]($Width * $Dpi / 96)), ([int]($Height * $Dpi / 96)), $Dpi, $Dpi, ([Windows.Media.PixelFormats]::Pbgra32)
     $bmp.Render($Element)
     $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
     $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bmp))
@@ -92,7 +93,6 @@ $screens = @(
     @{ File = 'NoRestorePoint'; Tab = 'Optimize'; View = 'norestore'; Job = 'asking' }
 )
 
-$count = 0
 foreach ($theme in 'Dark', 'Light') {
     try {
         $window = New-EuWindow -Theme $theme
@@ -124,12 +124,113 @@ foreach ($theme in 'Dark', 'Light') {
             Save-Picture $element (Join-Path $dir $file)
             $count++
             Write-Host "PASS  $file"
+            # Row heights, to compare with the design: Optimize 63, Debloat 45, Apps 164.
+            if ($theme -eq 'Dark' -and @('Optimize', 'Debloat', 'Apps') -contains $s.File) {
+                $first = $global:EuUi.Ids.Values | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_.Uid -notlike 'debloat|Edge' -and $_.Uid -notlike 'debloat|OneDrive' -and $_.Uid -notlike 'debloat|Copilot' } | Select-Object -First 1
+                Write-Host "INFO  $($s.File) row height $($first.ActualHeight)"
+            }
         }
         catch {
             $failed++
             Write-Host "FAIL  $file`n$(Get-ErrorText $_)"
         }
     }
+}
+
+# Extra pictures: small window, larger text, and states the design does not show.
+function New-ResultJob($Results, [bool]$Restart) {
+    [hashtable]::Synchronized(@{ State = 'finished'; Steps = @(); Now = ''; Detail = ''; Percent = 100; Results = $Results; Restart = $Restart })
+}
+function New-Row([string]$Name, [string]$Status, [string]$Group, [string]$Detail = '') {
+    [pscustomobject]@{ Name = $Name; Status = $Status; Detail = $Detail; Group = $Group }
+}
+
+# Puts one extra state on screen, saves it, and reports like the others.
+function Save-Extra([string]$File, [scriptblock]$Set, [int]$Width = 1040, [int]$Height = 700, [int]$Dpi = 96) {
+    try {
+        Hide-EuCloseAsk
+        Reset-EuPicks
+        $global:Eu.Job = $null
+        $global:EuUi.Run = $null
+        $after = @(& $Set) | Where-Object { $_ -is [scriptblock] } | Select-Object -Last 1
+        Save-Picture $element (Join-Path $dir "$File.png") $Width $Height $Dpi
+        if ($after) { & $after }
+        $script:count++
+        Write-Host "PASS  $File.png"
+    }
+    catch {
+        $script:failed++
+        Write-Host "FAIL  $File.png`n$(Get-ErrorText $_)"
+    }
+}
+
+try {
+    $window = New-EuWindow -Theme Dark
+    $element = $global:EuUi.Root
+    $window.Content = $null
+
+    $optimize = { Set-EuView -View tab -Tab Optimize }
+    $review = { Set-EuView -View review -Tab Optimize }
+    $unproven = {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Group = 'Unproven'
+        Set-EuView -View tab -Tab Optimize
+    }
+    foreach ($v in @(@('940', 96), @('125', 120), @('150', 144))) {
+        Save-Extra "x-$($v[0])-Optimize" $optimize 940 620 $v[1]
+        Save-Extra "x-$($v[0])-Review" $review 940 620 $v[1]
+        Save-Extra "x-$($v[0])-Custom-Unproven" $unproven 940 620 $v[1]
+    }
+    # A 1366 x 768 laptop at 125% has about this much room above the taskbar.
+    Save-Extra 'x-laptop-Debloat' { Set-EuView -View tab -Tab Debloat } 1092 566 120
+
+    # A real focus ring needs a window on screen, so the ring style is laid over one row.
+    Save-Extra 'x-focus' {
+        Set-EuView -View tab -Tab Optimize
+        Save-Picture $element (Join-Path $dir 'x-focus.png')
+        $target = $global:EuUi.Ids['mode|Safe']
+        $at = $target.TransformToAncestor($element).Transform((New-Object Windows.Point 0, 0))
+        $ring = New-Object Windows.Controls.Control
+        $ring.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'EuFocus')
+        $ring.Width = $target.ActualWidth
+        $ring.Height = $target.ActualHeight
+        [Windows.Controls.Canvas]::SetLeft($ring, $at.X)
+        [Windows.Controls.Canvas]::SetTop($ring, $at.Y)
+        $layer = New-Object Windows.Controls.Canvas
+        [void]$layer.Children.Add($ring)
+        [void]$element.Children.Add($layer)
+        { $element.Children.RemoveAt($element.Children.Count - 1) }
+    }
+
+    Save-Extra 'x-CloseQuestion' {
+        $global:Eu.Job = New-FakeJob 'running' $false
+        $global:EuUi.Run = @{ Kind = 'apply'; Settings = 9; Undo = $false; Shown = 62.0 }
+        Set-EuView -View work -Tab Optimize
+        Show-EuCloseAsk
+        { Hide-EuCloseAsk }
+    }
+
+    Save-Extra 'x-Finished-skipped' {
+        $global:Eu.Job = New-ResultJob @(
+            (New-Row 'Restore point' done restore),
+            (New-Row 'Game Mode' done setting),
+            (New-Row 'Delay big updates' skipped setting 'This needs Windows Pro.'),
+            (New-Row 'Clipchamp' done app),
+            (New-Row 'Edge' failed app 'Chrome did not open, so Edge was kept.')
+        ) $true
+        $global:EuUi.Run = @{ Kind = 'apply'; Settings = 2; Undo = $false; Shown = 100.0 }
+        Set-EuView -View done -Tab Optimize
+    }
+
+    Save-Extra 'x-Finished-Fix-it' {
+        $global:Eu.Job = New-ResultJob @((New-Row 'Reset the network' done fix)) $true
+        $global:EuUi.Run = @{ Kind = 'fix'; Settings = 0; Undo = $false; Shown = 100.0 }
+        Set-EuView -View done -Tab 'Fix-it'
+    }
+}
+catch {
+    $failed++
+    Write-Host "FAIL  extra pictures`n$(Get-ErrorText $_)"
 }
 
 Write-Host "RESULT  $count pictures, $failed failed"

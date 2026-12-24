@@ -80,14 +80,16 @@ function Set-EuTweakPick($Control, $Arg) {
 
 function New-EuOptimizePage {
     $ui = $global:EuUi
-    $head = New-EuHeading 'Optimize' 'Pick how far you want to go. You see every change before it happens.'
+    $head = New-EuPageHeading 'Optimize' 'Pick how far you want to go. You see every change before it happens.'
 
     $cards = @()
     foreach ($m in @(@('Safe', 'Low-risk settings only'), @('Gaming', 'Safe, debloat and gaming'), @('Custom', 'Choose every tweak yourself'))) {
         $on = $ui.Mode -eq $m[0]
         $sub = 'sub'
         if ($on) { $sub = 'accsub' }
-        $name = New-EuText $m[0] -Size 20 -Line 25 -Head
+        $ink = 'tx'
+        if ($on) { $ink = 'onacc' }
+        $name = New-EuHeading $m[0] -Size 20 -Line 25 -Color $ink
         $desc = New-EuText $m[1] -Size 14 -Line 19 -Color $sub -Margin '0,3,0,0'
         $b = New-EuRadio -Content (New-EuStack -Children @($name, $desc)) -Style EuMode -Checked $on -Do mode -Arg $m[0] -Name $m[0] -Group EuModes
         $b.MinHeight = 78

@@ -9,7 +9,8 @@
           TextElement.FontFamily="Segoe UI Variable Text, Segoe UI" TextElement.FontSize="15"
           TextElement.Foreground="{DynamicResource tx}" TextOptions.TextFormattingMode="Display">
         <AdornerDecorator>
-            <Grid>
+          <Grid>
+            <Grid x:Name="Main">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="48"/>
                     <RowDefinition Height="*"/>
@@ -25,7 +26,7 @@
                         <Rectangle Canvas.Left="2" Canvas.Top="9" Width="11" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource ic}"/>
                         <Rectangle Canvas.Left="2" Canvas.Top="15" Width="18" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource ic}"/>
                     </Canvas>
-                    <TextBlock x:Name="AppName" Text="Easy Util" Margin="10,0,0,0" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+                    <ContentControl x:Name="AppName" Margin="10,0,0,0" VerticalAlignment="Center" Focusable="False" IsTabStop="False"/>
                 </StackPanel>
                 <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="MinButton" Width="48" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Minimize" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -72,7 +73,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                                    <TextBlock x:Name="FootHead" FontWeight="SemiBold" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FootHead" FontWeight="SemiBold" FontFamily="Segoe UI" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="FootText" FontSize="14" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" Foreground="{DynamicResource sub}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -84,6 +85,8 @@
                     </Grid>
                 </Border>
             </Grid>
+            <Grid x:Name="Ask" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+          </Grid>
         </AdornerDecorator>
     </Grid>
 </Window>

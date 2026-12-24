@@ -28,6 +28,8 @@ function New-EuText {
         [Windows.Media.TextOptions]::SetTextFormattingMode($t, 'Ideal')
     }
     if ($Weight) { $t.FontWeight = $Weight }
+    # SemiBold needs the family that has a real semibold face.
+    if ($Weight -eq 'SemiBold' -and -not $Head) { $t.FontFamily = New-Object Windows.Media.FontFamily 'Segoe UI' }
     if ($Color) { Set-EuColor $t ([Windows.Controls.TextBlock]::ForegroundProperty) $Color }
     if ($Margin) { $t.Margin = $Margin }
     $t
@@ -107,6 +109,8 @@ function New-EuScroll($Content) {
     $s.VerticalScrollBarVisibility = 'Auto'
     $s.HorizontalScrollBarVisibility = 'Disabled'
     $s.Focusable = $false
+    # A grid placed straight in the viewer drew its rows 1 px too tall.
+    if ($Content -is [Windows.Controls.Grid]) { $Content = New-EuStack -Children @($Content) }
     $s.Content = $Content
     $s
 }
@@ -213,10 +217,10 @@ function New-EuCheck {
 }
 
 # Page title with the quiet line under it.
-function New-EuHeading([string]$Title, [string]$Text) {
+function New-EuPageHeading([string]$Title, [string]$Text) {
     New-EuStack -Gap 4 -Children @(
-        (New-EuText (ConvertTo-EuText $Title) -Size 30 -Line 36 -Head),
-        (New-EuText (ConvertTo-EuText $Text) -Line 22 -Color sub)
+        (New-EuHeading (ConvertTo-EuText $Title) -Size 30 -Line 36 -Tracking -0.01),
+        (New-EuText (ConvertTo-EuText $Text) -Line 22 -Color sub -Margin '0,-2,0,2')
     )
 }
 

@@ -47,13 +47,13 @@ function New-EuWindow {
 
     $w = Import-EuXaml 'Window'
     $ui.Window = $w
-    foreach ($n in 'Root', 'AppName', 'Nav', 'Slide', 'Tabs', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
+    foreach ($n in 'Root', 'Main', 'Ask', 'AppName', 'Nav', 'Slide', 'Tabs', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
         $ui[$n] = $w.FindName($n)
     }
     Set-EuTheme $Theme
     $ui.Root.Resources.MergedDictionaries.Add((Import-EuXaml 'Controls'))
     $w.Title = $global:Eu.Name
-    $ui.AppName.Text = $global:Eu.Name
+    $ui.AppName.Content = New-EuHeading $global:Eu.Name -Size 16 -Line 20
 
     $ui.MinButton.Add_Click({ $global:EuUi.Window.WindowState = 'Minimized' })
     $ui.MaxButton.Add_Click({
@@ -74,6 +74,10 @@ function New-EuWindow {
     $w.Add_PreviewKeyDown({
             $k = $_
             $el = $k.OriginalSource
+            if ($k.Key -eq 'Escape' -and $global:EuUi.Ask.Visibility -eq 'Visible') {
+                Hide-EuCloseAsk
+                $k.Handled = $true
+            }
             if ($k.Key -eq 'Return' -and $el -is [Windows.Controls.Primitives.ToggleButton]) {
                 if ($el -is [Windows.Controls.RadioButton]) { $el.IsChecked = $true }
                 else { $el.IsChecked = -not $el.IsChecked }
@@ -104,14 +108,8 @@ function Set-EuRoundCorners($Window) {
     catch { Write-Verbose "Corners stay square: $($_.Exception.Message)" }
 }
 
-function Show-EuApp {
-    $w = New-EuWindow
-    $area = [Windows.SystemParameters]::WorkArea
-    $w.MinWidth = [Math]::Min(940, $area.Width)
-    $w.MinHeight = [Math]::Min(620, $area.Height)
-    $w.Width = [Math]::Min(1040, $area.Width)
-    $w.Height = [Math]::Min(700, $area.Height)
-
+# Everything that only matters once the window is on screen.
+function Add-EuWindowEvents($w) {
     $w.Add_SourceInitialized({ Set-EuRoundCorners $global:EuUi.Window })
 
     # Reads the job's progress.
@@ -130,25 +128,34 @@ function Show-EuApp {
         })
     $themeTimer.Start()
 
+    $global:EuUi.ThemeTimer = $themeTimer
+
     # Closing during a job asks first, then stops after the current step.
     $w.Add_Closing({
             $e = $_
             $job = $global:Eu.Job
             if ($job -and ($job.State -eq 'running' -or $job.State -eq 'asking')) {
                 $e.Cancel = $true
-                if ($global:EuUi.CloseAfter) { return }
-                $text = ConvertTo-EuText "Easy Util is still working. Close it after the current step?"
-                if ([Windows.MessageBox]::Show($text, $global:Eu.Name, 'YesNo', 'Warning') -eq 'Yes') {
-                    $global:EuUi.CloseAfter = $true
-                    if ($job.State -eq 'asking') { Send-EuAnswer stop } else { Stop-EuJob }
-                }
+                if (-not $global:EuUi.CloseAfter) { Show-EuCloseAsk }
             }
         })
+    $w.Add_Closed({
+            $global:EuUi.Timer.Stop()
+            $global:EuUi.ThemeTimer.Stop()
+        })
+}
 
+function Show-EuApp {
+    $w = New-EuWindow
+    $area = [Windows.SystemParameters]::WorkArea
+    $w.MinWidth = [Math]::Min(940, $area.Width)
+    $w.MinHeight = [Math]::Min(620, $area.Height)
+    $w.Width = [Math]::Min(1040, $area.Width)
+    $w.Height = [Math]::Min(700, $area.Height)
+
+    Add-EuWindowEvents $w
     try { [void]$w.ShowDialog() }
     finally {
-        $timer.Stop()
-        $themeTimer.Stop()
         Remove-Variable -Name EuUi -Scope Global -ErrorAction SilentlyContinue
     }
 }
