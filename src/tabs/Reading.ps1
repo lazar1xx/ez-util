@@ -12,6 +12,10 @@ function New-EuReadingPage([string]$Tab) {
         default { $head = New-EuPageHeading 'Guides' 'Things worth doing by hand, in plain steps.' }
     }
 
+    # A short window has less air between things, so the buttons at the end stay in sight.
+    $tall = 46; $air = 16; $digits = 46; $inside = '26,24'
+    if ($ui.Short) { $tall = 38; $air = 10; $digits = 34; $inside = '24,16' }
+
     $rows = New-EuStack
     for ($i = 0; $i -lt $list.Count; $i++) {
         $r = $list[$i]
@@ -23,18 +27,18 @@ function New-EuReadingPage([string]$Tab) {
         $side.VerticalAlignment = 'Center'
         Add-EuCell $line $side 1
         $b = New-EuRadio -Content $line -Style EuListRow -Checked ($i -eq $at) -Do pick -Arg $i -Name $r.name -Group EuList
-        $b.MinHeight = 46
+        $b.MinHeight = $tall
         if ($i) { $b.Margin = '0,2,0,0' }
         [void]$rows.Children.Add($b)
     }
 
     $detail = New-EuStack
-    Add-EuChild $detail @((New-EuHeading $item.name -Size 21 -Line 26)) 16
+    Add-EuChild $detail @((New-EuHeading $item.name -Size 21 -Line 26)) $air
     if ($item.big) {
-        $big = New-EuHeading $item.big -Size 46 -Line 46 -Color ic -Tracking -0.03
-        Add-EuChild $detail @($big) 16
+        $big = New-EuHeading $item.big -Size $digits -Line $digits -Color ic -Tracking -0.03
+        Add-EuChild $detail @($big) $air
     }
-    Add-EuChild $detail @((New-EuText $item.caption -Line 22 -Color sub)) 16
+    Add-EuChild $detail @((New-EuText $item.caption -Line 22 -Color sub)) $air
 
     # The step list keeps its place even when empty, as in the design.
     $steps = New-EuStack
@@ -46,8 +50,8 @@ function New-EuReadingPage([string]$Tab) {
         Add-EuCell $line (New-EuText $s -Line 22) 2
         Add-EuChild $steps @($line) 10
     }
-    Add-EuChild $detail @($steps) 16
-    if ($item.note) { Add-EuChild $detail @((New-EuText $item.note -Size 14 -Line 21 -Color sub)) 16 }
+    Add-EuChild $detail @($steps) $air
+    if ($item.note) { Add-EuChild $detail @((New-EuText $item.note -Size 14 -Line 21 -Color sub)) $air }
 
     $actions = New-Object Windows.Controls.WrapPanel
     foreach ($text in @($item.buttons)) {
@@ -66,12 +70,12 @@ function New-EuReadingPage([string]$Tab) {
         $b.Content = $words
         [void]$actions.Children.Add($b)
     }
-    Add-EuChild $detail @($actions) 16
+    Add-EuChild $detail @($actions) $air
 
     $body = New-EuGrid -Columns '292', '16', '*'
     Add-EuCell $body (New-EuScroll $rows) 0
     $scroll = New-EuScroll $detail
-    Add-EuCell $body (New-EuBorder -Child $scroll -Background raise -Radius 14 -Padding '26,24') 2
+    Add-EuCell $body (New-EuBorder -Child $scroll -Background raise -Radius 14 -Padding $inside) 2
 
     New-EuPage -Children @($head, $body) -Gap 18 -Margin '28,24,28,24'
 }

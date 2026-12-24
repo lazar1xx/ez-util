@@ -65,6 +65,10 @@ function New-EuTweakRow($Tweak) {
     $c = New-EuCheck -Content (New-EuStack -Children @($top, $note)) -Style EuCheck -Checked $on -Do tweak -Arg $arg -Name $title
     $c.MinHeight = 62
     $c.Padding = '0,11'
+    if ($global:EuUi.Short) {
+        $c.MinHeight = 52
+        $c.Padding = '0,6'
+    }
     $c.VerticalContentAlignment = 'Top'
     $c
 }

@@ -68,7 +68,7 @@ function Get-EuReviewWarnings($Picks) {
     }
     # Said before it happens, so nobody is surprised by a Windows message halfway.
     if (-not $Picks.Undo -and ($Picks.Apps.Count -or @($Picks.Tweaks | Where-Object { $_.id -eq 'windows-update' }).Count)) {
-        $warnings += @{ Name = 'Windows may block a step'; Text = 'Smart App Control or your antivirus can stop a program this app starts. That is expected, and we never turn them off. The last screen says which step was left out.' }
+        $warnings += @{ Name = 'Windows may block a step'; Text = 'Smart App Control or your antivirus may block a step. That is normal, and we never turn them off. The last screen shows what was left out.' }
     }
     foreach ($a in $Picks.Apps) {
         if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
