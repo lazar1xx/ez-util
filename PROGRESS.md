@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 04:22 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 04:31 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next: get `server22` through every part of the tests.
+Next task: none. Phase 10 (Windows 10) is built. The owner has the next steps in `docs/MORNING.md`. There is no pull request for it yet.
 
 ## Tasks
 
@@ -54,11 +54,11 @@ Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next: get `se
 | 9.2 | Design and safety review of phase 9 | done | No "Stop". Three "Fix soon" and some smaller points, all fixed and tested on both machines: "Continue anyway" and "Done" no longer stand where "Clean now" was |
 | 9.3 | New README pictures, documents and a pull request for v0.1.1-preview | done | Pictures from `win11`. The start line in the README works once the owner publishes `v0.1.1-preview` |
 | 9.4 | Old Windows update files: ask for a restart instead of showing a DISM number | done | Found by the owner on a laptop. All checks passed on both machines, with the real cleanup and the real repair. The message itself is tested with the same number faked, not with a real waiting update. Not in a release yet |
-| 10.1 | Start on Windows 10, and give 10 and 11 each their own list of tweaks, apps and guides | working | The lists and all screens passed on `server22`. Turning off the taskbar news was refused by a protection of Windows on `win11`, so that is a guide now |
-| 10.2 | Help with the free security updates: "Security updates" on Start and "Free update sign-up" in Fix-it | working | Waiting for the Windows machines |
-| 10.3 | A third test machine, `server22` (Windows Server 2022), the closest to Windows 10 that GitHub has | working | "Reset Windows Update" and the "leftovers" part need another run there |
-| 10.4 | README and documents for Windows 10 | working | |
-| 10.5 | Safety and design review of phase 10 | working | |
+| 10.1 | Start on Windows 10, and give 10 and 11 each their own list of tweaks, apps and guides | done | All checks passed on all three machines, with pictures of every Windows 10 screen. Turning off the taskbar news was refused by a protection of Windows on `win11`, so that is a guide now. Not tested: a real Windows 10 PC, removing the Windows 10 apps, and whether Windows 10 lets Edge go |
+| 10.2 | Help with the free security updates: "Security updates" on Start and "Free update sign-up" in Fix-it | done | Tested with stand-ins, and for real only that nothing changes where Windows has no check for it. Not tested: a real sign-up |
+| 10.3 | A third test machine, `server22` (Windows Server 2022), the closest to Windows 10 that GitHub has | done | All parts passed, also the slow repairs, the update switch and removing Edge. Once a file `FailureReportMetadata_15372.txt` appeared in the temp folder of `win11`. It did not come back, so nobody knows which program made it. The test now writes down who owns such a file |
+| 10.4 | README and documents for Windows 10 | done | The start line in the README works once the owner publishes `v0.1.2-preview` |
+| 10.5 | Safety and design review of phase 10 | done | One "Stop": Mixed Reality Portal was ticked, and VR headsets need it. That and all smaller points are fixed. The lead looked at the pictures; the design has no new parts |
 
 ## Parked
 
