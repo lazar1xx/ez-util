@@ -299,6 +299,30 @@ Describe 'Being blocked by Windows or an antivirus' {
     }
 }
 
+Describe 'When Windows still has to restart to finish an update' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        Mock Get-EuSystemTool { $Name }
+        # The real answer of DISM, 0x800F0806.
+        Mock Wait-EuProcess {
+            $code = 0
+            if ($Info.FileName -eq 'Dism.exe') { $code = -2146498554 }
+            New-Object psobject -Property @{ ExitCode = $code; Output = ''; TimedOut = $false }
+        }
+    }
+
+    It 'asks for a restart instead of showing a number: <Call>' -ForEach @(
+        @{ Call = 'Clear-EuOldUpdate' }
+        @{ Call = 'Repair-EuWindowsFile' }
+    ) {
+        $result = & $Call -Name 'x'
+        $result.Status | Should -Be 'failed'
+        $result.Restart | Should -BeTrue
+        $result.Detail | Should -Be 'Windows has to restart first, to finish an update. Restart the PC and run this again.'
+    }
+}
+
 Describe 'Copying OneDrive files home' {
     BeforeEach {
         Initialize-Eu

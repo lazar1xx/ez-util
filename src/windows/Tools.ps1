@@ -82,6 +82,11 @@ function Stop-EuProcessTree {
     catch { Write-Verbose "Could not stop process ${Id}: $($_.Exception.Message)" }
 }
 
+# What DISM answers while Windows still has to restart to finish an update: 0x800F0806.
+function Get-EuPendingCode { -2146498554 }
+
+function Get-EuPendingText { 'Windows has to restart first, to finish an update. Restart the PC and run this again.' }
+
 # Like Invoke-EuNative, for tools that run for minutes.
 function Invoke-EuTool {
     param(

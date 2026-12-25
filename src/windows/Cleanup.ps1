@@ -108,7 +108,8 @@ function Clear-EuBin {
 function Clear-EuOldUpdate {
     param([string]$Name)
     # Never /ResetBase: it would stop updates from being uninstalled.
-    $run = Invoke-EuTool -File (Get-EuSystemTool 'Dism.exe') -Arguments '/Online', '/Cleanup-Image', '/StartComponentCleanup' -Ok 0, 3010 -Kind cleanup -ExpectSec 300 -TimeoutSec 3600
+    $run = Invoke-EuTool -File (Get-EuSystemTool 'Dism.exe') -Arguments '/Online', '/Cleanup-Image', '/StartComponentCleanup' -Ok 0, 3010, (Get-EuPendingCode) -Kind cleanup -ExpectSec 300 -TimeoutSec 3600
+    if ($run.ExitCode -eq (Get-EuPendingCode)) { return New-EuResult -Name $Name -Status failed -Group clean -Restart -Detail (Get-EuPendingText) }
     if ($run.ExitCode -eq 3010) { return New-EuResult -Name $Name -Status done -Group clean -Restart -Detail 'Restart the PC to finish.' }
     New-EuResult -Name $Name -Status done -Group clean
 }

@@ -5,8 +5,9 @@ function Repair-EuWindowsFile {
     $problems = @()
     $restart = $false
     try {
-        $run = Invoke-EuTool -File (Get-EuSystemTool 'Dism.exe') -Arguments '/Online', '/Cleanup-Image', '/RestoreHealth' -Ok 0, 3010 -ExpectSec 600 -TimeoutSec 5400
-        if ($run.ExitCode -eq 3010) { $restart = $true }
+        $run = Invoke-EuTool -File (Get-EuSystemTool 'Dism.exe') -Arguments '/Online', '/Cleanup-Image', '/RestoreHealth' -Ok 0, 3010, (Get-EuPendingCode) -ExpectSec 600 -TimeoutSec 5400
+        if ($run.ExitCode -ne 0) { $restart = $true }
+        if ($run.ExitCode -eq (Get-EuPendingCode)) { $problems += Get-EuPendingText }
     }
     catch { $problems += 'The Windows image could not be repaired. Check your internet and try again.' }
     Set-EuProgress -Part 0.5

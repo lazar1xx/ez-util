@@ -54,6 +54,7 @@ Read the section for your part before you write code. These come from reading Wi
 - **OneDrive** can hold the only copy of someone's Desktop, Documents and Pictures. Copy first, and delete an original only when its copy is exactly the same and OneDrive is gone. While OneDrive still runs, deleting a file also deletes it online. A folder that is a link can make the "copy" and the original one and the same file, so stop when there is a link on either side. A missing folder on a drive that is not plugged in is not an empty folder. If one file fails, stop and change nothing. An online-only file can look normal but have no data on the PC.
 - **Apps:** use `Remove-AppxPackage -AllUsers` and `Remove-AppxProvisionedPackage -Online`. A missing app is a skip, not an error.
 - `DISM /StartComponentCleanup` is fine. Never add `/ResetBase`.
+- DISM answers -2146498554 (`0x800F0806`) while Windows still has to restart to finish an update. It then does nothing. Seen on the owner's laptop. The app asks for a restart.
 - Do not start Disk Cleanup. It does its work but stays open until the mouse moves, 20 minutes long on both test machines.
 
 ## Installing things
