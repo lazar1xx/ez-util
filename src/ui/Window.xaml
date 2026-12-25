@@ -10,80 +10,62 @@
           TextElement.Foreground="{DynamicResource tx}" TextOptions.TextFormattingMode="Ideal">
         <AdornerDecorator>
           <Grid x:Name="Zoom">
+            <!-- Left: what you choose. Right: what is in it. Written in the order the Tab key follows. -->
             <Grid x:Name="Main">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="48"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="196"/>
+                    <ColumnDefinition Width="300"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="24,0,0,0">
-                    <Canvas Width="22" Height="22">
-                        <Rectangle Canvas.Left="2" Canvas.Top="3" Width="18" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource ic}"/>
-                        <Rectangle Canvas.Left="2" Canvas.Top="9" Width="11" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource ic}"/>
-                        <Rectangle Canvas.Left="2" Canvas.Top="15" Width="18" Height="4" RadiusX="2" RadiusY="2" Fill="{DynamicResource ic}"/>
+                <Border Grid.RowSpan="3" Background="{DynamicResource side}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="28,0,0,0">
+                    <Canvas Width="24" Height="24" UseLayoutRounding="False" SnapsToDevicePixels="False">
+                        <Path Data="M12,2.5 L20.5,7.25 V16.75 L12,21.5 L3.5,16.75 V7.25 Z" Stroke="{DynamicResource sidetx}" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                        <Path Data="M12,12 V2.5 M12,12 L20.5,16.75 M12,12 L3.5,16.75" Stroke="{DynamicResource sidetx}" StrokeThickness="1.5" Opacity="0.6"/>
+                        <Ellipse Canvas.Left="10" Canvas.Top="10" Width="4" Height="4" Fill="{DynamicResource sidetx}"/>
                     </Canvas>
                     <ContentControl x:Name="AppName" Margin="10,0,0,0" VerticalAlignment="Center" Focusable="False" IsTabStop="False"/>
                 </StackPanel>
-                <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="MinButton" Width="48" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Minimize" WindowChrome.IsHitTestVisibleInChrome="True">
+
+                <StackPanel x:Name="Tabs" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="36,0,0,0"/>
+                <ContentControl x:Name="Side" Grid.Row="1" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+
+                <ContentControl x:Name="Page" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+
+                <ContentControl x:Name="SideEnd" Grid.Row="2" Margin="28,16,28,28" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch"/>
+                <StackPanel x:Name="Foot" Grid.Row="2" Margin="28,16,28,28">
+                    <TextBlock x:Name="FootHead" FontWeight="SemiBold" FontFamily="Segoe UI" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" Foreground="{DynamicResource sidetx}"/>
+                    <TextBlock x:Name="FootText" FontSize="14" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" Foreground="{DynamicResource sidesub}"/>
+                    <Button x:Name="FootGo" Height="46" Margin="0,16,0,0" Style="{DynamicResource EuGo}"/>
+                    <Button x:Name="FootBack" Height="44" Margin="0,10,0,0" Content="Back" AutomationProperties.Name="Back" Style="{DynamicResource EuGoAlt}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="MinButton" Width="46" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Minimize" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Canvas Width="12" Height="12">
-                            <Path Data="M1,6 L11,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/>
+                            <Path Data="M1,6 L11,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.1"/>
                         </Canvas>
                     </Button>
-                    <Button x:Name="MaxButton" Width="48" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Maximize" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MaxButton" Width="46" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Maximize" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Canvas Width="12" Height="12">
-                            <Rectangle Canvas.Left="0.8" Canvas.Top="0.8" Width="10.4" Height="10.4" RadiusX="1.5" RadiusY="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/>
+                            <Rectangle Canvas.Left="1.5" Canvas.Top="1.5" Width="9" Height="9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.1"/>
                         </Canvas>
                     </Button>
-                    <Button x:Name="CloseButton" Width="48" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Close" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="CloseButton" Width="46" Height="48" Style="{DynamicResource EuTitle}" AutomationProperties.Name="Close" WindowChrome.IsHitTestVisibleInChrome="True">
                         <Canvas Width="12" Height="12">
-                            <Path Data="M1.5,1.5 L10.5,10.5 M10.5,1.5 L1.5,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/>
+                            <Path Data="M1.5,1.5 L10.5,10.5 M10.5,1.5 L1.5,10.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.1"/>
                         </Canvas>
                     </Button>
                 </StackPanel>
-
-                <Grid x:Name="Nav" Grid.Row="1" VerticalAlignment="Top" Margin="12,4,12,0">
-                    <Border x:Name="Slide" Width="172" Height="46" CornerRadius="10" VerticalAlignment="Top" HorizontalAlignment="Left" Background="{DynamicResource navon}">
-                        <Border.RenderTransform>
-                            <TranslateTransform/>
-                        </Border.RenderTransform>
-                    </Border>
-                    <StackPanel x:Name="Tabs"/>
-                </Grid>
-
-                <Border Grid.Row="1" Grid.Column="1" Margin="0,0,12,12" CornerRadius="14" Background="{DynamicResource panel}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <ContentControl x:Name="Page" MaxWidth="1400" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                            <ContentControl.RenderTransform>
-                                <TranslateTransform/>
-                            </ContentControl.RenderTransform>
-                        </ContentControl>
-                        <Border x:Name="Foot" Grid.Row="1" MinHeight="75" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource line}" Padding="28,14">
-                            <Grid MaxWidth="1344">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-                                    <TextBlock x:Name="FootHead" FontWeight="SemiBold" FontFamily="Segoe UI" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="FootText" FontSize="14" LineHeight="20" LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" Foreground="{DynamicResource sub}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="FootBack" Height="46" Padding="22,0" Margin="0,0,10,0" Content="Back" AutomationProperties.Name="Back" Style="{DynamicResource EuSecond}"/>
-                                    <Button x:Name="FootGo" Height="46" Style="{DynamicResource EuMain}"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </Grid>
-                </Border>
             </Grid>
             <Grid x:Name="Ask" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle"/>
           </Grid>

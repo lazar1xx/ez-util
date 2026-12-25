@@ -47,6 +47,9 @@ function Get-EuReviewWarnings($Picks) {
         }
     }
     $warnings += @(Get-EuOneDriveWarning $Picks.OneDrive)
+    foreach ($a in $Picks.Apps) {
+        if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
+    }
     if (-not $Picks.Undo) {
         foreach ($t in $Picks.Tweaks) {
             if ($t.warning -and -not $t.unproven) { $warnings += @{ Name = (Get-EuTweakTitle $t); Text = $t.warning } }
@@ -64,71 +67,50 @@ function Get-EuReviewWarnings($Picks) {
         }
     }
     if (@($Picks.Apps | Where-Object { $_.packages }).Count) {
-        $warnings += @{ Name = 'Apps go for everyone on this PC'; Text = 'What was saved inside an app goes too. Save your work somewhere else first.' }
+        $warnings += @{ Name = 'Apps go for everyone'; Text = 'Other people on this PC lose them too. What was saved inside an app goes as well, so save your work somewhere else first.' }
     }
     # Said before it happens, so nobody is surprised by a Windows message halfway.
     if (-not $Picks.Undo -and ($Picks.Apps.Count -or @($Picks.Tweaks | Where-Object { $_.id -eq 'windows-update' }).Count)) {
         $warnings += @{ Name = 'Windows may block a step'; Text = 'Smart App Control or your antivirus may block a step. That is normal, and we never turn them off. The last screen shows what was left out.' }
-    }
-    foreach ($a in $Picks.Apps) {
-        if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
     }
     $warnings
 }
 
 function New-EuWarningRow($Warning) {
     $icon = New-EuIcon (Get-EuIconData 'Triangle') 20 warn
-    $icon.VerticalAlignment = 'Top'
-    $words = New-EuStack -Children @(
-        (New-EuText (ConvertTo-EuText $Warning.Name) -Line 20 -Weight SemiBold -Color warn),
-        (New-EuText (ConvertTo-EuText $Warning.Text) -Size 14 -Line 20)
-    )
-    $g = New-EuGrid -Columns '20', '12', '*', 'Auto'
-    Add-EuCell $g $icon 0
-    Add-EuCell $g $words 2
+    $words = New-EuStack -Gap 10 -Children @(New-EuText (ConvertTo-EuText $Warning.Text) -Size 14 -Line 20)
     if ($Warning.Choice) {
         $choice = $Warning.Choice
-        $sides = New-EuStack -Across
-        foreach ($option in $choice.Options) {
-            $b = New-EuRadio -Content $option[1] -Style EuSeg -Checked ($choice.Now -eq $option[0]) -Do $choice.Do -Arg $option[0] -Name $option[1] -Group "EuReview$($choice.Do)"
-            $b.Height = 40
-            [void]$sides.Children.Add($b)
-        }
-        $box = New-EuBorder -Child $sides -Background panel -Radius 12 -Padding '3' -Margin '12,0,0,0'
-        $box.VerticalAlignment = 'Top'
-        Add-EuCell $g $box 3
+        $switch = New-EuSwitch -Options $choice.Options -Now $choice.Now -Do $choice.Do
+        $switch.HorizontalAlignment = 'Left'
+        Add-EuChild $words @($switch) 10
     }
-    $g
+    $line = New-EuRowWords (ConvertTo-EuText $Warning.Name) $words -NameColor warn
+    foreach ($part in @($icon) + @($line.Children)) { $part.VerticalAlignment = 'Top' }
+    New-EuPlainRow -Lead $icon -Content $line -MinHeight 0 -Padding '0,12'
 }
 
 function New-EuReviewList([string]$Title, [string]$Mark, [string[]]$Names) {
-    $items = @()
-    foreach ($n in $Names) {
-        $icon = New-EuIcon $Mark 14 ic -Box 14
-        $icon.VerticalAlignment = 'Center'
-        $g = New-EuGrid -Columns '14', '10', '*'
-        Add-EuCell $g $icon 0
-        Add-EuCell $g (New-EuText $n -Line 20) 2
-        $items += $g
-    }
-    New-EuStack -Gap 10 -Children @(
-        (New-EuHeading $Title -Size 18 -Line 23),
-        (New-EuColumnGrid -Items $items -Count 3 -Gap 20 -RowGap 9)
-    )
+    $items = @(foreach ($n in $Names) {
+            $icon = New-EuIcon $Mark 16 acc -Thickness 2.4
+            $icon.VerticalAlignment = 'Center'
+            $g = New-EuGrid -Columns '16', '10', '*'
+            Add-EuCell $g $icon 0
+            Add-EuCell $g (New-EuText $n -Line 20) 2
+            $g
+        })
+    $columns = 3
+    if ($global:EuUi.Narrow) { $columns = 2 }
+    New-EuSection $Title '' (New-EuColumnGrid -Items $items -Count $columns -Gap 12 -RowGap 10)
 }
 
 function New-EuReviewPage {
     $picks = Get-EuReviewPicks
-    $head = New-EuPageHeading 'Review your changes' 'Nothing has changed yet. This is everything that will happen.'
-    $body = New-EuStack
-    $body.Margin = '0,0,0,18'
-
+    Set-EuSide -Title 'Review' -Text 'Nothing has changed yet. This is everything that will happen.'
+    $parts = @()
     $warnings = @(Get-EuReviewWarnings $picks)
     if ($warnings.Count) {
-        $rows = New-EuStack -Gap 12 -Children @(foreach ($w in $warnings) { New-EuWarningRow $w })
-        $box = New-EuBorder -Child $rows -Background warnbg -Radius 12 -Padding '18,16'
-        Set-EuName $box 'Read these first'
-        Add-EuChild $body @($box) 20
+        $parts += New-EuSection 'Read these first' '' (New-EuList @(foreach ($w in $warnings) { New-EuWarningRow $w }))
     }
     if ($picks.Tweaks.Count) {
         $title = 'Settings to change'
@@ -137,11 +119,10 @@ function New-EuReviewPage {
             $title = 'Settings going back to normal'
             $names = @($picks.Tweaks | ForEach-Object { $_.name })
         }
-        Add-EuChild $body @((New-EuReviewList $title 'M2.5 7.5l3 3 6-7' $names)) 20
+        $parts += New-EuReviewList $title (Get-EuIconData 'Done') $names
     }
     if ($picks.Apps.Count) {
-        $names = @($picks.Apps | ForEach-Object { $_.name })
-        Add-EuChild $body @((New-EuReviewList 'Apps to remove' 'M3 7h8' $names)) 20
+        $parts += New-EuReviewList 'Apps to remove' (Get-EuIconData 'Skipped') @($picks.Apps | ForEach-Object { $_.name })
     }
-    New-EuPage -Children @($head, (New-EuScroll $body)) -Gap 18
+    New-EuPage -Children $parts
 }

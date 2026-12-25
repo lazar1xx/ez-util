@@ -37,7 +37,9 @@ These are the owner's final choices. If another document says something differen
 
 ## Design
 
-- The look is "Volt": near-black with lime green, tabs down the left side. The owner picked it from three.
+- Changed on December 25, 2026. The look is "Split": the choices in a panel on the left, one tidy list on the right, one soft color. The owner picked it from six. It replaces "Volt" (near-black with lime green), which looked too much like any other app built with AI.
+- It must be "sleek, clean and very organized and easy to look at". Not like a video game menu, and never too much going on.
+- The logo is a hexagon with three spokes and a dot in the middle. The owner chose it.
 - Clean, sleek, professional and very organized, with simple animations and a simple layout.
 - `design/mockup.html` is the final design. Match it. Small improvements are welcome if they keep the look. Bigger ones go in `IDEAS.md`.
 - Dark and light versions follow the Windows setting.

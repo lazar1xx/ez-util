@@ -81,8 +81,10 @@ $screens = @(
     @{ File = 'Custom-Unproven'; Tab = 'Optimize'; Mode = 'Custom'; Group = 'Unproven' }
     @{ File = 'CustomDefault'; Tab = 'Optimize'; Mode = 'Custom'; Way = 'Windows default' }
     @{ File = 'Debloat'; Tab = 'Debloat' }
+    @{ File = 'Debloat-Useful'; Tab = 'Debloat'; List = 'usefulToSome' }
     @{ File = 'Cleanup'; Tab = 'Cleanup' }
     @{ File = 'Fix-it'; Tab = 'Fix-it' }
+    @{ File = 'Fix-it-Back'; Tab = 'Fix-it'; List = 'putBack' }
     @{ File = 'Apps'; Tab = 'Apps' }
     @{ File = 'Myths'; Tab = 'Myths' }
     @{ File = 'Guides'; Tab = 'Guides' }
@@ -112,6 +114,7 @@ foreach ($theme in 'Dark', 'Light') {
             if ($s.Mode) { $ui.Mode = $s.Mode }
             if ($s.Group) { $ui.Group = $s.Group }
             if ($s.Way) { $ui.Way = $s.Way }
+            if ($s.List) { $ui.DebloatTab = $s.List; $ui.FixTab = $s.List }
             $global:Eu.Job = $null
             $ui.Run = $null
             if ($s.Job) {
@@ -124,7 +127,7 @@ foreach ($theme in 'Dark', 'Light') {
             Save-Picture $element (Join-Path $dir $file)
             $count++
             Write-Host "PASS  $file"
-            # Row heights, to compare with the design: Optimize 63, Debloat 45, Apps 164.
+            # Row heights, to compare with the design: Optimize 56, Debloat 42, Apps 56.
             if ($theme -eq 'Dark' -and @('Optimize', 'Debloat', 'Apps') -contains $s.File) {
                 $first = $global:EuUi.Ids.Values | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_.Uid -notlike 'debloat|Edge' -and $_.Uid -notlike 'debloat|OneDrive' -and $_.Uid -notlike 'debloat|Copilot' } | Select-Object -First 1
                 Write-Host "INFO  $($s.File) row height $($first.ActualHeight)"
@@ -182,6 +185,19 @@ try {
         Save-Extra "x-$($v[0])-Review" $review 940 620 $v[1]
         Save-Extra "x-$($v[0])-Custom-Unproven" $unproven 940 620 $v[1]
     }
+    # The longest warning in place of a note, and Review when settings go back.
+    Save-Extra 'x-940-Custom-Warning' {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Group = 'Updates'
+        $global:EuUi.Custom['windows-update'] = $true
+        Set-EuView -View tab -Tab Optimize
+    } 940 620
+    Save-Extra 'x-Review-Undo' {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Way = 'Windows default'
+        foreach ($id in 'windows-update', 'usage-data', 'game-mode') { $global:EuUi.Custom[$id] = $true }
+        Set-EuView -View review -Tab Optimize
+    }
     # The room above the taskbar on real screens, in Windows' own units: a 1366 x 768 laptop at 125% and
     # 150%, a full HD laptop at 150%, and maximized on full HD, 1440p, ultrawide and 4K at 100%.
     $debloat = { Set-EuView -View tab -Tab Debloat }
@@ -193,6 +209,19 @@ try {
         Save-Extra "x-$($v[0])-Start" $start $v[1] $v[2] $v[3]
     }
 
+    # The icon Windows gets for the taskbar.
+    try {
+        $icon = New-Object Windows.Controls.Image
+        $icon.Source = $window.Icon
+        Save-Picture $icon (Join-Path $dir 'x-icon.png') 256 256
+        $count++
+        Write-Host 'PASS  x-icon.png'
+    }
+    catch {
+        $failed++
+        Write-Host "FAIL  x-icon.png`n$(Get-ErrorText $_)"
+    }
+
     # A real focus ring needs a window on screen, so the ring style is laid over one row.
     Save-Extra 'x-focus' {
         Set-EuView -View tab -Tab Optimize
@@ -200,7 +229,7 @@ try {
         $target = $global:EuUi.Ids['mode|Safe']
         $at = $target.TransformToAncestor($element).Transform((New-Object Windows.Point 0, 0))
         $ring = New-Object Windows.Controls.Control
-        $ring.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'EuFocus')
+        $ring.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'EuFocusSide')
         $ring.Width = $target.ActualWidth
         $ring.Height = $target.ActualHeight
         [Windows.Controls.Canvas]::SetLeft($ring, $at.X)

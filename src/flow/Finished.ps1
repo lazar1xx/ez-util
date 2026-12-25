@@ -79,37 +79,21 @@ function New-EuDonePage {
     $sub = 'You can close the app or keep going.'
     if ($restart) { $sub = 'Restart your PC to finish.' }
 
-    $head = New-EuStack -Gap 4 -Children @(
-        (New-EuHeading $title -Size 36 -Line 42 -Tracking -0.015),
-        (New-EuText $sub -Size 16 -Line 23 -Color sub)
-    )
-    $list = New-EuStack
-    foreach ($r in $rows) {
-        $color = @{ Done = 'ic'; Skipped = 'sub'; Triangle = 'warn' }[$r.Mark]
-        $icon = New-EuIcon (Get-EuIconData $r.Mark) 22 $color -Thickness 2.2
-        $icon.VerticalAlignment = 'Top'
-        $words = New-EuStack -Gap 2 -Children @(
-            (New-EuText $r.Title -Size 16 -Line 22 -Weight SemiBold),
-            (New-EuText $r.Text -Size 14 -Line 20 -Color sub)
-        )
-        $g = New-EuGrid -Columns '22', '14', '*'
-        Add-EuCell $g $icon 0
-        Add-EuCell $g $words 2
-        $line = New-EuBorder -Child $g -Brush line -Thickness '0,1,0,0' -Padding '0,12'
-        $line.MinHeight = 58
-        [void]$list.Children.Add($line)
-    }
-
     if ($restart) {
         $buttons = @(
-            (New-EuButton -Text 'Restart now' -Style EuMain -Do restart -Height 48 -Padding '28,0'),
-            (New-EuButton -Text 'Later' -Style EuSecond -Do finish -Height 48 -Padding '22,0')
+            (New-EuButton -Text 'Restart now' -Style EuGo -Do restart -Height 46),
+            (New-EuButton -Text 'Later' -Style EuGoAlt -Do finish)
         )
     }
-    else { $buttons = @(New-EuButton -Text 'Done' -Style EuMain -Do finish -Height 48 -Padding '28,0') }
+    else { $buttons = @(New-EuButton -Text 'Done' -Style EuGo -Do finish -Height 46) }
+    Set-EuSide -Title $title -Text $sub -Buttons $buttons
 
-    $all = New-EuStack -Gap 26 -Children @($head, $list, (New-EuStack -Across -Gap 10 -Children $buttons))
-    $all.VerticalAlignment = 'Center'
-    $all.Margin = '88,24'
-    New-EuScroll $all
+    $list = foreach ($r in $rows) {
+        $color = @{ Done = 'acc'; Skipped = 'sub'; Triangle = 'warn' }[$r.Mark]
+        $icon = New-EuIcon (Get-EuIconData $r.Mark) 20 $color -Thickness 2.2
+        $line = New-EuRowWords $r.Title $r.Text
+        foreach ($part in @($icon) + @($line.Children)) { $part.VerticalAlignment = 'Top' }
+        New-EuPlainRow -Lead $icon -Content $line -MinHeight 0 -Padding '0,15'
+    }
+    New-EuPage -Children @(New-EuList $list)
 }

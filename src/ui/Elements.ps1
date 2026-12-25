@@ -150,14 +150,6 @@ function New-EuIcon {
 
 function Get-EuIconData([string]$Name) {
     switch ($Name) {
-        'Start' { 'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8' }
-        'Optimize' { 'M13 2L3 14h9l-1 8 10-12h-9l1-8z' }
-        'Debloat' { 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6' }
-        'Cleanup' { 'M14 3l-3 9M7 12h9l3 9H4l3-9zM9 21l1-4M14 21v-4' }
-        'Fix-it' { 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z' }
-        'Apps' { 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6' }
-        'Myths' { 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-2.9 3-2.9 3M12 17h.01' }
-        'Guides' { 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' }
         'Triangle' { 'M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.5v0.01' }
         'Done' { 'M5 12.5l4.5 4.5L19 7' }
         'Skipped' { 'M6 12h12' }
@@ -216,30 +208,143 @@ function New-EuCheck {
     $c
 }
 
-# Page title with the quiet line under it. A short window has no room for that line on the tabs.
-function New-EuPageHeading([string]$Title, [string]$Text) {
-    if ($global:EuUi.Short -and $global:EuUi.View -eq 'tab') { return New-EuHeading (ConvertTo-EuText $Title) -Size 24 -Line 30 -Tracking -0.01 }
-    New-EuStack -Gap 4 -Children @(
-        (New-EuHeading (ConvertTo-EuText $Title) -Size 30 -Line 36 -Tracking -0.01),
-        (New-EuText (ConvertTo-EuText $Text) -Line 22 -Color sub -Margin '0,-2,0,2')
-    )
+# A title that goes on to the next line when the left panel is too narrow for it.
+function New-EuSideTitle([string]$Text) {
+    $units = (Get-EuHeadingFont).Units
+    $lines = @()
+    foreach ($word in $Text.Split(' ')) {
+        $shape = $null
+        if ($lines.Count) { $shape = Get-EuHeadingShape "$($lines[-1]) $word" -0.01 }
+        if ($shape -and $shape.Width * 34 / $units -le 244) { $lines[-1] = "$($lines[-1]) $word" }
+        else { $lines += $word }
+    }
+    New-EuStack -Children @(foreach ($l in $lines) { New-EuHeading $l -Size 34 -Line 40 -Tracking -0.01 -Color sidetx })
 }
 
-# A page: rows stacked with a gap, the last one taking the rest of the height.
-function New-EuPage {
-    param([object[]]$Children, [double]$Gap, [string]$Margin = '28,24,28,0')
-    $rows = @()
-    for ($i = 0; $i -lt $Children.Count - 1; $i++) { $rows += 'Auto' }
-    $rows += '*'
-    $g = New-EuGrid -Columns '*' -Rows $rows
-    if ($global:EuUi.Short) {
-        $Margin = $Margin -replace ',24,', ',16,'
-        $Gap = [Math]::Min($Gap, 12)
+# Fills the left panel: a title, a quiet line, the choices, and at the bottom the buttons of a
+# screen that has its own. The other screens use the main button (Set-EuFooter).
+function Set-EuSide {
+    param([string]$Title, [string]$Text = '', [object[]]$Items = @(), [object[]]$Buttons = @())
+    $ui = $global:EuUi
+    $short = $ui.Short
+    $all = New-EuStack -Children @(New-EuSideTitle (ConvertTo-EuText $Title))
+    # A short window has no room for the line above a long list. While working it always stays.
+    if ($Text -and -not ($short -and $Items.Count -gt 6 -and $ui.View -eq 'tab')) {
+        [void]$all.Children.Add((New-EuText (ConvertTo-EuText $Text) -Size 14 -Line 20 -Color sidesub -Margin '0,6,0,0'))
     }
-    $g.Margin = $Margin
-    for ($i = 0; $i -lt $Children.Count; $i++) {
-        if ($i) { $m = $Children[$i].Margin; $m.Top = $m.Top + $Gap; $Children[$i].Margin = $m }
-        Add-EuCell $g $Children[$i] 0 $i
+    if ($Items.Count) {
+        $list = New-EuStack -Gap 2 -Children $Items
+        $list.Margin = '-12,20,-12,0'
+        if ($short) { $list.Margin = '-12,12,-12,0' }
+        [void]$all.Children.Add($list)
     }
+    $all.Margin = '28,26,28,0'
+    if ($short) { $all.Margin = '28,12,28,0' }
+    $ui.Side.Content = New-EuScroll $all
+    if ($Buttons.Count) { $ui.SideEnd.Content = New-EuStack -Gap 10 -Children $Buttons }
+}
+
+# A choice in the left panel, with a line that explains it.
+function New-EuChoice([string]$Name, [string]$Note, [bool]$On, [string]$Do, $Arg, [string]$Group) {
+    $words = New-EuStack -Children @((New-EuText $Name -Line 20 -Weight SemiBold), (New-EuText $Note -Size 13 -Line 18 -Color sidesub))
+    $b = New-EuRadio -Content $words -Style EuMode -Checked $On -Do $Do -Arg $Arg -Name $Name -Group $Group
+    $b.MinHeight = 58
+    $b
+}
+
+# Two choices next to each other, one of them on.
+function New-EuSwitch([object[]]$Options, [string]$Now, [string]$Do) {
+    $sides = New-EuStack -Across
+    foreach ($option in $Options) {
+        $b = New-EuRadio -Content $option[1] -Style EuSeg -Checked ($Now -eq $option[0]) -Do $Do -Arg $option[0] -Name $option[1] -Group "EuSwitch$Do"
+        $b.Height = 32
+        [void]$sides.Children.Add($b)
+    }
+    New-EuBorder -Child $sides -Brush line2 -Thickness '1' -Radius 9 -Padding '3'
+}
+
+# The name of a row, its note on the same line, and something small at the end. In a row without a
+# box the name is 36 wider, so all notes start at the same place.
+function New-EuRowWords {
+    param($Name, $Note, $Tail = $null, [string]$NameColor = '', [double]$NameWidth = 200)
+    if ($Name -is [string]) { $Name = New-EuText $Name -Line 20 -Weight SemiBold -Color $NameColor }
+    if ($Note -is [string]) { $Note = New-EuText $Note -Size 14 -Line 20 -Color sub }
+    $g = New-EuGrid -Columns $NameWidth, '16', '*', 'Auto'
+    Add-EuCell $g $Name 0
+    Add-EuCell $g $Note 2
+    if ($Tail) {
+        $m = $Tail.Margin
+        $m.Left = 16
+        $Tail.Margin = $m
+        Add-EuCell $g $Tail 3
+    }
+    foreach ($part in $g.Children) { $part.VerticalAlignment = 'Center' }
     $g
+}
+
+# A row with a box. The whole row can be clicked.
+function New-EuCheckRow {
+    param($Content, [bool]$Checked, [string]$Do, $Arg, [string]$Name)
+    $c = New-EuCheck -Content $Content -Style EuCheck -Checked $Checked -Do $Do -Arg $Arg -Name $Name
+    $c.MinHeight = 56
+    $c.Padding = '0,9'
+    if ($global:EuUi.Short) {
+        $c.MinHeight = 46
+        $c.Padding = '0,2'
+    }
+    $c
+}
+
+# A row without a box. Something can stand in front, such as a step's number.
+function New-EuPlainRow {
+    param($Content, $Lead = $null, [double]$MinHeight = 56, [string]$Padding = '0,9')
+    if ($Lead) {
+        $g = New-EuGrid -Columns '20', '16', '*'
+        Add-EuCell $g $Lead 0
+        Add-EuCell $g $Content 2
+        $Content = $g
+    }
+    $b = New-EuBorder -Child $Content -Brush line -Thickness '0,1,0,0' -Padding $Padding
+    $b.MinHeight = $MinHeight
+    $b
+}
+
+# Rows under each other, with a line above each one and below the last.
+function New-EuList([object[]]$Rows) {
+    if ($Rows.Count) { $Rows[-1].BorderThickness = '0,1,0,1' }
+    New-EuStack -Children $Rows
+}
+
+# A small title above a list, with an optional quiet note next to it.
+function New-EuSection([string]$Title, [string]$Note, $Body) {
+    $name = New-EuHeading $Title -Size 18 -Line 24
+    $top = New-EuStack -Across -Children @($name)
+    if ($Note) {
+        $words = New-EuText $Note -Size 14 -Line 20 -Color sub -Margin '12,0,0,1'
+        $words.VerticalAlignment = 'Bottom'
+        [void]$top.Children.Add($words)
+    }
+    New-EuStack -Gap 10 -Children @($top, $Body)
+}
+
+# On a wide screen a page stops growing and stays at the left, near the choices.
+function New-EuLimit($Content) {
+    $g = New-EuGrid -Columns '*', '*'
+    $g.ColumnDefinitions[0].Width = New-Object Windows.GridLength 10000, ([Windows.GridUnitType]::Star)
+    $g.ColumnDefinitions[0].MaxWidth = 1000
+    Add-EuCell $g $Content 0
+    $g
+}
+
+# The right side of the window: parts under each other, scrolling when they do not fit.
+function New-EuPage {
+    param([object[]]$Children, [double]$Gap = 26)
+    $ui = $global:EuUi
+    if ($ui.Short) { $Gap = [Math]::Min($Gap, 18) }
+    $all = New-EuStack -Gap $Gap -Children $Children
+    $edge = 36
+    if ($ui.Narrow) { $edge = 24 }
+    $all.Margin = "$edge,26,$edge,16"
+    if ($ui.Short) { $all.Margin = "$edge,10,$edge,10" }
+    New-EuScroll (New-EuLimit $all)
 }

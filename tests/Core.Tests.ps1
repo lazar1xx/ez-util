@@ -65,7 +65,7 @@ Describe 'The build script' {
         $copy = New-BuildCopy
         & (Join-Path $copy 'build.ps1') -Tag 'v0.1.0-preview'
         . (Join-Path $copy 'dist/ez-util.lib.ps1')
-        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/ez-util.ps1'
+        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazar1xx/ez-util/releases/download/v0.1.0-preview/ez-util.ps1'
     }
 
     It 'refuses a tag that could break the script' {
@@ -84,8 +84,7 @@ Describe 'The build script' {
         $text = [IO.File]::ReadAllText((Join-Path $root 'dist/ez-util.ps1'))
         $text | Should -Match '(?m)^# MIT License$'
         $text | Should -Match '(?m)^# SIL OPEN FONT LICENSE Version 1\.1'
-        $text | Should -Match '(?m)^# Copyright \(c\) 2013-2023 Cole Bemis'
-        $text | Should -Match '(?m)^# ISC License$'
+        $text | Should -Match '(?m)^# Copyright 2021 The Albert Sans Project Authors'
         $start = "`nStart-EzUtil`n"
         $text.Substring($text.LastIndexOf($start) + $start.Length) | Should -Not -Match '(?m)^[^#\r\n]'
     }
@@ -101,6 +100,8 @@ Describe 'Fitting any screen' {
         $fit = Get-EuFit 1040 700
         $fit.Scale | Should -Be 1
         $fit.Short | Should -BeFalse
+        $fit.Narrow | Should -BeFalse
+        (Get-EuFit 940 620).Narrow | Should -BeTrue
     }
     It 'draws a <Width> x <Height> window at <Scale>, short: <Short>' -ForEach @(
         @{ Width = 940; Height = 620; Scale = 1; Short = $true }

@@ -13,6 +13,7 @@ function Invoke-EuAction($Control) {
             'pick' { $ui.Pick[$ui.Tab] = $arg; Update-EuView }
             'tweak' { Set-EuTweakPick $Control $arg }
             'debtab' { $ui.DebloatTab = $arg; Update-EuView }
+            'fixtab' { $ui.FixTab = $arg; Update-EuView }
             'debloat' { $ui.Debloat[$arg] = [bool]$Control.IsChecked; Update-EuFooter }
             'clean' { $ui.Clean[$arg] = [bool]$Control.IsChecked; Update-EuFooter }
             'app' { $ui.Apps[$arg] = [bool]$Control.IsChecked; Update-EuFooter }
@@ -43,7 +44,7 @@ function Invoke-EuAction($Control) {
 
 function Show-EuError([string]$Text) { [void][Windows.MessageBox]::Show($Text, $global:Eu.Name) }
 
-# A box or card that was just picked takes on its color in 160 ms.
+# A box or choice that was just picked takes on its color in 160 ms.
 function Start-EuColorFade($Control) {
     # Some clicks draw the page again; then the new control is the one to fade.
     $target = $global:EuUi.Ids[$Control.Uid]

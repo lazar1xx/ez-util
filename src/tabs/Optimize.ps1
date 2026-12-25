@@ -50,27 +50,15 @@ function New-EuTweakRow($Tweak) {
     $title = Get-EuTweakTitle $Tweak
     if ($undo) { $title = $Tweak.name }
 
-    $top = New-EuGrid -Columns '*', 'Auto'
-    Add-EuCell $top (New-EuText $title -Line 20 -Weight SemiBold) 0
+    $tag = $null
     if ($Tweak.label -and -not $undo) {
         $color = 'sub'
         if ($Tweak.label -eq 'Warning') { $color = 'warn' }
-        $tag = New-EuText $Tweak.label -Size 13 -Line 18 -Color $color -Margin '10,1,0,0'
-        Add-EuCell $top $tag 1
+        $tag = New-EuText $Tweak.label -Size 13 -Line 18 -Color $color
     }
     $note = New-EuText '' -Size 14 -Line 20
     Set-EuTweakNote $note $Tweak $on
-
-    $arg = @{ Tweak = $Tweak; Note = $note }
-    $c = New-EuCheck -Content (New-EuStack -Children @($top, $note)) -Style EuCheck -Checked $on -Do tweak -Arg $arg -Name $title
-    $c.MinHeight = 62
-    $c.Padding = '0,11'
-    if ($global:EuUi.Short) {
-        $c.MinHeight = 52
-        $c.Padding = '0,6'
-    }
-    $c.VerticalContentAlignment = 'Top'
-    $c
+    New-EuCheckRow -Content (New-EuRowWords $title $note $tag) -Checked $on -Do tweak -Arg @{ Tweak = $Tweak; Note = $note } -Name $title
 }
 
 function Set-EuTweakPick($Control, $Arg) {
@@ -84,48 +72,29 @@ function Set-EuTweakPick($Control, $Arg) {
 
 function New-EuOptimizePage {
     $ui = $global:EuUi
-    $head = New-EuPageHeading 'Optimize' 'Pick how far you want to go. You see every change before it happens.'
-
-    $cards = @()
-    foreach ($m in @(@('Safe', 'Low-risk settings only'), @('Gaming', 'Safe, debloat and gaming'), @('Custom', 'Choose every tweak yourself'))) {
-        $on = $ui.Mode -eq $m[0]
-        $sub = 'sub'
-        if ($on) { $sub = 'accsub' }
-        $ink = 'tx'
-        if ($on) { $ink = 'onacc' }
-        $name = New-EuHeading $m[0] -Size 20 -Line 25 -Color $ink
-        $words = @($name, (New-EuText $m[1] -Size 14 -Line 19 -Color $sub -Margin '0,3,0,0'))
-        $tall = 78
-        if ($ui.Short) { $words = @($name); $tall = 46 }
-        $b = New-EuRadio -Content (New-EuStack -Children $words) -Style EuMode -Checked $on -Do mode -Arg $m[0] -Name $m[0] -Group EuModes
-        $b.MinHeight = $tall
-        $cards += $b
+    $modes = foreach ($m in @(@('Safe', 'Low-risk settings only'), @('Gaming', 'Safe, debloat and gaming'), @('Custom', 'Choose every tweak yourself'))) {
+        New-EuChoice $m[0] $m[1] ($ui.Mode -eq $m[0]) mode $m[0] EuModes
     }
-    $parts = @($head, (New-EuColumnGrid -Items $cards -Count 3 -Gap 12))
+    Set-EuSide -Title 'Optimize' -Text 'Pick how far you want to go. You see every change before it happens.' -Items $modes
 
+    $parts = @()
     if ($ui.Mode -eq 'Custom') {
         $groups = New-EuStack -Across
         foreach ($g in @((Get-EuData 'tweaks').groups)) {
-            $b = New-EuRadio -Content $g -Style EuChip -Checked ($g -eq $ui.Group) -Do group -Arg $g -Name $g -Group EuGroups
-            $b.Height = 44
-            Add-EuChild $groups @($b) 4
-        }
-        $ways = New-EuStack -Across
-        foreach ($way in 'Apply', 'Windows default') {
-            $b = New-EuRadio -Content $way -Style EuSeg -Checked ($way -eq $ui.Way) -Do way -Arg $way -Name $way -Group EuWays
+            $b = New-EuRadio -Content $g -Style EuTab -Checked ($g -eq $ui.Group) -Do group -Arg $g -Name $g -Group EuGroups
             $b.Height = 40
-            [void]$ways.Children.Add($b)
+            $gap = 20
+            if ($ui.Narrow) { $gap = 13 }
+            Add-EuChild $groups @($b) $gap
         }
         $bar = New-EuGrid -Columns '*', 'Auto'
         Add-EuCell $bar $groups 0
-        $box = New-EuBorder -Child $ways -Background raise -Radius 12 -Padding '3'
-        Add-EuCell $bar $box 1
+        Add-EuCell $bar (New-EuSwitch -Options @(@('Apply', 'Apply'), @('Windows default', 'Windows default')) -Now $ui.Way -Do way) 1
         $parts += $bar
         $tweaks = @((Get-EuData 'tweaks').tweaks | Where-Object { $_.group -eq $ui.Group })
     }
     else { $tweaks = @(Get-EuPresetRows $ui.Mode) }
 
-    $rows = @(foreach ($t in $tweaks) { New-EuTweakRow $t })
-    $parts += New-EuScroll (New-EuColumnGrid -Items $rows -Count 2 -Gap 28)
+    $parts += New-EuList @(foreach ($t in $tweaks) { New-EuTweakRow $t })
     New-EuPage -Children $parts -Gap 16
 }

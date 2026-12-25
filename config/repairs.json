@@ -173,7 +173,7 @@
         "id": "startup",
         "name": "Startup programs",
         "note": "Choose what opens when Windows starts",
-        "button": "Open in Windows",
+        "button": "Open",
         "how": [
           "ms-settings:startupapps"
         ]
@@ -182,7 +182,7 @@
         "id": "installed",
         "name": "Programs you don\u2019t use",
         "note": "You pick what goes. Nothing is removed for you",
-        "button": "Open in Windows",
+        "button": "Open",
         "how": [
           "ms-settings:appsfeatures"
         ]

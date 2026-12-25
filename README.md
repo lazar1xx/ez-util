@@ -12,12 +12,12 @@ A free, open source app that cleans up a Windows 11 PC and gets it ready for gam
 2. Paste this line and press Enter:
 
 ```powershell
-irm https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/ez-util.ps1 | iex
+irm https://github.com/lazar1xx/ez-util/releases/download/v0.1.1-preview/ez-util.ps1 | iex
 ```
 
 A window opens. The black PowerShell window stays open behind it. Leave that one alone until you are done.
 
-This line works once the preview is on the [releases page](https://github.com/lazardmedenica-tech/ez-util/releases). There is nothing to install, and nothing stays on your PC when you close it.
+This line works once the preview is on the [releases page](https://github.com/lazar1xx/ez-util/releases). There is nothing to install, and nothing stays on your PC when you close it.
 
 ## What it does
 
@@ -79,7 +79,7 @@ Every setting was turned on and back again on a real Windows 11 machine and a Wi
 
 ## Found a problem?
 
-[Open an issue](https://github.com/lazardmedenica-tech/ez-util/issues) and say which button you pressed and what the last screen said.
+[Open an issue](https://github.com/lazar1xx/ez-util/issues) and say which button you pressed and what the last screen said.
 
 ## For developers
 

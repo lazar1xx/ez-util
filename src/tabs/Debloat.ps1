@@ -1,4 +1,4 @@
-# The Debloat tab: three big cards and two lists.
+# The Debloat tab: the big three on top, then the list picked on the left.
 
 function Get-EuDebloatEntries {
     $data = Get-EuData 'debloat'
@@ -12,35 +12,19 @@ function Get-EuDebloatPicks {
 function New-EuDebloatPage {
     $ui = $global:EuUi
     $data = Get-EuData 'debloat'
-    $head = New-EuPageHeading 'Debloat' 'Common junk is already ticked. Untick anything you want to keep.'
+    $lists = @(@('commonJunk', 'Common junk', 'Already ticked'), @('usefulToSome', 'Useful to some people', 'Tick what you never use'))
+    $choices = foreach ($l in $lists) { New-EuChoice $l[1] $l[2] ($ui.DebloatTab -eq $l[0]) debtab $l[0] EuDebloat }
+    Set-EuSide -Title 'Debloat' -Text 'Untick anything you want to keep.' -Items $choices
 
-    $cards = @()
-    foreach ($a in @($data.special)) {
-        $name = New-EuHeading $a.name -Size 18 -Line 22
-        $name.Margin = '0,0,28,0'
-        $words = @($name, (New-EuText (ConvertTo-EuText $a.note) -Size 14 -Line 19 -Color sub -Margin '0,6,0,0'))
-        $tall = 112
-        if ($ui.Short) { $words = @($name); $tall = 52 }
-        $c = New-EuCheck -Content (New-EuStack -Children $words) -Style EuBigCard -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
-        $c.MinHeight = $tall
-        $cards += $c
+    $big = foreach ($a in @($data.special)) {
+        New-EuCheckRow -Content (New-EuRowWords $a.name (ConvertTo-EuText $a.note)) -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
     }
-
-    $tabs = New-EuStack -Across
-    foreach ($t in @(@('commonJunk', 'Common junk'), @('usefulToSome', 'Useful to some people'))) {
-        $b = New-EuRadio -Content $t[1] -Style EuChip -Checked ($ui.DebloatTab -eq $t[0]) -Do debtab -Arg $t[0] -Name $t[1] -Group EuDebloat
-        $b.Height = 44
-        $b.Padding = '14,0'
-        Add-EuChild $tabs @($b) 4
-    }
-
-    $rows = @()
-    foreach ($a in @($data.($ui.DebloatTab))) {
+    $rows = foreach ($a in @($data.($ui.DebloatTab))) {
         $c = New-EuCheck -Content (New-EuText $a.name -Line 20) -Style EuCheck -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
-        $c.MinHeight = 45
-        $rows += $c
+        $c.MinHeight = 42
+        if ($ui.Short) { $c.MinHeight = 35 }
+        $c
     }
-    $list = New-EuScroll (New-EuColumnGrid -Items $rows -Count 3 -Gap 24)
-
-    New-EuPage -Children @($head, (New-EuColumnGrid -Items $cards -Count 3 -Gap 12), $tabs, $list) -Gap 16
+    $title = @($lists | Where-Object { $_[0] -eq $ui.DebloatTab })[0][1]
+    New-EuPage -Children @((New-EuList $big), (New-EuSection $title '' (New-EuColumnGrid -Items $rows -Count 2 -Gap 32)))
 }

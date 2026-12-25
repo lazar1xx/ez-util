@@ -58,6 +58,8 @@ function Update-EuRun {
 # Leaves the Finished screen.
 function Complete-EuRun {
     $ui = $global:EuUi
+    # Cleaned is cleaned. "Clean now" also stands where "Done" was, so a second click must find nothing to do.
+    if ($ui.Run -and $ui.Run.Kind -eq 'clean') { foreach ($id in @($ui.Clean.Keys)) { $ui.Clean[$id] = $false } }
     $ui.Run = $null
     $ui.Custom = @{}
     $ui.Apps = @{}

@@ -1,72 +1,75 @@
 # Design
 
+The look is called "Split". What you choose stands in the left panel, and what is in it stands on the right as one tidy list. The owner picked it on December 25, 2026, and asked for "sleek, clean and very organized and easy to look at". So: few things on a screen, no decoration, no neon, one soft color.
+
 `design/mockup.html` is the final design. It opens in any browser and is clickable. This page gives the numbers and the rules behind it. If they differ, the mockup wins on looks and `config/*.json` wins on text.
 
 See any screen directly, for example `mockup.html?screen=Review&theme=light`. The options are listed at the top of the file. `tools/shoot-mockup.sh` pictures all of them.
 
 ## Window
 
-- 1040 x 700 to start. Smallest size 940 x 620. It can be made larger; lists get the extra room.
-- Custom title bar, 48 high: logo and name on the left, the three window buttons on the right (48 x 48 each).
-- Left tabs: 196 wide, 12 padding at the sides, 4 at the top. Each tab is 46 high with a gap of 4, corner radius 10, a 19 px icon, 12 between icon and text. Myths and Guides sit 20 lower than the rest, because they are for reading.
-- Main panel: fills the rest, 12 from the right and bottom edges, radius 14. Inside: 24 top, 28 at the sides.
-- Bottom bar: at least 75 high, a line above it, a bold first line with a quiet second line on the left, buttons on the right.
+- 1040 x 700 to start. The window grows on big screens and shrinks a little on small ones (`Get-EuFit`).
+- **Left panel:** 300 wide, full height, 28 padding at the sides. From top to bottom: the logo and name (48 high), the title, one quiet line, the choices, and at the bottom the count and the main button. This order is the same on every screen.
+- **Right side:** a row of 48 with the eight tabs as plain words and the three window buttons (46 x 48). Below it the page, with 26 above and 36 at the sides. It stops growing at 1000 wide.
+- A window lower than 640 is "short": rows and air get smaller. One narrower than 1030 is "narrow": the sides are 24 and the tabs stand closer.
+
+## Logo
+
+A hexagon with three spokes at 60% strength and a dot in the middle, in white, 24 px, 10 left of the name. The taskbar shows it on a tile in the panel color. The shape is in `src/ui/Window.xaml` and `New-EuAppIcon`.
 
 ## Color
 
 | Name | Dark | Light | Used for |
 | --- | --- | --- | --- |
-| bg | `#0D0F12` | `#E4E8DF` | Window |
-| panel | `#14171C` | `#FCFDFA` | Main panel |
-| raise | `#1A1E24` | `#F0F3EB` | Cards |
-| line | `#23282F` | `#DFE4D8` | Thin dividers |
-| line2 | `#2F3640` | `#C6CDBD` | Button and card borders, empty progress bar |
-| tx | `#F2F4F1` | `#171B12` | Text |
-| sub | `#A7B0BA` | `#515A49` | Quiet text |
-| acc | `#C9F24B` | `#C9F24B` | The picked mode and the picked side of a switch |
-| onacc | `#12160A` | `#12160A` | Text on acc |
-| accsub | `#33400F` | `#33400F` | Quiet text on acc |
-| cta | `#C9F24B` | `#1B2111` | Main button |
-| ctafg | `#12160A` | `#D6F76B` | Text on the main button |
-| ctah | `#DDFB7E` | `#303B1D` | Main button under the mouse |
-| ck / tick | `#C9F24B` / `#12160A` | `#1B2111` / `#D6F76B` | Ticked box and its tick |
-| ckline | `#6B7682` | `#78816F` | Empty box border |
-| navon | `#1F242B` | `#FCFDFA` | Highlight behind the open tab |
-| hov | `#1F242B` | `#E7EBE0` | Under the mouse, and the picked row in a list |
-| ic | `#C9F24B` | `#4A6500` | Icons, big numbers, links, progress |
-| warn / warnbg | `#FFB86B` / `#2A2219` | `#8A4000` / `#FBEBD8` | Warnings |
+| bg | `#1B1D1E` | `#FFFFFF` | Right side |
+| panel | `#25292A` | `#FFFFFF` | The close question |
+| line | `#2E3233` | `#E6EAEB` | Thin lines between rows, empty progress bar |
+| line2 | `#4A5153` | `#C3CBCD` | Borders of buttons and switches, scroll bar |
+| hov | `#25292A` | `#F2F5F6` | Under the mouse |
+| tx | `#F1F3F3` | `#15191A` | Text |
+| sub | `#A8AEB0` | `#596163` | Quiet text |
+| acc | `#8FC3CF` | `#1B4A56` | Ticked boxes, the open tab's line, big numbers, links, progress |
+| onacc | `#0E2A32` | `#FFFFFF` | Text and ticks on acc |
+| ckline | `#788285` | `#7A8587` | Empty box border |
+| warn | `#FFB86B` | `#8A4000` | Warnings |
+| side | `#173B45` | `#1B4A56` | Left panel |
+| sidetx | `#FFFFFF` | `#FFFFFF` | Text on the panel |
+| sidesub | `#B5CDD3` | `#C3D9DE` | Quiet text on the panel |
+| pick | `#24505C` | `#2A5D6A` | The picked choice |
+| sideline | `#4C7480` | `#6C939D` | Border of the second button on the panel |
+| btn | `#FFFFFF` | `#FFFFFF` | Main button |
+| btntx | `#12323B` | `#12323B` | Text on the main button |
+| btnh | `#DDEBEE` | `#DDEBEE` | Main button under the mouse |
 
-One accent color only. Text must keep a contrast of 4.5 to 1 or better.
+One accent color only. Text must keep a contrast of 4.5 to 1 or better. All pairs were calculated: the lowest is 5.0, quiet text on a picked choice in light.
 
 ## Text
 
-The mockup uses Space Grotesk for headings and Inter for text. In the app:
-
-- **Headings:** Segoe UI Variable Display, Semibold. **Text:** Segoe UI Variable Text. Both come with Windows 11. Fall back to Segoe UI.
-- Space Grotesk is free to include (Open Font License) and is part of what the owner liked. Try loading it from memory, so no file is saved. Keep it only if that works on both machines and leaves nothing behind.
+- **Headings:** Albert Sans SemiBold, drawn from the letter shapes in `config/heading-font.json`, so there is no font file. **Text:** Segoe UI Variable Text, or Segoe UI. The mockup shows Open Sans where Segoe UI is missing.
 
 | Use | Size / line height | Weight |
 | --- | --- | --- |
-| Page title | 30 / 36 | Semibold |
-| Finished title | 36 / 42 | Semibold |
-| Big number | 46 / 46 | Semibold |
-| Mode name, card title | 20 / 25 | Semibold |
-| Row name, buttons, tabs | 15 / 20 | Medium |
-| Notes | 14 / 20 | Regular |
+| Percentage while working | 96 / 100 | Semibold |
+| Big number | 60 / 62 | Semibold |
+| Title in the left panel | 34 / 40 | Semibold |
+| Title on the page | 26 / 32 | Semibold |
+| Title above a list | 18 / 24 | Semibold |
+| Row name, choices, buttons | 15 / 20 | Semibold |
+| Tabs, notes | 14 / 20 | Regular, the open tab semibold |
 | Small labels | 13 / 18 | Regular |
 
 Nothing smaller than 13. Sentence case everywhere.
 
 ## Parts
 
-- **Main button:** 46 high, radius 10, 26 side padding, one per screen. When nothing is picked it is off, at 40% strength.
-- **Second button:** 44 to 46 high, clear, with a line2 border.
-- **Checkbox:** 20 x 20, radius 6. The whole row is clickable.
-- **Mode cards:** three equal cards, 78 high, radius 12. The picked one fills with acc.
-- **Switch with two sides:** a raise background, 3 padding, radius 12. The picked side fills with acc.
-- **List with details** (Start, Myths, Guides): list 292 wide, rows 46 high. The details card takes the rest, with 24 and 26 padding.
-- **Warning box:** warnbg fill, radius 12, a triangle icon, the title in warn, normal text below.
-- **Icons:** simple 2 px line icons. The shapes are in the `ICONS` list inside the mockup's script. App tiles use the first letters for now; swap in each app's real icon only if its license allows it.
+- **Main button:** white, full width of the panel, 46 high, radius 8, one per screen. When nothing is picked it is off, at 40% strength. A second button below it is clear with a border, 44 high.
+- **Choice:** 58 high, radius 8, a ring of 18 with a dot, a name and a line that explains it. The picked one gets the `pick` color behind it. Long lists on the left (Start, Myths, Guides, the steps while working) are 38 high, without a ring.
+- **Row:** 56 high with a thin line above, and one below the last. Box, name (200 wide), note on the same line, and something small at the end. The whole row is clickable. In two columns, without notes, rows are 42 high.
+- **Checkbox:** 20 x 20, radius 5. Its border gets darker or lighter under the mouse.
+- **Tabs and groups:** plain words, 20 apart. The open one is semibold with a line of 2 px under it. The words do not move when another one opens.
+- **Switch with two sides:** a border, 3 padding, radius 9. The picked side fills with acc.
+- **Small button on the page:** 36 high, radius 7, clear with a border.
+- **Icons:** only a triangle for warnings, a tick and a dash. Tabs and apps have none.
 
 ## Motion
 
@@ -74,36 +77,35 @@ Few and quiet. All of it is off when Windows animations are off.
 
 | What | How |
 | --- | --- |
-| Tab highlight | Slides to the new tab in 220 ms, easing out |
-| New screen | Fades in and rises 6 px in 200 ms |
-| Buttons, boxes and cards | Change color in 160 ms, and shrink to 98.5% while pressed |
+| New screen | The page fades in and rises 6 px in 200 ms |
+| Buttons, boxes and choices | Change color in 160 ms, and shrink to 98.5% while pressed |
 | Progress bar | Moves smoothly to each new value |
 
 ## Screens
 
-**Start.** Eight hardware checks, biggest gains first. The first one is open. Its buttons open Task Manager (`taskmgr`), display settings (`ms-settings:display`), storage (`ms-settings:storagesense`) and System Information (`msinfo32`). The main button is "Next: Optimize".
+**Start.** Eight hardware checks on the left, biggest gains first. The first one is open. Its buttons open Task Manager (`taskmgr`), display settings (`ms-settings:display`), storage (`ms-settings:storagesense`) and System Information (`msinfo32`). The main button is "Next: Optimize".
 
-**Optimize.** Opens on Gaming. Safe shows 6 tweaks and Gaming shows 10, all ticked, in two columns. "Debloat Windows" stands for everything ticked on the Debloat tab. Custom starts with nothing ticked and adds the five groups, plus the "Apply / Windows default" switch.
+**Optimize.** Safe, Gaming and Custom on the left. Opens on Gaming. Safe shows 6 tweaks and Gaming shows 10, all ticked. "Debloat Windows" stands for everything ticked on the Debloat tab. Custom starts with nothing ticked and adds the five groups, plus the "Apply / Windows default" switch.
 - A ticked tweak with a warning shows the warning text in place of its note.
 - With "Windows default" on, each row says "Goes back to: ..." and the ticks start empty.
 
-**Debloat.** Edge, OneDrive and Copilot as three cards on top, then two lists: "Common junk" (all ticked) and "Useful to some people" (none ticked). 18 items are ticked at the start.
+**Debloat.** Edge, OneDrive and Copilot on top, then the list picked on the left: "Common junk" (all ticked) or "Useful to some people" (none ticked). 18 items are ticked at the start.
 
-**Cleanup.** Quick clean and Deep clean as two cards, then two rows that open Windows pages. Only "Temp files" is ticked at the start.
+**Cleanup.** Quick clean, Deep clean, and two rows that open Windows pages. Only "Temp files" is ticked at the start.
 
-**Fix-it.** Six repairs on the left, five "Put things back" buttons on the right. Each button does one thing.
+**Fix-it.** "Repairs" or "Put things back" on the left, six rows each. Each button does one thing.
 
-**Apps.** Eight tiles, four in a row, none ticked at the start. A picked tile gets an accent border.
+**Apps.** Eight apps in one list, none ticked at the start.
 
-**Myths and Guides.** The list-with-details layout. Myths link to the test; Guides link to where the advice comes from.
+**Myths and Guides.** The list on the left, one item with its text on the right. Myths link to the test; Guides link to where the advice comes from.
 
-**Review.** Warnings on top, then "Settings to change" and "Apps to remove" in three columns. The Edge warning holds the Chrome or Brave choice. The main button counts the changes: "Apply 27 changes". When going back to defaults it says "Put back 3".
+**Review.** "Read these first" on top, then "Settings to change" and "Apps to remove" in three columns. The Edge warning holds the Chrome or Brave choice. The main button counts the changes: "Apply 27 changes". When going back to defaults it says "Put back 3".
 
-**Working.** The current step in large text, a percentage, one bar, and the list of steps. The tabs are dimmed and off.
+**Working.** The steps on the left. A large percentage, the current step and one bar on the right. The tabs are dimmed and off.
 
 **Finished.** Says "All done" or "Almost everything worked", then one line for each result. "Restart now" and "Later" appear only when a restart is needed. Restart now restarts the PC after a clear click, never by itself.
 
-**Couldn't make a restore point.** "Try again" is the main button, then "Stop here", then "Continue anyway" in the warning color.
+**Couldn't make a restore point.** "Try again" is the main button, then "Stop here". "Continue anyway" stands on the right, under the text, in the warning color. In the left panel it would be where "Clean now" was, and a second click would hit it.
 
 ## Exact warnings
 
