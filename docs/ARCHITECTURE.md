@@ -81,12 +81,15 @@ Each returns one or more `New-EuResult` objects. A thrown error becomes a `faile
 | `Show-EuApp` | Builds the window, shows it, returns when it closes |
 | `New-EuWindow [-Theme Dark/Light]` | Builds the window without showing it |
 | `Set-EuView -View tab/review/work/done/norestore [-Tab name]` | Draws a screen |
-| `Set-EuFit <width> <height>` | Scales the window's content, and switches to the short layout on low windows |
+| `Set-EuFit <width> <height>` | Scales the window's content, and switches to the short layout on low windows and the narrow one on narrow windows |
+| `Set-EuSide -Title -Text [-Items] [-Buttons]` | Fills the left panel. Every screen calls it, then returns its page |
+| `New-EuPage`, `New-EuList`, `New-EuSection` | The right side: parts under each other, rows with lines, a list with a title |
+| `New-EuCheckRow`, `New-EuPlainRow`, `New-EuRowWords` | A row with a box, a row without one, and the name, note and tail inside it |
 | `Open-EuLink <address or program>` | The only way the window opens pages and Windows tools |
 
 The window reads `Eu.Job` from a `DispatcherTimer`. It never calls a `src/windows` function directly; it makes a plan and starts a job.
 
-`EuUi` picks: `Tab`, `View`, `Mode`, `Way`, `Group`, `Flipped` (Safe/Gaming rows turned off), `Custom`, `Debloat`, `DebloatTab`, `Clean`, `Apps`, `Browser`, `OneDrive` (move/later), `Pick` (open row per reading tab).
+`EuUi` picks: `Tab`, `View`, `Mode`, `Way`, `Group`, `Flipped` (Safe/Gaming rows turned off), `Custom`, `Debloat`, `DebloatTab`, `FixTab`, `Clean`, `Apps`, `Browser`, `OneDrive` (move/later), `Pick` (open row per reading tab).
 
 ## Build
 

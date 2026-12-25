@@ -21,11 +21,11 @@ EZ Util has everything you asked for. Nothing is published, and `main` is untouc
 
 ## Pictures
 
-- [Optimize](https://github.com/lazardmedenica-tech/ez-util/blob/claude/easy-util-build/docs/pictures/optimize.png)
-- [Review](https://github.com/lazardmedenica-tech/ez-util/blob/claude/easy-util-build/docs/pictures/review.png)
-- [Finished](https://github.com/lazardmedenica-tech/ez-util/blob/claude/easy-util-build/docs/pictures/finished.png)
-- [Debloat, light](https://github.com/lazardmedenica-tech/ez-util/blob/claude/easy-util-build/docs/pictures/debloat-light.png)
-- [Small laptop](https://github.com/lazardmedenica-tech/ez-util/blob/claude/easy-util-build/docs/pictures/small-laptop.png)
+- [Optimize](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/optimize.png)
+- [Review](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/review.png)
+- [Finished](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/finished.png)
+- [Debloat, light](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/debloat-light.png)
+- [Small laptop](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/small-laptop.png)
 
 ## What you do on GitHub
 
@@ -33,19 +33,19 @@ Use the browser on your phone, signed in to GitHub. Do the steps in this order.
 
 **1. Merge the work**
 
-1. Open the [pull request](https://github.com/lazardmedenica-tech/ez-util/pull/1).
+1. Open the [pull request](https://github.com/lazar1xx/ez-util/pull/1).
 2. Scroll down and tap **Ready for review**.
 3. Tap **Merge pull request**, then **Confirm merge**.
 
 **2. Lock your releases, so nobody can swap the file**
 
-1. Open the [settings](https://github.com/lazardmedenica-tech/ez-util/settings).
+1. Open the [settings](https://github.com/lazar1xx/ez-util/settings).
 2. Scroll down to **Releases**.
 3. Turn on **Enable release immutability**. Do this before step 3, because it only counts for new releases.
 
 **3. Publish the preview**
 
-1. Open [release-preview](https://github.com/lazardmedenica-tech/ez-util/actions/workflows/release-preview.yml).
+1. Open [release-preview](https://github.com/lazar1xx/ez-util/actions/workflows/release-preview.yml).
 2. Tap **Run workflow**. Leave the branch on `main`.
 3. Type `v0.1.0-preview` and tap the green **Run workflow** button.
 4. Wait about two minutes for the green check mark.
@@ -53,7 +53,7 @@ Use the browser on your phone, signed in to GitHub. Do the steps in this order.
 **4. Try it on a spare PC**
 
 1. Right-click Start and pick **Terminal (Admin)**.
-2. Paste the start line from the [README](https://github.com/lazardmedenica-tech/ez-util#start-it) and press Enter.
+2. Paste the start line from the [README](https://github.com/lazar1xx/ez-util#start-it) and press Enter.
 
 ## One question
 

@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 
 # The app name lives here and nowhere else.
 $appName = 'EZ Util'
-$repo = 'lazardmedenica-tech/ez-util'
+$repo = 'lazar1xx/ez-util'
 
 if ($Tag -and $Tag -cnotmatch '^v[0-9A-Za-z.\-]+\z') { throw "Bad tag '$Tag'. Use something like v0.1.0-preview." }
 $version = 'dev'

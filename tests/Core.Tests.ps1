@@ -65,7 +65,7 @@ Describe 'The build script' {
         $copy = New-BuildCopy
         & (Join-Path $copy 'build.ps1') -Tag 'v0.1.0-preview'
         . (Join-Path $copy 'dist/ez-util.lib.ps1')
-        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazardmedenica-tech/ez-util/releases/download/v0.1.0-preview/ez-util.ps1'
+        (Get-EuBuildInfo).Url | Should -Be 'https://github.com/lazar1xx/ez-util/releases/download/v0.1.0-preview/ez-util.ps1'
     }
 
     It 'refuses a tag that could break the script' {

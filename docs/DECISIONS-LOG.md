@@ -44,3 +44,7 @@ Choices the team made while building, newest last. The owner's own decisions are
 | 2026-12-24 | Windows' update repair service is now locked as well | It is there to switch updates back on. The way back sets it to its normal value again | lead |
 | 2026-12-24 | Services with rights of their own are never locked, and half a lock is always taken off again | The way back can only give the usual rights. On both test machines all four services have those | safety-reviewer, lead |
 | 2026-12-24 | After OneDrive's own uninstaller, the app deletes its settings, two tasks, a start entry and its program folders | The owner wants OneDrive fully gone. The start entry would have installed it again at the next sign-in | lead |
+| 2026-12-25 | Links now use `lazar1xx/ez-util` | GitHub says the repository moved there. The old address still leads to it, but only as long as nobody else takes the old name | lead |
+| 2026-12-25 | Headings use the letter shapes of Albert Sans instead of Space Grotesk, again as plain path data | It belongs to the look the owner picked, and it is calmer. Same license | lead |
+| 2026-12-25 | No icons for tabs and apps any more, so the credits for Feather and Lucide are gone | The owner wants a calm window with little in it. Nothing of theirs is used now | lead |
+| 2026-12-25 | The tabs stand in the title bar | It leaves the whole height for the list, so all ten Gaming tweaks fit without scrolling, also on a small laptop | lead |
