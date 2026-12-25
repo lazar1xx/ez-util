@@ -12,7 +12,7 @@ A free, open source app that cleans up a Windows 11 PC and gets it ready for gam
 2. Paste this line and press Enter:
 
 ```powershell
-irm https://github.com/lazar1xx/ez-util/releases/download/v0.1.0-preview/ez-util.ps1 | iex
+irm https://github.com/lazar1xx/ez-util/releases/download/v0.1.1-preview/ez-util.ps1 | iex
 ```
 
 A window opens. The black PowerShell window stays open behind it. Leave that one alone until you are done.

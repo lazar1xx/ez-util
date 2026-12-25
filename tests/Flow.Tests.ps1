@@ -205,10 +205,30 @@ Describe 'Stop here' -Skip:(-not $script:onWindows) {
         Invoke-Click $global:EuUi.FootGo
         Invoke-Click $global:EuUi.FootGo
         Wait-Ui { $global:EuUi.View -eq 'norestore' } -What 'the restore point question'
+        # A second click on the button that started this must not mean "go on without one".
+        $panel = @(Get-Tree $global:EuUi.SideEnd | Where-Object { $_ -is [Windows.Controls.Button] } | ForEach-Object { $_.Uid })
+        $panel | Should -Be @('retry|Try again', 'stop|Stop here')
         Invoke-ControlClick 'stop|Stop here'
         Wait-Ui { $global:Eu.Job.State -eq 'stopped' -and $global:EuUi.View -eq 'tab' } -What 'the job to stop'
         @($global:Eu.Writes) | Should -BeNullOrEmpty
         $script:errors | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'After a cleanup' -Skip:(-not $script:onWindows) {
+    BeforeAll {
+        Initialize-Eu -Preview
+        $script:window = Open-TestWindow
+    }
+    AfterAll { Close-TestWindow }
+
+    It 'has nothing left to clean, so a second click on Done does nothing' {
+        Set-EuView -View tab -Tab Cleanup
+        $global:EuUi.FootGo.IsEnabled | Should -BeTrue
+        $global:EuUi.Run = @{ Kind = 'clean'; Settings = 0; Undo = $false; Shown = 100.0 }
+        Complete-EuRun
+        $global:EuUi.View | Should -Be 'tab'
+        $global:EuUi.FootGo.IsEnabled | Should -BeFalse
     }
 }
 

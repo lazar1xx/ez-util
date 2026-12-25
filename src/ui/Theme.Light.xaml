@@ -16,7 +16,6 @@
     <SolidColorBrush x:Key="sidesub" Color="#C3D9DE"/>
     <SolidColorBrush x:Key="pick" Color="#2A5D6A"/>
     <SolidColorBrush x:Key="sideline" Color="#6C939D"/>
-    <SolidColorBrush x:Key="sidewarn" Color="#FFC48C"/>
     <SolidColorBrush x:Key="btn" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="btntx" Color="#12323B"/>
     <SolidColorBrush x:Key="btnh" Color="#DDEBEE"/>

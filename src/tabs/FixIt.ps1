@@ -2,7 +2,7 @@
 
 function New-EuFixPage {
     $ui = $global:EuUi
-    $lists = @(@('repairs', 'Repairs', 'When something is broken'), @('putBack', 'Put things back', 'Updates, Edge and OneDrive'))
+    $lists = @(@('repairs', 'Repairs', 'When something is broken'), @('putBack', 'Put things back', 'Restore points, updates, Edge'))
     $choices = foreach ($l in $lists) { New-EuChoice $l[1] $l[2] ($ui.FixTab -eq $l[0]) fixtab $l[0] EuFixTabs }
     Set-EuSide -Title 'Fix-it' -Text 'Something not working? Each button does one repair.' -Items $choices
 

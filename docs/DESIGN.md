@@ -37,7 +37,6 @@ A hexagon with three spokes at 60% strength and a dot in the middle, in white, 2
 | sidesub | `#B5CDD3` | `#C3D9DE` | Quiet text on the panel |
 | pick | `#24505C` | `#2A5D6A` | The picked choice |
 | sideline | `#4C7480` | `#6C939D` | Border of the second button on the panel |
-| sidewarn | `#FFC48C` | `#FFC48C` | "Continue anyway" |
 | btn | `#FFFFFF` | `#FFFFFF` | Main button |
 | btntx | `#12323B` | `#12323B` | Text on the main button |
 | btnh | `#DDEBEE` | `#DDEBEE` | Main button under the mouse |
@@ -106,7 +105,7 @@ Few and quiet. All of it is off when Windows animations are off.
 
 **Finished.** Says "All done" or "Almost everything worked", then one line for each result. "Restart now" and "Later" appear only when a restart is needed. Restart now restarts the PC after a clear click, never by itself.
 
-**Couldn't make a restore point.** "Try again" is the main button, then "Stop here", then "Continue anyway" in the warning color.
+**Couldn't make a restore point.** "Try again" is the main button, then "Stop here". "Continue anyway" stands on the right, under the text, in the warning color. In the left panel it would be where "Clean now" was, and a second click would hit it.
 
 ## Exact warnings
 

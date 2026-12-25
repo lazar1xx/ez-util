@@ -47,6 +47,9 @@ function Get-EuReviewWarnings($Picks) {
         }
     }
     $warnings += @(Get-EuOneDriveWarning $Picks.OneDrive)
+    foreach ($a in $Picks.Apps) {
+        if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
+    }
     if (-not $Picks.Undo) {
         foreach ($t in $Picks.Tweaks) {
             if ($t.warning -and -not $t.unproven) { $warnings += @{ Name = (Get-EuTweakTitle $t); Text = $t.warning } }
@@ -64,14 +67,11 @@ function Get-EuReviewWarnings($Picks) {
         }
     }
     if (@($Picks.Apps | Where-Object { $_.packages }).Count) {
-        $warnings += @{ Name = 'Apps go for everyone on this PC'; Text = 'What was saved inside an app goes too. Save your work somewhere else first.' }
+        $warnings += @{ Name = 'Apps go for everyone'; Text = 'Other people on this PC lose them too. What was saved inside an app goes as well, so save your work somewhere else first.' }
     }
     # Said before it happens, so nobody is surprised by a Windows message halfway.
     if (-not $Picks.Undo -and ($Picks.Apps.Count -or @($Picks.Tweaks | Where-Object { $_.id -eq 'windows-update' }).Count)) {
         $warnings += @{ Name = 'Windows may block a step'; Text = 'Smart App Control or your antivirus may block a step. That is normal, and we never turn them off. The last screen shows what was left out.' }
-    }
-    foreach ($a in $Picks.Apps) {
-        if ($a.warning) { $warnings += @{ Name = "$($a.name) will be removed"; Text = $a.warning } }
     }
     $warnings
 }

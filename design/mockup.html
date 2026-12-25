@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@600&family=Open+Sans:wght@400;600&display=swap">
 <style>
 body{margin:0}
-.eu{--side:#173B45;--sidetx:#FFFFFF;--sidesub:#B5CDD3;--pick:#24505C;--sideline:#4C7480;--btn:#FFFFFF;--btntx:#12323B;--btnh:#DDEBEE;--sidewarn:#FFC48C;
+.eu{--side:#173B45;--sidetx:#FFFFFF;--sidesub:#B5CDD3;--pick:#24505C;--sideline:#4C7480;--btn:#FFFFFF;--btntx:#12323B;--btnh:#DDEBEE;
  --bg:#1B1D1E;--tx:#F1F3F3;--sub:#A8AEB0;--line:#2E3233;--line2:#4A5153;--hov:#25292A;--acc:#8FC3CF;--onacc:#0E2A32;--ckline:#788285;--warn:#FFB86B;
  width:1040px;height:700px;display:flex;background:var(--bg);color:var(--tx);font:15px/20px 'Segoe UI Variable Text','Segoe UI','Open Sans',sans-serif;overflow:hidden}
 .eu[data-theme=light]{--side:#1B4A56;--sidesub:#C3D9DE;--pick:#2A5D6A;--sideline:#6C939D;
@@ -115,7 +115,7 @@ function build() {
     say = ['1 picked', 'Files in use are skipped.']; btn = ['Clean now'];
   }
   if (s == 'Fix-it') {
-    p = 'Something not working? Each button does one repair.'; picks = pick('Repairs', 'When something is broken', !S.list) + pick('Put things back', 'Updates, Edge and OneDrive', S.list);
+    p = 'Something not working? Each button does one repair.'; picks = pick('Repairs', 'When something is broken', !S.list) + pick('Put things back', 'Restore points, updates, Edge', S.list);
     page = '<div>' + [D.repairs, D.putBack][S.list].map(x => row('', x.name, x.warning ? `<span class="warn">${x.note}</span>` : x.note, `<button class="small">${x.button}</button>`)).join('') + '</div>';
   }
   if (s == 'Apps') { p = 'Tick what you want and install it all in one go.'; page = '<div>' + D.apps.map(x => row(box(S.ticked.includes(x.name)), x.name, x.kind)).join('') + '</div>'; say = ['0 apps picked', 'Downloaded with Windows’ own app installer.']; btn = ['Install selected']; }
@@ -125,7 +125,7 @@ function build() {
     const li = (a, d) => '<div class="three">' + a.map(x => `<div><span style="color:var(--acc);height:16px">${line(d, 16, 2.4)}</span>${x}</div>`).join('') + '</div>';
     page = sec('Read these first') + '<div>' + w('Edge will be removed', 'Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick.', seg(['Chrome','Brave'], 'Chrome'))
       + w('OneDrive will be removed', 'You have files in it. We move them to your normal folders and check every copy. Files at onedrive.com stay.', seg(['Move them for me','I’ll do it first'], 'Move them for me'))
-      + w('Apps go for everyone', 'What was saved inside an app goes too. Save your work somewhere else first.') + w('Windows may block a step', 'Smart App Control or your antivirus may block a step. That is normal, and we never turn them off.') + '</div>'
+      + w('Apps go for everyone', 'Other people on this PC lose them too. What was saved inside an app goes as well, so save your work somewhere else first.') + w('Windows may block a step', 'Smart App Control or your antivirus may block a step. That is normal, and we never turn them off.') + '</div>'
       + sec('Settings to change') + li(D.tweaks.filter(t => t.presets.includes('Gaming')).map(title), DONE) + sec('Apps to remove') + li([...D.debloat.special, ...D.debloat.commonJunk].map(x => x.name), 'M6 12h12');
     say = ['9 settings to change, 18 apps to remove', 'A restore point comes first. If that fails, we stop and ask.']; btn = ['Apply 27 changes', 'Back'];
   }
@@ -140,12 +140,12 @@ function build() {
     page = '<div>' + o('Restore point made', 'Open it from Fix-it if you ever want to roll back.') + o('9 settings changed', 'To undo one, use “Windows default” in Custom.') + o(S.issue ? '17 apps cleared' : '18 apps cleared', 'Any you didn’t have were skipped.') + (S.issue ? o('OneDrive was left alone', 'Some files are only online. Download them, then try again. Nothing was lost.', 1) : '') + '</div>';
   }
   if (s == 'No restore point') {
-    tab = 'Optimize'; p = 'Nothing has changed so far.'; btn = ['Try again', 'Stop here', 'Continue anyway'];
-    page = `<span class="warn">${line(TRI, 40, 1.6)}</span><h2 class="h" style="margin:18px 0 8px;font-size:26px;line-height:32px">Windows couldn’t make a restore point</h2><p style="margin:0;max-width:480px;font-size:16px;line-height:24px;color:var(--sub)">If you continue, you can’t roll everything back.</p>`;
+    tab = 'Optimize'; p = 'Nothing has changed so far.'; btn = ['Try again', 'Stop here'];
+    page = `<span class="warn">${line(TRI, 40, 1.6)}</span><h2 class="h" style="margin:18px 0 8px;font-size:26px;line-height:32px">Windows couldn’t make a restore point</h2><p style="margin:0;max-width:480px;font-size:16px;line-height:24px;color:var(--sub)">If you continue, you can’t roll everything back.</p><button class="small warn" style="height:40px;margin-top:18px">Continue anyway</button>`;
   }
   const b = (d, l) => `<button aria-label="${l}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><path d="${d}"/></svg></button>`;
   document.getElementById('app').innerHTML = `<div class="eu" data-theme="${S.theme}"><div class="side"><div class="brand">${logo(24, 1.5, .6)}<span class="h">EZ Util</span></div><h1 class="h">${h}</h1><p>${p}</p>${picks ? `<div class="picks">${picks}</div>` : ''}
-    <div class="end">${say ? `<div class="say"><b>${say[0]}</b>${say[1]}</div>` : ''}${btn.map((t, i) => `<button class="${i ? 'alt' : 'go'}"${t == 'Continue anyway' ? ' style="border:0!important;color:var(--sidewarn)"' : ''}>${t}</button>`).join('')}</div></div>
+    <div class="end">${say ? `<div class="say"><b>${say[0]}</b>${say[1]}</div>` : ''}${btn.map((t, i) => `<button class="${i ? 'alt' : 'go'}">${t}</button>`).join('')}</div></div>
     <div class="main"><div class="top"><nav class="tabs"${s == 'Working' ? ' style="opacity:.45"' : ''}>${TABS.map(t => `<button class="${t == tab ? 'on' : ''}">${t}</button>`).join('')}</nav><div class="win">${b('M1 6h10', 'Minimize')}${b('M1.5 1.5h9v9h-9z', 'Maximize')}${b('M1.5 1.5l9 9M10.5 1.5l-9 9', 'Close')}</div></div><div class="page">${page}</div></div></div>`;
 }
 document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const n = t.innerText.split('\n')[0];

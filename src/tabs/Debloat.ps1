@@ -22,7 +22,7 @@ function New-EuDebloatPage {
     $rows = foreach ($a in @($data.($ui.DebloatTab))) {
         $c = New-EuCheck -Content (New-EuText $a.name -Line 20) -Style EuCheck -Checked $ui.Debloat[$a.name] -Do debloat -Arg $a.name -Name $a.name
         $c.MinHeight = 42
-        if ($ui.Short) { $c.MinHeight = 36 }
+        if ($ui.Short) { $c.MinHeight = 35 }
         $c
     }
     $title = @($lists | Where-Object { $_[0] -eq $ui.DebloatTab })[0][1]

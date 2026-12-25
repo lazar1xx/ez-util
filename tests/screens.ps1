@@ -185,6 +185,19 @@ try {
         Save-Extra "x-$($v[0])-Review" $review 940 620 $v[1]
         Save-Extra "x-$($v[0])-Custom-Unproven" $unproven 940 620 $v[1]
     }
+    # The longest warning in place of a note, and Review when settings go back.
+    Save-Extra 'x-940-Custom-Warning' {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Group = 'Updates'
+        $global:EuUi.Custom['windows-update'] = $true
+        Set-EuView -View tab -Tab Optimize
+    } 940 620
+    Save-Extra 'x-Review-Undo' {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Way = 'Windows default'
+        foreach ($id in 'windows-update', 'usage-data', 'game-mode') { $global:EuUi.Custom[$id] = $true }
+        Set-EuView -View review -Tab Optimize
+    }
     # The room above the taskbar on real screens, in Windows' own units: a 1366 x 768 laptop at 125% and
     # 150%, a full HD laptop at 150%, and maximized on full HD, 1440p, ultrawide and 4K at 100%.
     $debloat = { Set-EuView -View tab -Tab Debloat }
@@ -194,6 +207,19 @@ try {
         Save-Extra "x-$($v[0])-Debloat" $debloat $v[1] $v[2] $v[3]
         Save-Extra "x-$($v[0])-Review" $review $v[1] $v[2] $v[3]
         Save-Extra "x-$($v[0])-Start" $start $v[1] $v[2] $v[3]
+    }
+
+    # The icon Windows gets for the taskbar.
+    try {
+        $icon = New-Object Windows.Controls.Image
+        $icon.Source = $window.Icon
+        Save-Picture $icon (Join-Path $dir 'x-icon.png') 256 256
+        $count++
+        Write-Host 'PASS  x-icon.png'
+    }
+    catch {
+        $failed++
+        Write-Host "FAIL  x-icon.png`n$(Get-ErrorText $_)"
     }
 
     # A real focus ring needs a window on screen, so the ring style is laid over one row.

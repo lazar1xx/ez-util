@@ -228,8 +228,8 @@ function Set-EuSide {
     $ui = $global:EuUi
     $short = $ui.Short
     $all = New-EuStack -Children @(New-EuSideTitle (ConvertTo-EuText $Title))
-    # A short window has no room for the line above a long list.
-    if ($Text -and -not ($short -and $Items.Count -gt 6)) {
+    # A short window has no room for the line above a long list. While working it always stays.
+    if ($Text -and -not ($short -and $Items.Count -gt 6 -and $ui.View -eq 'tab')) {
         [void]$all.Children.Add((New-EuText (ConvertTo-EuText $Text) -Size 14 -Line 20 -Color sidesub -Margin '0,6,0,0'))
     }
     if ($Items.Count) {
@@ -344,7 +344,7 @@ function New-EuPage {
     $all = New-EuStack -Gap $Gap -Children $Children
     $edge = 36
     if ($ui.Narrow) { $edge = 24 }
-    $all.Margin = "$edge,26,$edge,24"
-    if ($ui.Short) { $all.Margin = "$edge,10,$edge,14" }
+    $all.Margin = "$edge,26,$edge,16"
+    if ($ui.Short) { $all.Margin = "$edge,10,$edge,10" }
     New-EuScroll (New-EuLimit $all)
 }

@@ -19,7 +19,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- EuGo, EuGoAlt and EuGoQuiet stand in the left panel; EuMain and EuSecond on the page. -->
+    <!-- EuGo and EuGoAlt stand in the left panel; EuMain and EuSecond on the page. -->
     <Style x:Key="EuGo" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource btn}"/>
         <Setter Property="Foreground" Value="{DynamicResource btntx}"/>
@@ -69,50 +69,6 @@
         <Setter Property="Foreground" Value="{DynamicResource sidetx}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource sideline}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="18,0"/>
-        <Setter Property="FontSize" Value="15"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource EuFocusSide}"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid x:Name="face" Background="Transparent" RenderTransformOrigin="0.5,0.5">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="8"/>
-                        <Border x:Name="hover" Background="{DynamicResource pick}" CornerRadius="8" Opacity="0"/>
-                        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="1" Duration="{{fast}}"/></Storyboard></BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{{fast}}"/></Storyboard></BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="face" Property="RenderTransform">
-                                <Setter.Value><ScaleTransform ScaleX="{{press}}" ScaleY="{{press}}"/></Setter.Value>
-                            </Setter>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="face" Property="Opacity" Value="0.4"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-    <Style x:Key="EuGoQuiet" TargetType="Button">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource sidewarn}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="18,0"/>
         <Setter Property="FontSize" Value="15"/>
         <Setter Property="FontWeight" Value="SemiBold"/>

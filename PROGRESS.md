@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 01:59 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 02:04 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -51,8 +51,8 @@ Phase 9: the new look, "Split", with the hexagon logo. The owner picked it on 20
 | 8.5 | The name EZ Util everywhere | done | A search finds the old name only in the handoff and older documents. The branch keeps its name. New pictures and report are in `docs/` |
 | 8.6 | Safety and design review of phase 8 | done | Three reviews. Two "Stop" findings, a link in OneDrive and an unlock that failed, are fixed and tested. Nothing is open |
 | 9.1 | The new look and logo on every screen | done | All checks passed on both machines. All 86 pictures were made, from a small laptop up to 4K, and looked at next to the drawing |
-| 9.2 | Design and safety review of phase 9 | working | |
-| 9.3 | New README pictures, documents and a pull request for v0.1.1-preview | to do | |
+| 9.2 | Design and safety review of phase 9 | working | No "Stop". Three "Fix soon" and some smaller points, all fixed: "Continue anyway" and "Done" no longer stand where "Clean now" was. Waiting for the Windows machines |
+| 9.3 | New README pictures, documents and a pull request for v0.1.1-preview | working | |
 
 ## Parked
 
