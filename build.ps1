@@ -86,13 +86,9 @@ if ($hasMain) {
     # People get this one file, so the license texts travel with it, as the licenses ask.
     $notices = Read-SourceText (Join-Path $root 'THIRD-PARTY-NOTICES.md')
     $legal = "$appName is free and open source.`n`n" + (Read-SourceText (Join-Path $root 'LICENSE'))
-    foreach ($name in 'Space Grotesk', 'Feather', 'Lucide') {
-        $text = [regex]::Match($notices, "(?ms)^## $name\n+``````\n(.+?)\n``````")
-        if (-not $text.Success) { throw "THIRD-PARTY-NOTICES.md has no license for $name" }
-        $what = 'Some icons are'
-        if ($name -eq 'Space Grotesk') { $what = 'The letter shapes of the headings are' }
-        $legal += "`n`n$what from $name.`n`n" + $text.Groups[1].Value
-    }
+    $text = [regex]::Match($notices, "(?ms)^## Albert Sans\n+``````\n(.+?)\n``````")
+    if (-not $text.Success) { throw 'THIRD-PARTY-NOTICES.md has no license for Albert Sans' }
+    $legal += "`n`nThe letter shapes of the headings are from Albert Sans.`n`n" + $text.Groups[1].Value
     $app = $library + "`nStart-EzUtil`n`n" + ($legal -replace '(?m)^', '# ' -replace '(?m)^# $', '#') + "`n"
 }
 

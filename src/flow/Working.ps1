@@ -1,88 +1,77 @@
-# Working: the current step, a percentage, one bar and the list of steps.
+# Working: the steps in the left panel, and one large percentage with a bar on the page.
 
 function New-EuWorkStep([string]$Name) {
-    $ring = New-Object Windows.Shapes.Ellipse
-    $ring.Width = 18.5
-    $ring.Height = 18.5
-    $ring.StrokeThickness = 1.5
-    $tick = New-Object Windows.Shapes.Path
-    $tick.Data = [Windows.Media.Geometry]::Parse('M6.3 10.2l2.5 2.5 4.9-5')
-    $tick.StrokeThickness = 2
-    $tick.StrokeStartLineCap = 'Round'
-    $tick.StrokeEndLineCap = 'Round'
-    $tick.StrokeLineJoin = 'Round'
-    $icon = New-Object Windows.Controls.Grid
-    $icon.Width = 20
-    $icon.Height = 20
-    [void]$icon.Children.Add($ring)
-    [void]$icon.Children.Add($tick)
+    $tick = New-EuIcon (Get-EuIconData 'Done') 18 sidetx -Thickness 2.4
+    $dot = New-Object Windows.Shapes.Ellipse
+    $dot.Width = 9
+    $dot.Height = 9
+    $dot.StrokeThickness = 1.5
+    $mark = New-EuGrid
+    $mark.VerticalAlignment = 'Center'
+    [void]$mark.Children.Add($tick)
+    [void]$mark.Children.Add($dot)
     $text = New-EuText $Name -Line 20
-    $g = New-EuGrid -Columns '20', '12', '*'
-    Add-EuCell $g $icon 0
+    $g = New-EuGrid -Columns '18', '12', '*'
+    Add-EuCell $g $mark 0
     Add-EuCell $g $text 2
-    @{ Row = $g; Ring = $ring; Tick = $tick; Text = $text; State = '' }
+    $row = New-EuBorder -Child $g -Radius 8 -Padding '12,9'
+    @{ Row = $row; Tick = $tick; Dot = $dot; Text = $text; State = '' }
 }
 
 function Set-EuWorkStep($Step, [string]$State) {
     if ($Step.State -eq $State) { return }
     $Step.State = $State
-    $fill = $null
-    $line = 'ckline'
-    $tick = $null
-    $text = 'sub'
-    if ($State -eq 'done') { $fill = 'ck'; $line = 'ck'; $tick = 'tick'; $text = 'tx' }
-    if ($State -eq 'now') { $line = 'ck'; $text = 'tx' }
-    if ($fill) { Set-EuColor $Step.Ring ([Windows.Shapes.Shape]::FillProperty) $fill } else { $Step.Ring.Fill = $null }
-    Set-EuColor $Step.Ring ([Windows.Shapes.Shape]::StrokeProperty) $line
-    if ($tick) { Set-EuColor $Step.Tick ([Windows.Shapes.Shape]::StrokeProperty) $tick } else { $Step.Tick.Stroke = $null }
-    Set-EuColor $Step.Text ([Windows.Controls.TextBlock]::ForegroundProperty) $text
+    $done = $State -eq 'done'
+    $now = $State -eq 'now'
+    $Step.Tick.Visibility = 'Collapsed'
+    $Step.Dot.Visibility = 'Visible'
+    if ($done) { $Step.Tick.Visibility = 'Visible'; $Step.Dot.Visibility = 'Collapsed' }
+    $ink = 'sidesub'
+    if ($done -or $now) { $ink = 'sidetx' }
+    Set-EuColor $Step.Text ([Windows.Controls.TextBlock]::ForegroundProperty) $ink
+    Set-EuColor $Step.Dot ([Windows.Shapes.Shape]::StrokeProperty) $ink
+    $Step.Dot.Fill = $null
+    $Step.Row.Background = $null
     $weight = 'Normal'
-    if ($State -eq 'now') { $weight = 'SemiBold' }
-    $Step.Text.FontWeight = $weight
     $family = 'Segoe UI Variable Text, Segoe UI'
-    if ($State -eq 'now') { $family = 'Segoe UI' }
+    if ($now) {
+        Set-EuColor $Step.Dot ([Windows.Shapes.Shape]::FillProperty) sidetx
+        Set-EuColor $Step.Row ([Windows.Controls.Border]::BackgroundProperty) pick
+        $weight = 'SemiBold'
+        $family = 'Segoe UI'
+    }
+    $Step.Text.FontWeight = $weight
     $Step.Text.FontFamily = New-Object Windows.Media.FontFamily $family
 }
 
 function New-EuWorkPage {
     $ui = $global:EuUi
-    $now = New-EuHeading '' -Size 30 -Line 36 -Tracking -0.01
-    $words = New-EuStack -Gap 4 -Children @($now, (New-EuText (ConvertTo-EuText "Keep this window open until it's done.") -Line 22 -Color sub))
-    $words.VerticalAlignment = 'Bottom'
-    $pct = New-EuHeading '0%' -Size 46 -Line 50 -Color ic -Tracking -0.03
-    $pct.Margin = '24,0,0,0'
-    $pct.VerticalAlignment = 'Bottom'
-    $top = New-EuGrid -Columns '*', 'Auto'
-    Add-EuCell $top $words 0
-    Add-EuCell $top $pct 1
+    $steps = @()
+    $job = $global:Eu.Job
+    if ($job) { $steps = @(foreach ($s in @($job.Steps)) { New-EuWorkStep $s.Name }) }
+    Set-EuSide -Title 'Working' -Text "Keep this window open until it's done." -Items @($steps | ForEach-Object { $_.Row })
+
+    $pct = New-EuHeading '0%' -Size 96 -Line 100 -Color acc -Tracking -0.04
+    $now = New-EuHeading '' -Size 24 -Line 30
+    $now.Margin = '0,10,0,26'
 
     # The bar is two columns whose widths are the done and the remaining part.
     $bar = New-EuGrid -Columns '*', '*'
-    $fill = New-EuBorder -Background ic -Radius 6
-    $track = New-EuBorder -Background line2 -Radius 6
+    $fill = New-EuBorder -Background acc -Radius 3
+    $track = New-EuBorder -Background line -Radius 3
     [Windows.Controls.Grid]::SetColumnSpan($track, 2)
     Add-EuCell $bar $track 0
     Add-EuCell $bar $fill 0
-    $bar.Height = 12
+    $bar.Height = 6
     Set-EuName $bar 'Progress'
 
-    $list = New-EuStack
-    $steps = @()
-    $job = $global:Eu.Job
-    if ($job) {
-        foreach ($s in @($job.Steps)) {
-            $step = New-EuWorkStep $s.Name
-            Add-EuChild $list @($step.Row) 14
-            $steps += $step
-        }
-    }
     $ui.Work = @{ Now = $now; Percent = $pct; Bar = $bar; Fill = $fill; Steps = $steps }
     Update-EuWork
 
-    $all = New-EuStack -Gap 30 -Children @((New-EuStack -Gap 18 -Children @($top, $bar)), $list)
+    $all = New-EuStack -Children @($pct, $now, $bar)
     $all.VerticalAlignment = 'Center'
-    $all.Margin = '88,24'
-    New-EuScroll $all
+    $all.Margin = '36,0,36,48'
+    $all
 }
 
 function Update-EuWork {

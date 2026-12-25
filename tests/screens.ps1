@@ -81,8 +81,10 @@ $screens = @(
     @{ File = 'Custom-Unproven'; Tab = 'Optimize'; Mode = 'Custom'; Group = 'Unproven' }
     @{ File = 'CustomDefault'; Tab = 'Optimize'; Mode = 'Custom'; Way = 'Windows default' }
     @{ File = 'Debloat'; Tab = 'Debloat' }
+    @{ File = 'Debloat-Useful'; Tab = 'Debloat'; List = 'usefulToSome' }
     @{ File = 'Cleanup'; Tab = 'Cleanup' }
     @{ File = 'Fix-it'; Tab = 'Fix-it' }
+    @{ File = 'Fix-it-Back'; Tab = 'Fix-it'; List = 'putBack' }
     @{ File = 'Apps'; Tab = 'Apps' }
     @{ File = 'Myths'; Tab = 'Myths' }
     @{ File = 'Guides'; Tab = 'Guides' }
@@ -112,6 +114,7 @@ foreach ($theme in 'Dark', 'Light') {
             if ($s.Mode) { $ui.Mode = $s.Mode }
             if ($s.Group) { $ui.Group = $s.Group }
             if ($s.Way) { $ui.Way = $s.Way }
+            if ($s.List) { $ui.DebloatTab = $s.List; $ui.FixTab = $s.List }
             $global:Eu.Job = $null
             $ui.Run = $null
             if ($s.Job) {
@@ -124,7 +127,7 @@ foreach ($theme in 'Dark', 'Light') {
             Save-Picture $element (Join-Path $dir $file)
             $count++
             Write-Host "PASS  $file"
-            # Row heights, to compare with the design: Optimize 63, Debloat 45, Apps 164.
+            # Row heights, to compare with the design: Optimize 56, Debloat 42, Apps 56.
             if ($theme -eq 'Dark' -and @('Optimize', 'Debloat', 'Apps') -contains $s.File) {
                 $first = $global:EuUi.Ids.Values | Where-Object { $_ -is [Windows.Controls.CheckBox] -and $_.Uid -notlike 'debloat|Edge' -and $_.Uid -notlike 'debloat|OneDrive' -and $_.Uid -notlike 'debloat|Copilot' } | Select-Object -First 1
                 Write-Host "INFO  $($s.File) row height $($first.ActualHeight)"
@@ -200,7 +203,7 @@ try {
         $target = $global:EuUi.Ids['mode|Safe']
         $at = $target.TransformToAncestor($element).Transform((New-Object Windows.Point 0, 0))
         $ring = New-Object Windows.Controls.Control
-        $ring.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'EuFocus')
+        $ring.SetResourceReference([Windows.FrameworkElement]::StyleProperty, 'EuFocusSide')
         $ring.Width = $target.ActualWidth
         $ring.Height = $target.ActualHeight
         [Windows.Controls.Canvas]::SetLeft($ring, $at.X)

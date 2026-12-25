@@ -15,7 +15,7 @@ function Show-EuCloseAsk {
     $card.VerticalAlignment = 'Center'
     $shade = New-Object Windows.Shapes.Rectangle
     Set-EuColor $shade ([Windows.Shapes.Shape]::FillProperty) 'bg'
-    $shade.Opacity = 0.85
+    $shade.Opacity = 0.8
 
     $ui.Ask.Children.Clear()
     [void]$ui.Ask.Children.Add($shade)

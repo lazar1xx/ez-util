@@ -70,7 +70,7 @@ BeforeAll {
         }
     }
     function Get-ScreenText {
-        foreach ($e in (Get-Tree $global:EuUi.Page)) {
+        foreach ($e in @(Get-Tree $global:EuUi.Side) + @(Get-Tree $global:EuUi.Page)) {
             if ($e -is [Windows.Controls.TextBlock]) { $e.Text }
             elseif ($e -is [Windows.Controls.ContentControl] -and $e.Content -is [string]) { $e.Content }
         }
@@ -110,31 +110,35 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
     }
 
     It 'fits a small laptop screen without scrolling to the last choice' {
-        $global:EuUi.Mode = 'Gaming'
-        Set-EuView -View tab -Tab Optimize
+        function Get-Edge($Control, [string]$Side) {
+            $corner = New-Object Windows.Point 0, 0
+            if ($Side -eq 'Bottom' -or $Side -eq 'Right') { $corner = New-Object Windows.Point $Control.ActualWidth, $Control.ActualHeight }
+            $at = $Control.TransformToAncestor($global:EuUi.Root).Transform($corner)
+            if ($Side -eq 'Left' -or $Side -eq 'Right') { $at.X } else { $at.Y }
+        }
+        $ui = $global:EuUi
         foreach ($size in @(1040, 700), @(940, 620), @(1092, 566), @(910, 464)) {
             $script:window.Width = $size[0]
             $script:window.Height = $size[1]
+            $ui.Mode = 'Gaming'
+            Set-EuView -View tab -Tab Optimize
             Step-Ui
-            $ui = $global:EuUi
+            $because = $size -join ' x '
             $ui.Short | Should -Be ($size[1] -lt 700)
-            if (-not $ui.Short) { continue }
-            foreach ($control in $ui.Ids['tweak|Debloat Windows'], $ui.FootGo, $ui.TabButtons['Guides'].Button) {
-                $bottom = $control.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, $control.ActualHeight)).Y
-                $bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because "$($size -join ' x ') $($control.Uid)"
-            }
-            $row = $ui.Ids['tweak|Debloat Windows']
-            $end = $row.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, $row.ActualHeight)).Y
-            $foot = $ui.Foot.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, 0)).Y
-            $end | Should -BeLessOrEqual ($foot + 1) -Because "$($size -join ' x ')"
+            Get-Edge $ui.Ids['tweak|Debloat Windows'] Bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because $because
+            Get-Edge $ui.FootGo Bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because $because
+            # The left panel: the last choice ends above the count and the button.
+            Get-Edge $ui.Ids['mode|Custom'] Bottom | Should -BeLessOrEqual (Get-Edge $ui.Foot Top) -Because $because
+            # The title bar: the last tab ends before the window buttons.
+            Get-Edge $ui.TabButtons['Guides'].Button Right | Should -BeLessOrEqual (Get-Edge $ui.MinButton Left) -Because $because
+
+            # The longest list on the left, and the buttons under the first hardware check.
+            Set-EuView -View tab -Tab Start
+            Step-Ui
+            $button = @(Get-Tree $ui.Page | Where-Object { $_ -is [Windows.Controls.Button] })[-1]
+            Get-Edge $button Bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because $because
+            Get-Edge $ui.Ids['pick|Ethernet cable'] Bottom | Should -BeLessOrEqual (Get-Edge $ui.Foot Top) -Because $because
         }
-        # The buttons under the first hardware check are in sight too.
-        Set-EuView -View tab -Tab Start
-        Step-Ui
-        $button = @(Get-Tree $ui.Page | Where-Object { $_ -is [Windows.Controls.Button] })[-1]
-        $end = $button.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, $button.ActualHeight)).Y
-        $foot = $ui.Foot.TransformToAncestor($ui.Root).Transform((New-Object Windows.Point 0, 0)).Y
-        $end | Should -BeLessOrEqual $foot
         $script:window.Width = 1040
         $script:window.Height = 700
         Step-Ui
@@ -166,10 +170,10 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
         Set-EuView -View tab -Tab Start
         Set-EuTheme Light
         Step-Ui
-        $global:EuUi.Root.Background.Color.ToString() | Should -Be '#FFE4E8DF'
+        $global:EuUi.Root.Background.Color.ToString() | Should -Be '#FFFFFFFF'
         Set-EuTheme Dark
         Step-Ui
-        $global:EuUi.Root.Background.Color.ToString() | Should -Be '#FF0D0F12'
+        $global:EuUi.Root.Background.Color.ToString() | Should -Be '#FF1B1D1E'
     }
 
     It 'shows the text of <_> word for word' -ForEach 'Start', 'Myths', 'Guides' {

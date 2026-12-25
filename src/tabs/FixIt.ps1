@@ -1,29 +1,19 @@
-# The Fix-it tab: repairs on the left, "put things back" on the right.
-
-function New-EuFixColumn([string]$Title, $Items) {
-    $list = New-EuStack
-    $heading = New-EuHeading $Title -Size 20 -Line 25
-    $heading.Margin = '0,0,0,12'
-    [void]$list.Children.Add($heading)
-    foreach ($f in @($Items)) {
-        $color = 'sub'
-        if ($f.warning) { $color = 'warn' }
-        $b = New-EuButton -Text $f.button -Style EuSecond -Do fix -Arg $f.id -Name ($f.button + ': ' + $f.name) -Padding '14,0'
-        $b.MinWidth = 84
-        [void]$list.Children.Add((New-EuActionRow -Title $f.name -Note $f.note -Button $b -MinHeight 73 -NoteColor $color -NoteLine 19))
-    }
-    $list.VerticalAlignment = 'Top'
-    $list
-}
+# The Fix-it tab: repairs, or the buttons that put things back.
 
 function New-EuFixPage {
-    $data = Get-EuData 'repairs'
-    $head = New-EuPageHeading 'Fix-it' 'Something not working? Each button does one repair.'
-    $cols = New-EuColumnGrid -Count 2 -Gap 32 -Items @(
-        (New-EuFixColumn 'Repairs' $data.repairs),
-        (New-EuFixColumn 'Put things back' $data.putBack)
-    )
-    New-EuPage -Children @($head, (New-EuScroll $cols)) -Gap 20 -Margin '28,24,28,24'
+    $ui = $global:EuUi
+    $lists = @(@('repairs', 'Repairs', 'When something is broken'), @('putBack', 'Put things back', 'Updates, Edge and OneDrive'))
+    $choices = foreach ($l in $lists) { New-EuChoice $l[1] $l[2] ($ui.FixTab -eq $l[0]) fixtab $l[0] EuFixTabs }
+    Set-EuSide -Title 'Fix-it' -Text 'Something not working? Each button does one repair.' -Items $choices
+
+    $rows = foreach ($f in @((Get-EuData 'repairs').($ui.FixTab))) {
+        $color = 'sub'
+        if ($f.warning) { $color = 'warn' }
+        $b = New-EuButton -Text $f.button -Style EuSecond -Do fix -Arg $f.id -Name ($f.button + ': ' + $f.name) -Height 36
+        $b.MinWidth = 84
+        New-EuPlainRow (New-EuRowWords $f.name (New-EuText $f.note -Size 14 -Line 20 -Color $color) $b)
+    }
+    New-EuPage -Children @(New-EuList $rows)
 }
 
 function Start-EuFix([string]$Id) {

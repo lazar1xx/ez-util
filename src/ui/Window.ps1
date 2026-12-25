@@ -40,20 +40,21 @@ function New-EuWindow {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     if (-not $Theme) { $Theme = Get-EuSystemTheme }
 
-    $global:EuUi = @{ Tab = 'Start'; View = 'tab'; Ids = @{}; Drawn = ''; ThemeDictionary = $null; CloseAfter = $false; Run = $null; Scale = 1.0; Short = $false }
+    $global:EuUi = @{ Tab = 'Start'; View = 'tab'; Ids = @{}; Drawn = ''; ThemeDictionary = $null; CloseAfter = $false; Run = $null; Scale = 1.0; Short = $false; Narrow = $false }
     $ui = $global:EuUi
     # Motion is off when Windows animations are off, and in pictures.
     $ui.Motion = [bool][Windows.SystemParameters]::ClientAreaAnimation -and -not $global:Eu.Preview
 
     $w = Import-EuXaml 'Window'
     $ui.Window = $w
-    foreach ($n in 'Root', 'Zoom', 'Main', 'Ask', 'AppName', 'Nav', 'Slide', 'Tabs', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
+    foreach ($n in 'Root', 'Zoom', 'Main', 'Ask', 'AppName', 'Tabs', 'Side', 'SideEnd', 'Page', 'Foot', 'FootHead', 'FootText', 'FootBack', 'FootGo', 'MinButton', 'MaxButton', 'CloseButton') {
         $ui[$n] = $w.FindName($n)
     }
     Set-EuTheme $Theme
     $ui.Root.Resources.MergedDictionaries.Add((Import-EuXaml 'Controls'))
     $w.Title = $global:Eu.Name
-    $ui.AppName.Content = New-EuHeading $global:Eu.Name -Size 16 -Line 20
+    $ui.AppName.Content = New-EuHeading $global:Eu.Name -Size 16 -Line 20 -Color sidetx
+    $w.Icon = New-EuAppIcon $ui.ThemeDictionary
 
     $ui.MinButton.Add_Click({ $global:EuUi.Window.WindowState = 'Minimized' })
     $ui.MaxButton.Add_Click({
@@ -91,6 +92,24 @@ function New-EuWindow {
     Initialize-EuNav
     Update-EuView
     $w
+}
+
+# The logo on a tile, for the taskbar.
+function New-EuAppIcon($Colors) {
+    $tile = New-Object Windows.Media.RectangleGeometry (New-Object Windows.Rect 0, 0, 32, 32), 7, 7
+    $group = New-Object Windows.Media.DrawingGroup
+    [void]$group.Children.Add((New-Object Windows.Media.GeometryDrawing $Colors['side'], $null, $tile))
+    $mark = New-Object Windows.Media.DrawingGroup
+    $mark.Transform = New-Object Windows.Media.TranslateTransform 4, 4
+    $pen = New-Object Windows.Media.Pen $Colors['sidetx'], 1.8
+    $pen.LineJoin = 'Round'
+    foreach ($data in 'M12,2.5 L20.5,7.25 V16.75 L12,21.5 L3.5,16.75 V7.25 Z', 'M12,12 V2.5 M12,12 L20.5,16.75 M12,12 L3.5,16.75') {
+        [void]$mark.Children.Add((New-Object Windows.Media.GeometryDrawing $null, $pen, ([Windows.Media.Geometry]::Parse($data))))
+    }
+    $dot = New-Object Windows.Media.EllipseGeometry (New-Object Windows.Point 12, 12), 2.4, 2.4
+    [void]$mark.Children.Add((New-Object Windows.Media.GeometryDrawing $Colors['sidetx'], $null, $dot))
+    [void]$group.Children.Add($mark)
+    New-Object Windows.Media.DrawingImage $group
 }
 
 # Windows 11 rounds the corners when asked. Built without compiling, so no file is made.
@@ -146,7 +165,7 @@ function Add-EuWindowEvents($w) {
         })
 }
 
-# How large everything is drawn in a window of this size, and whether that window is short.
+# How large everything is drawn in a window of this size, and whether that window is short or narrow.
 # The design is 1040 x 700. Below 940 x 620 things shrink a little. Above the design they grow, but
 # more slowly than the window, so a big screen shows more and is still easy to read.
 function Get-EuFit([double]$Width, [double]$Height) {
@@ -157,7 +176,7 @@ function Get-EuFit([double]$Width, [double]$Height) {
     elseif ($small -lt 1) { $scale = [Math]::Max($small, 0.85) }
     # Small steps, so the text does not flicker while someone drags the edge.
     $scale = [Math]::Floor($scale * 40 + 0.001) / 40
-    @{ Scale = $scale; Short = ($Height / $scale) -lt 640 }
+    @{ Scale = $scale; Short = ($Height / $scale) -lt 640; Narrow = ($Width / $scale) -lt 1030 }
 }
 
 function Set-EuFit([double]$Width, [double]$Height) {
@@ -171,8 +190,9 @@ function Set-EuFit([double]$Width, [double]$Height) {
         $chrome = [Windows.Shell.WindowChrome]::GetWindowChrome($ui.Window)
         if ($chrome -and -not $chrome.IsFrozen) { $chrome.CaptionHeight = 48 * $fit.Scale }
     }
-    if ($fit.Short -ne $ui.Short) {
+    if ($fit.Short -ne $ui.Short -or $fit.Narrow -ne $ui.Narrow) {
         $ui.Short = $fit.Short
+        $ui.Narrow = $fit.Narrow
         if ($ui.Drawn) { Update-EuView }
     }
 }

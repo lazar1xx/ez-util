@@ -1,4 +1,4 @@
-# Draws the current screen: the tab list, the page and the bottom bar.
+# Draws the current screen: the tabs on top, the left panel and the page.
 
 function Get-EuTabNames { 'Start', 'Optimize', 'Debloat', 'Cleanup', 'Fix-it', 'Apps', 'Myths', 'Guides' }
 
@@ -11,6 +11,7 @@ function Reset-EuPicks {
     $ui.Flipped = @{}
     $ui.Custom = @{}
     $ui.DebloatTab = 'commonJunk'
+    $ui.FixTab = 'repairs'
     $ui.Browser = 'Chrome'
     $ui.OneDrive = 'move'
     $ui.OneDriveState = ''
@@ -28,55 +29,28 @@ function Reset-EuPicks {
 function Initialize-EuNav {
     $ui = $global:EuUi
     $ui.TabButtons = @{}
-    $i = 0
     foreach ($name in (Get-EuTabNames)) {
-        $icon = New-EuIcon (Get-EuIconData $name) 19 sub
-        $icon.Margin = '0,1,0,0'
-        $label = New-EuText $name -Margin '12,0,0,0'
-        $label.VerticalAlignment = 'Center'
-        $label.TextWrapping = 'NoWrap'
-        $b = New-EuRadio -Content (New-EuStack -Across -Children @($icon, $label)) -Style EuNav -Checked $false -Do tab -Arg $name -Name $name -Group EuTabs
-        $b.Height = 46
-        $top = 0
-        if ($i) { $top = 4 }
-        if ($name -eq 'Myths') { $top = 24 }
-        $b.Margin = "0,$top,0,0"
+        $b = New-EuRadio -Content $name -Style EuTab -Checked $false -Do tab -Arg $name -Name $name -Group EuTabs
+        # The tabs stand in the title bar, which otherwise moves the window.
+        [Windows.Shell.WindowChrome]::SetIsHitTestVisibleInChrome($b, $true)
         [void]$ui.Tabs.Children.Add($b)
-        $ui.TabButtons[$name] = @{ Button = $b; Icon = $icon }
-        $i++
+        $ui.TabButtons[$name] = @{ Button = $b }
     }
 }
 
 function Update-EuNav {
     $ui = $global:EuUi
-    $index = [array]::IndexOf([object[]](Get-EuTabNames), $ui.Tab)
-    if ($index -lt 0) { $index = 0 }
-    $y = $index * 50
-    if ($index -gt 5) { $y += 20 }
-    $move = $ui.Slide.RenderTransform
-    if ($ui.Motion -and $ui.Drawn) {
-        $a = New-Object Windows.Media.Animation.DoubleAnimation
-        $a.To = $y
-        $a.Duration = New-Object Windows.Duration ([TimeSpan]::FromMilliseconds(220))
-        $ease = New-Object Windows.Media.Animation.CubicEase
-        $ease.EasingMode = 'EaseOut'
-        $a.EasingFunction = $ease
-        $move.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $a)
-    }
-    else {
-        $move.BeginAnimation([Windows.Media.TranslateTransform]::YProperty, $null)
-        $move.Y = $y
-    }
+    $gap = 20
+    $ui.Tabs.Margin = '36,0,0,0'
+    if ($ui.Narrow) { $gap = 13; $ui.Tabs.Margin = '24,0,0,0' }
     $busy = $ui.View -eq 'work'
-    $ui.Nav.IsEnabled = -not $busy
-    $ui.Nav.Opacity = 1
-    if ($busy) { $ui.Nav.Opacity = 0.45 }
+    $ui.Tabs.IsEnabled = -not $busy
+    $ui.Tabs.Opacity = 1
+    if ($busy) { $ui.Tabs.Opacity = 0.45 }
     foreach ($name in (Get-EuTabNames)) {
-        $current = $name -eq $ui.Tab
-        $ui.TabButtons[$name].Button.IsChecked = $current
-        $color = 'sub'
-        if ($current) { $color = 'ic' }
-        Set-EuColor $ui.TabButtons[$name].Icon.Child.Children[0] ([Windows.Shapes.Shape]::StrokeProperty) $color
+        $b = $ui.TabButtons[$name].Button
+        $b.Margin = "0,0,$gap,0"
+        $b.IsChecked = $name -eq $ui.Tab
     }
 }
 
@@ -94,11 +68,12 @@ function Update-EuView {
     $focused = [Windows.Input.Keyboard]::FocusedElement
     if ($focused -is [Windows.UIElement]) { $focus = $focused.Uid }
 
-    # Page controls are made again on every draw. Tabs and the bottom bar stay.
+    # The page and the left panel are made again on every draw. Tabs and the main button stay.
     $ids = @{}
     foreach ($name in (Get-EuTabNames)) { $ids["tab|$name"] = $ui.TabButtons[$name].Button }
     $ui.Ids = $ids
     $ui.Work = $null
+    $ui.SideEnd.Content = $null
 
     $page = switch ($ui.View) {
         'review' { New-EuReviewPage }
