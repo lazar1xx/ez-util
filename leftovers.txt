@@ -1,0 +1,15 @@
+FILES
+C:\ProgramData\USOShared\Logs\System\UpdateSessionOrchestration.0984881b-c3a9-476f-94bb-601842f0dc4e.1.etl
+
+REGISTRY
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseSpeed = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold1 = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold2 = "0"
+changed: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count | HRZR_PGYFRFFVBA = hex:00,00,00,00,10,00,00,00,19,00,00,00,00,53,07,00,0e,00,00,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Notifications\Data | 418A073AA3BC1C75 = hex:ff,01,00,00,00,00,00,00,04,00,04,00,01,00,a1,01,02,00,\
+new: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count | {1NP14R77-02R7-4R5Q-O744-2RO1NR5198O7}\\JvaqbjfCbjreFuryy\\i1.0\\cbjrefuryy.rkr = hex:00,\
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore = 
+
+NEW TEMP FILES
+
+ERROR REPORTS
