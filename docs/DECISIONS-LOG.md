@@ -54,3 +54,4 @@ Choices the team made while building, newest last. The owner's own decisions are
 | 2026-12-25 | "Delay big updates" is only for Windows 11 | Windows 10 gets no more of them, and the policy keeps Windows 11 from showing up | safety-reviewer, lead |
 | 2026-12-25 | Mixed Reality Portal, Paint 3D, 3D Viewer, Movies & TV, Mail, Calendar, People and OneNote for Windows 10 are listed but not ticked | They can't be installed again, or can hold things that are saved nowhere else | lead |
 | 2026-12-25 | No tweak that keeps a PC on Windows 10 | Microsoft says the policy stops working 60 days after support ends, and that has passed | lead |
+| 2026-12-25 | The news on the taskbar of Windows 10 is a guide and not a tweak | Windows protects that setting and refused the change on a real Windows 11 machine. The app does not go around protections | lead |

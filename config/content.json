@@ -259,6 +259,21 @@
       "windows": 10
     },
     {
+      "name": "News on the taskbar",
+      "side": "",
+      "big": "",
+      "caption": "The weather and news next to the clock. Windows only lets you turn this off yourself.",
+      "steps": [
+        "Right-click an empty spot on the taskbar.",
+        "Point to \u201cNews and interests\u201d.",
+        "Click \u201cTurn off\u201d."
+      ],
+      "note": "You can turn it on again in the same place.",
+      "buttons": [],
+      "link": "https://support.microsoft.com/en-us/topic/a39baa08-7488-4169-9ed8-577238f46f8f",
+      "windows": 10
+    },
+    {
       "name": "Undervolt your GPU",
       "side": "",
       "big": "47\u201375 W",

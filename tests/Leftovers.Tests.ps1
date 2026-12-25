@@ -6,10 +6,13 @@ BeforeDiscovery {
 }
 
 BeforeAll {
+    # Shows in the log right away, so a stuck run says where it is.
+    function Write-Mark([string]$Text) { Write-Host "$(Get-Date -Format HH:mm:ss) $Text" }
     function Get-FileList {
         $all = New-Object System.Collections.Generic.HashSet[string]([StringComparer]::OrdinalIgnoreCase)
         foreach ($root in $env:USERPROFILE, "$env:SystemRoot\Temp", $env:ProgramData, $env:PUBLIC) {
             foreach ($line in @(& "$env:SystemRoot\System32\cmd.exe" /d /c "dir /s /b /a `"$root`" 2>nul")) { [void]$all.Add($line) }
+            Write-Mark "$root listed, $($all.Count) so far"
         }
         foreach ($item in @(Get-ChildItem -LiteralPath "$env:SystemDrive\" -Force)) { [void]$all.Add($item.FullName) }
         , $all
@@ -52,9 +55,20 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         $values = Get-RegistryList
         $log = Join-Path $script:work 'app.txt'
         $began = Get-Date
-        $script:run = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Wait -PassThru -NoNewWindow -RedirectStandardOutput $log -ArgumentList @(
+        # Not with -Wait: that also waits for every program the app started, for as long as it runs.
+        $app = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru -NoNewWindow -RedirectStandardOutput $log -ArgumentList @(
             '-NoProfile', '-ExecutionPolicy', 'Bypass', '-STA', '-File', ('"' + (Join-Path $PSScriptRoot 'leftovers.ps1') + '"'))
+        # Without this, PowerShell 5.1 has no exit code later.
+        [void]$app.Handle
+        $script:inTime = $app.WaitForExit(360000)
+        Start-Sleep -Seconds 2
+        $script:running = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $($app.Id)" | Where-Object { $_.CreationDate -ge $began } |
+                ForEach-Object { "$($_.Name): $($_.CommandLine)" })
+        Write-Mark "The app ended in time: $script:inTime. Still running: $($script:running -join '; ')"
+        if (-not $script:inTime) { Stop-Process -Id $app.Id -Force; [void]$app.WaitForExit(10000) }
+        $script:run = $app
         $script:log = [IO.File]::ReadAllText($log)
+        Write-Mark $script:log
         # Crash and error reports Windows wrote in the meantime, by any program.
         $script:crashes = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1001, 1002, 1026; StartTime = $began } -ErrorAction SilentlyContinue |
                 ForEach-Object { "$($_.ProviderName): $($_.Message -replace '\s+', ' ')" })
@@ -74,7 +88,12 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
     }
 
     It 'uses the app from start to finish' {
+        $script:inTime | Should -BeTrue -Because "it has to end within six minutes. $script:log"
         $script:run.ExitCode | Should -Be 0 -Because $script:log
+    }
+
+    It 'leaves no program running' {
+        $script:running | Should -BeNullOrEmpty
     }
 
     It 'changes the setting that was picked' {

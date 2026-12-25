@@ -406,47 +406,6 @@
       ]
     },
     {
-      "id": "taskbar-news",
-      "name": "Taskbar news",
-      "state": "off",
-      "note": "Hides the weather, news and Meet Now",
-      "group": "Privacy",
-      "presets": [
-        "Safe",
-        "Gaming"
-      ],
-      "label": "",
-      "warning": "",
-      "unproven": false,
-      "restart": true,
-      "windowsDefault": "On",
-      "proof": "",
-      "methodStatus": "confirmed",
-      "windows": 10,
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
-          "name": "EnableFeeds",
-          "kind": "DWord",
-          "apply": 0,
-          "default": {
-            "action": "delete"
-          }
-        },
-        {
-          "type": "registry",
-          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
-          "name": "HideSCAMeetNow",
-          "kind": "DWord",
-          "apply": 1,
-          "default": {
-            "action": "delete"
-          }
-        }
-      ]
-    },
-    {
       "id": "mouse-acceleration",
       "name": "Mouse acceleration",
       "state": "off",

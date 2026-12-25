@@ -1,12 +1,12 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 03:08 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 03:42 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
 ## Now
 
-Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next task: 10.1.
+Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next: get `server22` through every part of the tests.
 
 ## Tasks
 
@@ -54,9 +54,9 @@ Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next task: 10
 | 9.2 | Design and safety review of phase 9 | done | No "Stop". Three "Fix soon" and some smaller points, all fixed and tested on both machines: "Continue anyway" and "Done" no longer stand where "Clean now" was |
 | 9.3 | New README pictures, documents and a pull request for v0.1.1-preview | done | Pictures from `win11`. The start line in the README works once the owner publishes `v0.1.1-preview` |
 | 9.4 | Old Windows update files: ask for a restart instead of showing a DISM number | done | Found by the owner on a laptop. All checks passed on both machines, with the real cleanup and the real repair. The message itself is tested with the same number faked, not with a real waiting update. Not in a release yet |
-| 10.1 | Start on Windows 10, and give 10 and 11 each their own list of tweaks, apps and guides | working | Waiting for the Windows machines |
+| 10.1 | Start on Windows 10, and give 10 and 11 each their own list of tweaks, apps and guides | working | The lists and all screens passed on `server22`. Turning off the taskbar news was refused by a protection of Windows on `win11`, so that is a guide now |
 | 10.2 | Help with the free security updates: "Security updates" on Start and "Free update sign-up" in Fix-it | working | Waiting for the Windows machines |
-| 10.3 | A third test machine, `server22` (Windows Server 2022), the closest to Windows 10 that GitHub has | working | |
+| 10.3 | A third test machine, `server22` (Windows Server 2022), the closest to Windows 10 that GitHub has | working | "Reset Windows Update" and the "leftovers" part need another run there |
 | 10.4 | README and documents for Windows 10 | working | |
 | 10.5 | Safety and design review of phase 10 | working | |
 

@@ -119,7 +119,6 @@ Describe 'Windows 10 and 11 each get their own list' {
         @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Windowed-game boost'; Windows = 11 }
         @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Recall'; Windows = 11 }
         @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Memory Integrity'; Windows = 11 }
-        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Taskbar news'; Windows = 10 }
         @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Widgets'; Windows = 11 }
         @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Cortana'; Windows = 10 }
         @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Mixed Reality Portal'; Windows = 10 }
@@ -130,6 +129,7 @@ Describe 'Windows 10 and 11 each get their own list' {
         @{ Data = 'repairs'; Part = 'repairs'; Item = 'Free update sign-up'; Windows = 10 }
         @{ Data = 'content'; Part = 'Start'; Item = 'Security updates'; Windows = 10 }
         @{ Data = 'content'; Part = 'Guides'; Item = 'Move to Windows 11'; Windows = 10 }
+        @{ Data = 'content'; Part = 'Guides'; Item = 'News on the taskbar'; Windows = 10 }
     ) {
         foreach ($version in 10, 11) {
             $global:Eu.Windows = $version

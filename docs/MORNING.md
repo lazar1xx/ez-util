@@ -7,8 +7,8 @@ EZ Util now runs on Windows 10 too, with its own lists and extra help for the pe
 - **Windows 10 works,** from version 2004 on. The app shows only what fits your version of Windows.
 - **Free security updates until October 12, 2027.** On Windows 10 the Start tab opens with how to sign up. "Free update sign-up" in Fix-it helps when Windows Update has no "Enroll now".
 - **The app does not get in the way of that sign-up.** On Windows 10 "Usage data off" leaves on the service it seems to need.
-- **Extra cleaning for Windows 10:** news and Meet Now on the taskbar, and Cortana. Apps that can't be installed again are not ticked and get a warning.
-- **A guide for moving to Windows 11.**
+- **Extra cleaning for Windows 10:** Cortana. Older apps that can't be installed again are not ticked and get a warning.
+- **Two new guides:** moving to Windows 11, and turning off the news on the taskbar.
 - **Your laptop's error,** `-2146498554`. The app now says that Windows has to restart first, with a button for it.
 
 ## Not tested

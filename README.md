@@ -40,7 +40,8 @@ EZ Util works on Windows 10 from version 2004 on. It shows only what fits your v
 
 - **Security updates are still free.** Windows 10 stopped getting normal updates in October 2025, but Microsoft gives home users [security updates until October 12, 2027](https://www.microsoft.com/en-us/windows/extended-security-updates). You have to sign up with a Microsoft account. **Security updates** on the Start tab shows how.
 - **No "Enroll now" in Windows Update?** Use **Free update sign-up** in Fix-it. It turns a Windows service back on that this sign-up seems to need, and lets Windows check your PC again. EZ Util itself leaves that service on.
-- **Extra cleaning for Windows 10:** the news and Meet Now on the taskbar, and Cortana.
+- **Extra cleaning for Windows 10:** Cortana.
+- **The news on the taskbar** is a guide with two clicks, because Windows does not let apps turn it off.
 - **Paint 3D, 3D Viewer and Mixed Reality Portal can't be installed again** once they are removed, because Microsoft no longer offers them. They are not ticked, and the Review screen warns you. Windows VR headsets, such as the HP Reverb, need Mixed Reality Portal.
 - **Moving to Windows 11** is a guide in the app. EZ Util never upgrades your PC.
 
@@ -79,7 +80,7 @@ The exact settings are in [docs/SETTINGS.md](docs/SETTINGS.md), and the sources 
 
 Every setting was turned on and back again on a real Windows 11 machine and a Windows Server machine, except the network adapter one. Removing and putting back Edge, OneDrive and Copilot, Cleanup, and the Fix-it repairs were run for real as well. These parts still need a real PC:
 
-- **Windows 10 itself.** GitHub has no Windows 10 machine. The Windows 10 lists run on Windows Server 2022, which is close to it but not the same. What the taskbar looks like after "Taskbar news off" can't be seen there. The Windows 10 apps and the sign-up for free updates are not on that machine, so removing those apps and that repair are only tested with stand-ins. Edge was removed for real on that machine, but on a real Windows 10 PC Windows may refuse it. Then Edge stays, and the last screen says so.
+- **Windows 10 itself.** GitHub has no Windows 10 machine. The Windows 10 lists run on Windows Server 2022, which is close to it but not the same. The Windows 10 apps and the sign-up for free updates are not on that machine, so removing those apps and that repair are only tested with stand-ins. Edge was removed for real on that machine, but on a real Windows 10 PC Windows may refuse it. Then Edge stays, and the last screen says so.
 - OneDrive with a signed-in account and files that are only online. The test machines have no account.
 - The network adapter tweak. No test machine has the right adapter.
 - Whether Windows Update stays off for days. With the lock it stayed fully off for as long as we watched, a little over eight minutes. Without the lock, another program sometimes switched two of its services back on within minutes.

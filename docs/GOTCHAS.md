@@ -86,3 +86,6 @@ Read the section for your part before you write code. These come from reading Wi
 - `Microsoft.MSPaint` is Paint 3D. The normal Paint of Windows 10 is a plain program, and on Windows 11 it is `Microsoft.Paint`.
 - `Get-EuData` hides entries for the other version. In a test, set `$global:Eu.Windows` to 10 or 11 to get that list on any machine.
 - The folder `SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe` can still be there and be locked by Windows. Then the empty `MicrosoftEdge.exe` can't be made. The app goes on without it and never changes the rights on that folder. Whether Edge's uninstaller then agrees is not tested.
+- Windows guards some values with a driver of its own (UCPD): the news on the taskbar (`EnableFeeds`, `AllowNewsAndInterests`) and the default apps. Writing them fails, also for an administrator. `server22` does not have it, so a pass there proves nothing for these. The app never goes around it.
+- `server22` starts with Windows Update turned off.
+- `Start-Process -Wait` also waits for every program that the started one leaves running. In tests use `WaitForExit` with a limit.

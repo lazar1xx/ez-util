@@ -30,13 +30,29 @@ Describe 'Deep clean and repairs for real' -Skip:(-not $slow) {
     BeforeEach { Initialize-Eu; $global:Eu.Restore = 'declined' }
 
     It 'resets Windows Update and starts its services again' {
-        # BITS is left out: Windows sets it to start by itself for as long as downloads are waiting.
-        $was = @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" })
-        $result = Invoke-Timed 'Reset Windows Update' { Invoke-EuRepair -Id 'reset-update' }
-        $result.Status | Should -Be 'done' -Because $result.Detail
-        (Get-Service -Name cryptsvc).Status | Should -Be 'Running'
-        @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" }) | Should -Be $was
-        (Get-Service -Name BITS).StartType | Should -Not -Be 'Disabled'
+        # One of the test machines comes with Windows Update off. There the repair must refuse, and gets its real turn after that.
+        $off = (Get-Service -Name wuauserv).StartType -eq 'Disabled'
+        if ($off) {
+            $result = Invoke-EuRepair -Id 'reset-update'
+            $result.Status | Should -Be 'failed'
+            $result.Detail | Should -BeLike 'Windows Update is turned off.*'
+            Set-Service -Name wuauserv -StartupType Manual
+        }
+        try {
+            # BITS is left out: Windows sets it to start by itself for as long as downloads are waiting.
+            $was = @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" })
+            $result = Invoke-Timed 'Reset Windows Update' { Invoke-EuRepair -Id 'reset-update' }
+            $result.Status | Should -Be 'done' -Because $result.Detail
+            (Get-Service -Name cryptsvc).Status | Should -Be 'Running'
+            @(Get-Service -Name wuauserv, cryptsvc, UsoSvc | ForEach-Object { "$($_.Name) $($_.StartType)" }) | Should -Be $was
+            (Get-Service -Name BITS).StartType | Should -Not -Be 'Disabled'
+        }
+        finally {
+            if ($off) {
+                Stop-Service -Name wuauserv -Force
+                Set-Service -Name wuauserv -StartupType Disabled
+            }
+        }
     }
     It 'repairs app installs, and leaves no module behind' {
         $module = "$env:ProgramFiles\WindowsPowerShell\Modules\Microsoft.WinGet.Client"
