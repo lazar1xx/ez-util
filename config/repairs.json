@@ -22,6 +22,18 @@
       ]
     },
     {
+      "id": "update-signup",
+      "windows": 10,
+      "name": "Free update sign-up",
+      "note": "When Windows Update has no \u201cEnroll now\u201d",
+      "button": "Run",
+      "how": [
+        "Set the DiagTrack service to Automatic, which is the Windows default, and start it",
+        "ClipESUConsumer.exe -evaluateEligibility, Windows' own check"
+      ],
+      "restart": true
+    },
+    {
       "id": "reset-network",
       "name": "Reset the network",
       "note": "Custom network settings will be lost",

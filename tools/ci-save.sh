@@ -3,9 +3,9 @@
 # Runs in GitHub Actions only. Usage: tools/ci-save.sh <folder with server.app, win11.app and so on>
 set -euo pipefail
 parts=$(cd "$1" && pwd); failed=0
-for name in server win11; do
+for name in server win11 server22; do
   want="app leftovers"
-  [ $name = win11 ] && want="$want edge"
+  [ $name != server ] && want="$want edge"
   if [ "${SLOW:-false}" = true ]; then
     want="$want slow-repairs slow-updates"
     [ $name = win11 ] && want="$want slow-apps"

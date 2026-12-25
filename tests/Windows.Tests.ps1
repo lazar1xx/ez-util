@@ -37,7 +37,7 @@ Describe 'Preview records every change and reads nothing' {
         Mock Test-Path { throw 'read in preview' }
     }
 
-    It 'removes <_> only on paper' -ForEach 'Clipchamp', 'Copilot', 'Widgets', 'PC maker apps' {
+    It 'removes <_> only on paper' -ForEach 'Clipchamp', 'Copilot', 'Teams (personal)', 'PC maker apps' {
         $result = @(Remove-EuApp -Name $_)
         $result.Count | Should -Be 1
         $result[0].Status | Should -Be 'done'
@@ -296,6 +296,46 @@ Describe 'Being blocked by Windows or an antivirus' {
         finally { Remove-Item function:global:Invoke-EuTestBlock }
         $result.Status | Should -Be 'failed'
         $result.Detail | Should -BeLike 'Your antivirus stopped this step*'
+    }
+}
+
+Describe 'The free update sign-up on Windows 10' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Windows = 10
+        $global:Eu.Restore = 'declined'
+        $script:state = 'Manual'
+        $script:there = $true
+        Mock Get-EuService { New-Object psobject -Property @{ StartType = $script:state; Status = 'Running' } }
+        Mock Test-Path { $script:there }
+        Mock Invoke-EuServiceAction { 'done' }
+        Mock Invoke-EuTool { New-Object psobject -Property @{ ExitCode = 0; Output = ''; TimedOut = $false } }
+    }
+
+    It 'turns the service back on, then lets Windows check the PC' {
+        $result = Invoke-EuRepair -Id 'update-signup'
+        $result.Status | Should -Be 'done'
+        $result.Restart | Should -BeTrue
+        Should -Invoke Invoke-EuServiceAction -Times 1 -Exactly -ParameterFilter { $Action.name -eq 'DiagTrack' -and $Way -eq 'Default' -and $Action.default.startup -eq 'Automatic' -and $Action.default.start }
+        Should -Invoke Invoke-EuTool -Times 1 -Exactly -ParameterFilter { $File -like '*ClipESUConsumer.exe' -and "$Arguments" -eq '-evaluateEligibility' }
+    }
+
+    It 'changes nothing when <Why>' -ForEach @(
+        @{ Why = 'Windows Update is off'; State = 'Disabled'; There = $true; Says = 'Windows Update is turned off*' }
+        @{ Why = 'updates are missing'; State = 'Manual'; There = $false; Says = 'This PC is missing updates*' }
+    ) {
+        $script:state = $State
+        $script:there = $There
+        $result = Invoke-EuRepair -Id 'update-signup'
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike $Says
+        Should -Invoke Invoke-EuServiceAction -Times 0 -Exactly
+        Should -Invoke Invoke-EuTool -Times 0 -Exactly
+    }
+
+    It 'only writes it down in preview' {
+        $global:Eu.Preview = $true
+        (Invoke-EuRepair -Id 'update-signup').Status | Should -Be 'done'
     }
 }
 

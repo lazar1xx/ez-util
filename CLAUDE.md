@@ -1,6 +1,6 @@
 # EZ Util
 
-A free, open source Windows 11 app that cleans up any PC and gets it ready for gaming.
+A free, open source app for Windows 10 and 11 that cleans up any PC and gets it ready for gaming.
 
 Before anything else, read "Project rules" in docs/TEAM.md and follow them. Then read PROGRESS.md.
 

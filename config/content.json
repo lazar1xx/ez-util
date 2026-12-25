@@ -127,6 +127,23 @@
       "note": "This helps ping, not FPS.",
       "buttons": [],
       "link": "https://www.rtings.com/router/learn/research/wireless-latency"
+    },
+    {
+      "name": "Security updates",
+      "side": "Until 2027",
+      "big": "2027",
+      "caption": "Windows 10 stopped getting normal updates. Sign up, and you get security updates until October 12, 2027.",
+      "steps": [
+        "Open Windows Update below and install everything.",
+        "Click \u201cEnroll now\u201d and sign in with a Microsoft account.",
+        "Pick the option that backs up your settings. That one is free."
+      ],
+      "note": "No \u201cEnroll now\u201d? Use \u201cFree update sign-up\u201d in Fix-it.",
+      "buttons": [
+        "Open Windows Update"
+      ],
+      "link": "https://www.microsoft.com/en-us/windows/extended-security-updates",
+      "windows": 10
     }
   ],
   "Myths": [
@@ -222,6 +239,25 @@
     }
   ],
   "Guides": [
+    {
+      "name": "Move to Windows 11",
+      "side": "",
+      "big": "",
+      "caption": "It is free if your PC can run it. Microsoft\u2019s own checker tells you.",
+      "steps": [
+        "Get PC Health Check below, install it and click \u201cCheck now\u201d.",
+        "If only TPM or Secure Boot is missing, you can often turn it on in the BIOS.",
+        "If the PC passes, copy your files to another drive first.",
+        "Then open Windows Update and look for Windows 11."
+      ],
+      "note": "If it can\u2019t run Windows 11, stay on Windows 10 and sign up for the security updates. The Start tab shows how.",
+      "buttons": [
+        "Get PC Health Check",
+        "Open Windows Update"
+      ],
+      "link": "https://support.microsoft.com/en-us/windows/experience/compatibility/windows-11-system-requirements",
+      "windows": 10
+    },
     {
       "name": "Undervolt your GPU",
       "side": "",

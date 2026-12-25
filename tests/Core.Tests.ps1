@@ -3,7 +3,7 @@
 BeforeDiscovery {
     $script:canChange = $env:GITHUB_ACTIONS -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT'
     $script:tweakIds = @((Get-Content (Join-Path $PSScriptRoot '../config/tweaks.json') -Raw | ConvertFrom-Json).tweaks |
-            ForEach-Object { @{ Id = $_.id } })
+            ForEach-Object { @{ Id = $_.id; Windows = $_.windows } })
 }
 
 BeforeAll {
@@ -92,6 +92,73 @@ Describe 'The build script' {
     It 'embeds the data so it reads back' {
         Use-TestState
         @((Get-EuData 'tweaks').tweaks).Count | Should -BeGreaterThan 10
+    }
+}
+
+Describe 'Windows 10 and 11 each get their own list' {
+    BeforeAll { Use-TestState }
+
+    It 'knows which one it runs on' {
+        $build = [Environment]::OSVersion.Version.Build
+        $wanted = 11
+        if ([Environment]::OSVersion.Platform -eq 'Win32NT' -and $build -lt 22000) { $wanted = 10 }
+        $global:Eu.Windows | Should -Be $wanted
+    }
+
+    It 'starts on build <Build>: <Runs>' -ForEach @(
+        @{ Build = 17763; Runs = $false }
+        @{ Build = 19041; Runs = $true }
+        @{ Build = 19045; Runs = $true }
+        @{ Build = 22000; Runs = $true }
+        @{ Build = 26200; Runs = $true }
+    ) {
+        Test-EuCanRun $Build | Should -Be $Runs
+    }
+
+    It 'shows <Item> only on Windows <Windows>' -ForEach @(
+        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Windowed-game boost'; Windows = 11 }
+        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Recall'; Windows = 11 }
+        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Memory Integrity'; Windows = 11 }
+        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Taskbar news'; Windows = 10 }
+        @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Widgets'; Windows = 11 }
+        @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Cortana'; Windows = 10 }
+        @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Paint'; Windows = 11 }
+        @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Paint 3D'; Windows = 10 }
+        @{ Data = 'repairs'; Part = 'repairs'; Item = 'Free update sign-up'; Windows = 10 }
+        @{ Data = 'content'; Part = 'Start'; Item = 'Security updates'; Windows = 10 }
+        @{ Data = 'content'; Part = 'Guides'; Item = 'Move to Windows 11'; Windows = 10 }
+    ) {
+        foreach ($version in 10, 11) {
+            $global:Eu.Windows = $version
+            (@((Get-EuData $Data).$Part).name -contains $Item) | Should -Be ($version -eq $Windows)
+        }
+    }
+
+    It 'keeps everything that is for both' {
+        foreach ($version in 10, 11) {
+            $global:Eu.Windows = $version
+            $ids = @((Get-EuData 'tweaks').tweaks).id
+            foreach ($id in 'game-mode', 'gpu-scheduling', 'usage-data', 'windows-update') { $ids | Should -Contain $id }
+            @((Get-EuData 'debloat').special).name | Should -Be @('Edge', 'OneDrive', 'Copilot')
+            @((Get-EuData 'debloat').neverList) | Should -Contain 'Microsoft.WindowsStore'
+        }
+    }
+
+    It 'never turns off the service that Windows 10 needs for its free security updates' {
+        $global:Eu.Windows = 10
+        foreach ($tweak in @((Get-EuData 'tweaks').tweaks)) {
+            @($tweak.actions | Where-Object { $_.type -eq 'service' }).name | Should -Not -Contain 'DiagTrack' -Because $tweak.id
+        }
+        $global:Eu.Windows = 11
+        @((Get-EuTweak -Id 'usage-data').actions | Where-Object { $_.type -eq 'service' }).name | Should -Contain 'DiagTrack'
+    }
+
+    It 'warns about every app that the Microsoft Store no longer has, and never ticks it' {
+        $global:Eu.Windows = 10
+        foreach ($name in 'Paint 3D', '3D Viewer') {
+            $entry = @((Get-EuData 'debloat').usefulToSome | Where-Object { $_.name -eq $name })
+            $entry[0].warning | Should -Match 'no longer in the Microsoft Store'
+        }
     }
 }
 
@@ -198,6 +265,7 @@ Describe 'The signed-in user' {
 Describe 'Every tweak in preview' {
     It 'records writes both ways and reads nothing: <Id>' -ForEach $script:tweakIds {
         Use-TestState -Preview
+        if ($Windows) { $global:Eu.Windows = $Windows }
         foreach ($way in 'Apply', 'Default') {
             $result = Invoke-EuTweak -Id $Id -Way $way
             $result.Status | Should -Be 'done' -Because $result.Detail
@@ -223,7 +291,8 @@ Describe 'Registry tweaks on a pretend registry' {
         Mock Set-EuMouseSpeed { }
     }
 
-    It 'goes on, reads back, and goes back' {
+    It 'goes on, reads back, and goes back on Windows <_>' -ForEach 10, 11 {
+        $global:Eu.Windows = $_
         $ids = @((Get-EuData 'tweaks').tweaks | Where-Object {
                 -not @($_.actions | Where-Object { $_.type -notlike 'registry*' }).Count } | ForEach-Object { $_.id })
         $ids.Count | Should -BeGreaterThan 10
@@ -385,6 +454,7 @@ Describe 'Power and network' {
     }
 
     It 'does not turn Memory Integrity on where it never was' {
+        $global:Eu.Windows = 11
         Mock Get-EuRegistryValue { New-Object psobject -Property @{ Exists = $false; Value = $null; ValueKind = $null } }
         Mock Set-EuRegistryValue { throw 'changed' }
         # Turning it off must not make the value either, or the way back would turn it on.

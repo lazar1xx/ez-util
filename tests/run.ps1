@@ -61,6 +61,9 @@ Check 'Every tweak is complete' {
             if ($a.type -like 'registry*' -and $null -eq $a.default) { throw "$($t.id) $($a.name) has no Windows default" }
         }
     }
+    foreach ($entry in @($data.tweaks) + @($data.tweaks.actions)) {
+        if ($entry.windows -and $entry.windows -notin 10, 11) { throw "$($entry.id) $($entry.name) is for Windows $($entry.windows)" }
+    }
     "$(@($data.tweaks).Count) tweaks"
 }
 

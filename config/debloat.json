@@ -58,7 +58,7 @@
       ]
     },
     {
-      "name": "Widgets",
+      "name": "Widgets", "windows": 11,
       "packages": [
         "MicrosoftWindows.Client.WebExperience",
         "Microsoft.WidgetsPlatformRuntime",
@@ -132,9 +132,46 @@
       "packages": [
         "*.LinkedInforWindows"
       ]
+    },
+    {
+      "name": "Cortana", "windows": 10,
+      "packages": [
+        "Microsoft.549981C3F5F10"
+      ]
+    },
+    {
+      "name": "Mixed Reality Portal", "windows": 10,
+      "packages": [
+        "Microsoft.MixedReality.Portal"
+      ]
     }
   ],
   "usefulToSome": [
+    {
+      "name": "Paint 3D", "windows": 10, "warning": "You can't install it again. It is no longer in the Microsoft Store. The normal Paint stays.",
+      "packages": [
+        "Microsoft.MSPaint"
+      ]
+    },
+    {
+      "name": "3D Viewer", "windows": 10, "warning": "You can't install it again. It is no longer in the Microsoft Store.",
+      "packages": [
+        "Microsoft.Microsoft3DViewer"
+      ]
+    },
+    {
+      "name": "Mail, Calendar, People", "windows": 10, "warning": "These can't send or receive any more. What is saved only in them goes too, so export it first.",
+      "packages": [
+        "microsoft.windowscommunicationsapps",
+        "Microsoft.People"
+      ]
+    },
+    {
+      "name": "OneNote for Windows 10", "windows": 10, "warning": "It only shows old notes now. First check that they are all in the new OneNote.",
+      "packages": [
+        "Microsoft.Office.OneNote"
+      ]
+    },
     {
       "name": "Outlook",
       "packages": [
@@ -180,7 +217,7 @@
       ]
     },
     {
-      "name": "Paint",
+      "name": "Paint", "windows": 11,
       "packages": [
         "Microsoft.Paint"
       ]
@@ -204,7 +241,7 @@
       ]
     },
     {
-      "name": "Notepad",
+      "name": "Notepad", "windows": 11,
       "packages": [
         "Microsoft.WindowsNotepad"
       ]

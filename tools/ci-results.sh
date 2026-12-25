@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Waits for the Windows results of the current commit, then prints both reports.
+# Waits for the Windows results of the current commit, then prints the three reports.
 # Usage: tools/ci-results.sh [minutes to wait, default 9]
-# Reports and screenshots land in /tmp/ci/server and /tmp/ci/win11.
+# Reports and screenshots land in /tmp/ci/server, /tmp/ci/win11 and /tmp/ci/server22.
 set -u
 want=$(git rev-parse HEAD); end=$(( $(date +%s) + ${1:-9} * 60 )); status=0
-for name in server win11; do
+for name in server win11 server22; do
   dir=/tmp/ci/$name; found=no
   while :; do
     rm -rf "$dir"; mkdir -p "$dir"

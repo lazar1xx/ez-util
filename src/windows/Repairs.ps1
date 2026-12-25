@@ -48,6 +48,34 @@ function Reset-EuWindowsUpdate {
     New-EuResult -Name $Name -Status done -Group fix -Detail 'Windows Update will download what it needs again.'
 }
 
+# Windows 10 only. Windows offers its free security updates ("Enroll now") after a check of its own, and that
+# check needs the DiagTrack service. Tools that clean up Windows often turn it off.
+function Repair-EuUpdateSignUp {
+    param([string]$Name)
+    $check = Get-EuSystemTool 'ClipESUConsumer.exe'
+    if (-not $global:Eu.Preview) {
+        $update = Get-EuService -Name 'wuauserv'
+        if (-not $update -or [string]$update.StartType -eq 'Disabled') {
+            return New-EuResult -Name $Name -Status failed -Group fix -Detail 'Windows Update is turned off. Turn it on first, then try again. Nothing was changed.'
+        }
+        if (-not (Test-Path -LiteralPath $check)) {
+            return New-EuResult -Name $Name -Status failed -Group fix -Detail 'This PC is missing updates. Install everything in Windows Update, restart, then run this again. Nothing was changed.'
+        }
+    }
+    $normal = New-Object psobject -Property @{ startup = 'Automatic'; start = $true }
+    try {
+        $answer = Invoke-EuServiceAction -Action (New-Object psobject -Property @{ name = 'DiagTrack'; default = $normal }) -Way Default
+        if ($answer -eq 'skipped') { throw 'DiagTrack is not on this PC.' }
+        $run = Invoke-EuTool -File $check -Arguments '-evaluateEligibility' -ExpectSec 30 -TimeoutSec 300 -AnyExit
+        if ($run.TimedOut) { throw 'The check took too long.' }
+    }
+    catch {
+        Write-Verbose $_.Exception.Message
+        return New-EuResult -Name $Name -Status failed -Group fix -Detail 'Windows could not check this PC. Restart it and try again.'
+    }
+    New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC. Then look for Enroll now in Windows Update. It can take a while to show up.'
+}
+
 function Reset-EuNetwork {
     param([string]$Name)
     $netsh = Get-EuSystemTool 'netsh.exe'
@@ -187,6 +215,7 @@ function Invoke-EuRepair {
     switch ($Id) {
         'repair-windows' { Repair-EuWindowsFile -Name $name }
         'reset-update' { Reset-EuWindowsUpdate -Name $name }
+        'update-signup' { Repair-EuUpdateSignUp -Name $name }
         'reset-network' { Reset-EuNetwork -Name $name }
         'repair-installs' { Repair-EuInstaller -Name $name }
         'fix-flicker' { Repair-EuFlicker -Name $name }

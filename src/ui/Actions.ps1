@@ -80,6 +80,8 @@ function Get-EuButtonTarget([string]$Text) {
         'Open storage settings' { 'ms-settings:storagesense' }
         'Open System Information' { 'msinfo32' }
         'Open startup apps' { 'ms-settings:startupapps' }
+        'Open Windows Update' { 'ms-settings:windowsupdate' }
+        'Get PC Health Check' { 'https://aka.ms/GetPCHealthCheckApp' }
         'Nvidia' { 'https://www.nvidia.com/Download/index.aspx' }
         'AMD' { 'https://www.amd.com/en/support' }
         'Intel' { 'https://www.intel.com/content/www/us/en/download-center/home.html' }

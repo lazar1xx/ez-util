@@ -109,7 +109,10 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
         Set-EuView -View tab -Tab Optimize
     }
 
-    It 'fits a small laptop screen without scrolling to the last choice' {
+    It 'fits a small laptop screen without scrolling to the last choice, with the list of Windows <_>' -ForEach 10, 11 {
+        $before = $global:Eu.Windows
+        $global:Eu.Windows = $_
+        $last = @((Get-EuData 'content').Start)[-1].name
         function Get-Edge($Control, [string]$Side) {
             $corner = New-Object Windows.Point 0, 0
             if ($Side -eq 'Bottom' -or $Side -eq 'Right') { $corner = New-Object Windows.Point $Control.ActualWidth, $Control.ActualHeight }
@@ -137,8 +140,9 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
             Step-Ui
             $button = @(Get-Tree $ui.Page | Where-Object { $_ -is [Windows.Controls.Button] })[-1]
             Get-Edge $button Bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because $because
-            Get-Edge $ui.Ids['pick|Ethernet cable'] Bottom | Should -BeLessOrEqual (Get-Edge $ui.Foot Top) -Because $because
+            Get-Edge $ui.Ids["pick|$last"] Bottom | Should -BeLessOrEqual (Get-Edge $ui.Foot Top) -Because $because
         }
+        $global:Eu.Windows = $before
         $script:window.Width = 1040
         $script:window.Height = 700
         Step-Ui

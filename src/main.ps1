@@ -26,14 +26,16 @@ function Restart-EuElevated {
     catch { Write-Host "$($global:Eu.Name) did not start because Windows was not given permission. Nothing was changed." }
 }
 
+# Windows 11, and Windows 10 from version 2004 (build 19041) on. All later versions of 10 are built on that one.
+function Test-EuCanRun([int]$Build) { $Build -ge 19041 }
+
 function Start-EzUtil {
     if ([Environment]::OSVersion.Platform -ne 'Win32NT') {
-        Write-Host 'This app only runs on Windows 11.'
+        Write-Host 'This app only runs on Windows 10 and 11.'
         return
     }
-    # 22000 is the first Windows 11.
-    if ([Environment]::OSVersion.Version.Build -lt 22000) {
-        Write-Host 'This app only runs on Windows 11. Nothing was changed.'
+    if (-not (Test-EuCanRun ([Environment]::OSVersion.Version.Build))) {
+        Write-Host 'This version of Windows is too old for this app. Update to Windows 10 version 22H2 or Windows 11 first. Nothing was changed.'
         return
     }
     Initialize-Eu

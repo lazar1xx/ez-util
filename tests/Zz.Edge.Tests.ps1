@@ -1,11 +1,14 @@
-# Removes Edge for real on the Windows 11 test machine, then puts it back.
+# Removes Edge for real on the Windows 11 machine, then puts it back. Also on Windows Server 2022, which is
+# the closest to Windows 10 that GitHub has. That one has no WinGet, so there Edge stays away.
 # The name keeps this file last: nothing else should run on a machine without Edge.
 
 BeforeDiscovery {
     $onWindows11 = $false
+    $canRemove = $false
     if ($env:GITHUB_ACTIONS -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT') {
         $system = Get-CimInstance -ClassName Win32_OperatingSystem
         $onWindows11 = $system.ProductType -eq 1 -and [int]$system.BuildNumber -ge 22000
+        $canRemove = $onWindows11 -or [int]$system.BuildNumber -eq 20348
     }
 }
 
@@ -17,7 +20,7 @@ AfterAll {
     Remove-Variable Eu -Scope Global -ErrorAction SilentlyContinue
 }
 
-Describe 'Removing Edge for real' -Skip:(-not $onWindows11) {
+Describe 'Removing Edge for real' -Skip:(-not $canRemove) {
     BeforeAll {
         Initialize-Eu
         $global:Eu.Restore = 'declined'
@@ -53,7 +56,7 @@ Describe 'Removing Edge for real' -Skip:(-not $onWindows11) {
         Test-Path -LiteralPath $stub | Should -Be $stubBefore
     }
 
-    It 'can put Edge back' {
+    It 'can put Edge back' -Skip:(-not $onWindows11) {
         $back = Invoke-EuRepair -Id 'edge-back'
         $back.Status | Should -Be 'done' -Because $back.Detail
         Get-EuEdgeExe | Should -Not -BeNullOrEmpty

@@ -7,7 +7,7 @@ These are the owner's final choices. If another document says something differen
 | Topic | Decision |
 | --- | --- |
 | Name | EZ Util: the letters E and Z, then Util. Decided on December 24, 2026. The branch keeps its old name. |
-| Who it is for | Any Windows 11 PC: fresh installs, everyday PCs, and old slow PCs that need a big cleanup. It is generic and looks the same for everyone. |
+| Who it is for | Any Windows 11 PC, and since December 25, 2026 any Windows 10 PC too, with extra help for Windows 10: fresh installs, everyday PCs, and old slow PCs that need a big cleanup. It is generic and looks the same for everyone. |
 | How it opens | One PowerShell command opens a window, like WinUtil. |
 | WinUtil | Take inspiration from it. Write our own code, and do not run WinUtil inside the app. |
 | Scanning | None. No hardware, file, program or settings scan. Labels such as "Windows Pro" replace detection. |

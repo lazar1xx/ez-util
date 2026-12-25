@@ -111,7 +111,8 @@
           },
           "format": "key=value; pairs. Change only this key and keep every other pair as it is."
         }
-      ]
+      ],
+      "windows": 11
     },
     {
       "id": "background-recording",
@@ -325,7 +326,8 @@
           "default": {
             "action": "set",
             "value": 1
-          }
+          },
+          "windows": 11
         },
         {
           "type": "registry",
@@ -399,6 +401,47 @@
           "default": {
             "action": "set",
             "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "taskbar-news",
+      "name": "Taskbar news",
+      "state": "off",
+      "note": "Hides the weather, news and Meet Now",
+      "group": "Privacy",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": true,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "windows": 10,
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+          "name": "EnableFeeds",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "HideSCAMeetNow",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
           }
         }
       ]
@@ -484,7 +527,9 @@
             "onlyIfThere": true
           }
         }
-      ]
+      ],
+      "windows": 11,
+      "buildNote": "Windows 11 only: Windows 10 leaves Memory Integrity off by itself, so there is nothing to turn off and no safe default to go back to."
     },
     {
       "id": "usage-data",
@@ -551,7 +596,8 @@
           "default": {
             "startup": "Automatic",
             "start": true
-          }
+          },
+          "windows": 11
         },
         {
           "type": "task",
@@ -575,7 +621,7 @@
           "default": "Enabled"
         }
       ],
-      "buildNote": "Skip any task that is not on this PC. DiagTrack is the only service a preset turns off."
+      "buildNote": "Skip any task that is not on this PC. DiagTrack is the only service a preset turns off. On Windows 10 DiagTrack stays on: Windows needs it to offer the free security updates."
     },
     {
       "id": "web-search",
@@ -650,7 +696,8 @@
           }
         }
       ],
-      "buildNote": "Also turns Click to Do off."
+      "buildNote": "Also turns Click to Do off.",
+      "windows": 11
     },
     {
       "id": "delay-feature-updates",

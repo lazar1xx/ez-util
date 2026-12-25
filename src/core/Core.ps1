@@ -9,6 +9,7 @@ function Initialize-Eu {
             Url       = $info.Url
             Raw       = Get-EuEmbedded
             Preview   = [bool]$Preview
+            Windows   = Get-EuWindows
             Restore   = 'none'
             User      = $null
             Job       = $null
@@ -18,11 +19,33 @@ function Initialize-Eu {
         })
 }
 
+# 10 or 11. Windows 11 starts at build 22000.
+function Get-EuWindows {
+    $system = [Environment]::OSVersion
+    if ($system.Platform -eq 'Win32NT' -and $system.Version.Build -lt 22000) { return 10 }
+    11
+}
+
+# An entry with "windows": 10 or 11 in the data is only for that one.
+function Test-EuHere($Entry) {
+    -not $Entry.windows -or [int]$Entry.windows -eq $global:Eu.Windows
+}
+
+function Select-EuHere($Node) {
+    if ($Node -isnot [Management.Automation.PSCustomObject]) { return }
+    foreach ($part in @($Node.PSObject.Properties)) {
+        if ($part.Value -is [array]) { $part.Value = @($part.Value | Where-Object { Test-EuHere $_ }) }
+        foreach ($inner in @($part.Value)) { Select-EuHere $inner }
+    }
+}
+
 function Get-EuData {
     param([Parameter(Mandatory = $true)][string]$Name)
     $text = $global:Eu.Raw["data/$Name"]
     if (-not $text) { throw "There is no data called $Name." }
-    ConvertFrom-Json -InputObject $text
+    $data = ConvertFrom-Json -InputObject $text
+    if ($text.Contains('"windows":')) { Select-EuHere $data }
+    $data
 }
 
 function Get-EuXaml {

@@ -22,6 +22,10 @@ jobs:
           - { os: windows-11-arm, name: win11, part: app }
           - { os: windows-11-arm, name: win11, part: leftovers }
           - { os: windows-11-arm, name: win11, part: edge }
+          # The closest to Windows 10 that GitHub has.
+          - { os: windows-2022, name: server22, part: app }
+          - { os: windows-2022, name: server22, part: leftovers }
+          - { os: windows-2022, name: server22, part: edge }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -45,6 +49,8 @@ jobs:
         include:
           - { os: windows-latest, name: server, part: slow-repairs }
           - { os: windows-latest, name: server, part: slow-updates }
+          - { os: windows-2022, name: server22, part: slow-repairs }
+          - { os: windows-2022, name: server22, part: slow-updates }
           - { os: windows-11-arm, name: win11, part: slow-repairs }
           - { os: windows-11-arm, name: win11, part: slow-updates }
           - { os: windows-11-arm, name: win11, part: slow-apps }
