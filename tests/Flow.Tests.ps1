@@ -141,6 +141,7 @@ Describe 'The window' -Skip:(-not $script:onWindows) {
             $button = @(Get-Tree $ui.Page | Where-Object { $_ -is [Windows.Controls.Button] })[-1]
             Get-Edge $button Bottom | Should -BeLessOrEqual $ui.Root.ActualHeight -Because $because
             Get-Edge $ui.Ids["pick|$last"] Bottom | Should -BeLessOrEqual (Get-Edge $ui.Foot Top) -Because $because
+            $ui.Side.Content.ScrollableHeight | Should -Be 0 -Because "$because has no scroll bar on the left"
         }
         $global:Eu.Windows = $before
         $script:window.Width = 1040

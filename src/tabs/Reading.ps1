@@ -7,7 +7,10 @@ function New-EuReadingPage([string]$Tab) {
     $item = $list[$at]
 
     switch ($Tab) {
-        'Start' { $intro = 'Check your hardware first. A mistake here can cost more FPS than tweaks give back.' }
+        'Start' {
+            $intro = 'Check your hardware first. A mistake here can cost more FPS than tweaks give back.'
+            if ($global:Eu.Windows -eq 10) { $intro = 'Updates first, then your hardware. Mistakes there cost FPS.' }
+        }
         'Myths' { $intro = 'Popular tweaks this app skips, and why.' }
         default { $intro = 'Worth doing by hand, in plain steps.' }
     }
@@ -15,6 +18,8 @@ function New-EuReadingPage([string]$Tab) {
     # A short window has less air between things, so the buttons at the end stay in sight.
     $tall = 38; $digits = 60; $step = 48
     if ($ui.Short) { $tall = 31; $digits = 44; $step = 38 }
+    # Start has one more row on Windows 10. A little less air, and the panel needs no scroll bar.
+    if ($Tab -eq 'Start' -and $list.Count -gt 8) { $tall -= 4 }
 
     $rows = for ($i = 0; $i -lt $list.Count; $i++) {
         $r = $list[$i]
