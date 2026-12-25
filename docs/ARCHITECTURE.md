@@ -16,7 +16,7 @@ Written by the lead. The function names and shapes here are the agreement betwee
 
 Two global hashtables, both removed when the app closes.
 
-- `$global:Eu`, **synchronized**, shared with the background job: `Name`, `Version`, `Url`, `Raw` (embedded text by name), `Preview`, `Restore`, `User`, `Job`, `Writes`.
+- `$global:Eu`, **synchronized**, shared with the background job: `Name`, `Version`, `Url`, `Raw` (embedded text by name), `Preview`, `Windows` (10 or 11), `Restore`, `User`, `Job`, `Writes`.
 - `$global:EuUi`, window thread only: the window, named controls, and what is picked.
 
 `Eu.Restore` is `none`, `made` or `declined` (the user pressed "Continue anyway").
@@ -27,7 +27,7 @@ Two global hashtables, both removed when the app closes.
 | Function | Does |
 | --- | --- |
 | `Initialize-Eu` | Fills `$global:Eu` |
-| `Get-EuData <tweaks/apps/debloat/repairs/content>` | The parsed JSON |
+| `Get-EuData <tweaks/apps/debloat/repairs/content>` | The parsed JSON, without the entries that are only for the other version of Windows |
 | `Get-EuXaml <name>` | The XAML text, for example `Window`, `Controls`, `Theme.Dark` |
 | `Invoke-EuWrite -Kind -Target -Do {}` | **The only place that changes Windows.** Records `Kind` and `Target` in `Eu.Writes`. In Preview it stops there. It refuses while `Eu.Restore` is `none`, except for `-Kind restore`, `scan` and `restart` |
 | `Invoke-EuNative -File -Arguments [-Ok 0,3010] [-Target text] [-Kind native]` | Runs a tool through `Invoke-EuWrite`, throws with the exit code when it is not in `-Ok`, returns the exit code and output |

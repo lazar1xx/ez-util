@@ -265,6 +265,31 @@ try {
         $global:EuUi.Run = @{ Kind = 'fix'; Settings = 0; Undo = $false; Shown = 100.0 }
         Set-EuView -View done -Tab 'Fix-it'
     }
+
+    # The screens that are different on Windows 10.
+    $real = $global:Eu.Windows
+    $global:Eu.Windows = 10
+    Save-Extra 'x-10-Start' $start
+    Save-Extra 'x-10-Start-small' $start 910 464
+    Save-Extra 'x-10-Optimize' $optimize
+    Save-Extra 'x-10-Optimize-small' $optimize 910 464
+    Save-Extra 'x-10-Custom-Privacy' {
+        $global:EuUi.Mode = 'Custom'
+        $global:EuUi.Group = 'Privacy'
+        Set-EuView -View tab -Tab Optimize
+    }
+    Save-Extra 'x-10-Debloat' $debloat
+    Save-Extra 'x-10-Debloat-Useful' {
+        $global:EuUi.DebloatTab = 'usefulToSome'
+        Set-EuView -View tab -Tab Debloat
+    }
+    Save-Extra 'x-10-Review' {
+        foreach ($name in 'Paint 3D', '3D Viewer', 'Mail, Calendar, People', 'OneNote for Windows 10') { $global:EuUi.Debloat[$name] = $true }
+        Set-EuView -View review -Tab Optimize
+    }
+    Save-Extra 'x-10-Fix-it' { Set-EuView -View tab -Tab 'Fix-it' }
+    Save-Extra 'x-10-Guides' { Set-EuView -View tab -Tab Guides }
+    $global:Eu.Windows = $real
 }
 catch {
     $failed++

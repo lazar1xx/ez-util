@@ -119,4 +119,6 @@ Few and quiet. All of it is off when Windows animations are off.
 | Unproven | We found no good test showing this helps. |
 | No restore point | Windows couldn't make a restore point. If you continue, you can't roll everything back. |
 
+The mockup shows Windows 11. On Windows 10 the same screens have a few other rows, square window corners and Segoe UI as the font.
+
 The curly apostrophes in the mockup are right. In code, write them as described in GOTCHAS.

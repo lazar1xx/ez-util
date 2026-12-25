@@ -350,6 +350,8 @@ Describe 'Registry tweaks on a pretend registry' {
 Describe 'Services and scheduled tasks' {
     BeforeEach {
         Use-TestState
+        # On Windows 10 this tweak has no service (tested below).
+        $global:Eu.Windows = 11
         Mock Set-EuRegistryValue { }
         Mock Remove-EuRegistryValue { }
         Mock Set-Service { }
@@ -370,6 +372,13 @@ Describe 'Services and scheduled tasks' {
         Should -Invoke Set-Service -Times 1 -Exactly
         Should -Invoke Stop-Service -Times 1 -Exactly
         Should -Invoke Disable-ScheduledTask -ParameterFilter { $TaskName -eq 'Other' } -Times 0 -Exactly
+    }
+
+    It 'turns off the same tasks on Windows 10, but no service, whichever way it goes' {
+        $global:Eu.Windows = 10
+        foreach ($way in 'Apply', 'Default') { (Invoke-EuTweak -Id 'usage-data' -Way $way).Status | Should -Be 'done' }
+        Should -Invoke Disable-ScheduledTask -ParameterFilter { $TaskName -eq 'Consolidator' } -Times 1
+        foreach ($command in 'Set-Service', 'Stop-Service', 'Start-Service') { Should -Invoke $command -Times 0 -Exactly }
     }
 
     It 'turns a service off once more when Windows switched it back on in the meantime' {
@@ -586,8 +595,11 @@ Describe 'Round trip on a real Windows test machine' -Tag 'Windows' -Skip:(-not 
 
     # Every tweak in the data, so a new one can never be left out.
     It 'goes on, checks, goes back to the default, checks, and ends as it began: <Id>' -ForEach @(
-        ((Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) 'config/tweaks.json') -Raw | ConvertFrom-Json).tweaks | ForEach-Object { @{ Id = $_.id } })
+        ((Get-Content (Join-Path (Split-Path -Parent $PSScriptRoot) 'config/tweaks.json') -Raw | ConvertFrom-Json).tweaks | ForEach-Object { @{ Id = $_.id; Windows = $_.windows } })
     ) {
+        # One that is only for Windows 10 or 11 is tested on every machine too, with the list it is in.
+        $global:Eu.Windows = Get-EuWindows
+        if ($Windows) { $global:Eu.Windows = $Windows }
         $tweak = Get-EuTweak -Id $Id
         $type = @($tweak.actions)[0].type
         if ($type -eq 'netAdapterProperty' -and -not @(Get-EuAdapterSetting -Keyword '*EEE').Count) {

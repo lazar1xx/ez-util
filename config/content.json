@@ -2,6 +2,23 @@
   "about": "Exact text for the Start, Myths and Guides tabs, in order. Buttons open Windows pages; see docs/DESIGN.md.",
   "Start": [
     {
+      "name": "Security updates",
+      "side": "Until 2027",
+      "big": "2027",
+      "caption": "Windows 10 stopped getting normal updates. Sign up, and you get security updates until October 12, 2027.",
+      "steps": [
+        "Open Windows Update below and install everything.",
+        "Click \u201cEnroll now\u201d and sign in with a Microsoft account.",
+        "Pick the option that backs up your settings. That one is free."
+      ],
+      "note": "No \u201cEnroll now\u201d? Use \u201cFree update sign-up\u201d in Fix-it.",
+      "buttons": [
+        "Open Windows Update"
+      ],
+      "link": "https://www.microsoft.com/en-us/windows/extended-security-updates",
+      "windows": 10
+    },
+    {
       "name": "Two RAM sticks",
       "side": "Up to 12%",
       "big": "12%",
@@ -127,23 +144,6 @@
       "note": "This helps ping, not FPS.",
       "buttons": [],
       "link": "https://www.rtings.com/router/learn/research/wireless-latency"
-    },
-    {
-      "name": "Security updates",
-      "side": "Until 2027",
-      "big": "2027",
-      "caption": "Windows 10 stopped getting normal updates. Sign up, and you get security updates until October 12, 2027.",
-      "steps": [
-        "Open Windows Update below and install everything.",
-        "Click \u201cEnroll now\u201d and sign in with a Microsoft account.",
-        "Pick the option that backs up your settings. That one is free."
-      ],
-      "note": "No \u201cEnroll now\u201d? Use \u201cFree update sign-up\u201d in Fix-it.",
-      "buttons": [
-        "Open Windows Update"
-      ],
-      "link": "https://www.microsoft.com/en-us/windows/extended-security-updates",
-      "windows": 10
     }
   ],
   "Myths": [

@@ -49,3 +49,7 @@ Choices the team made while building, newest last. The owner's own decisions are
 | 2026-12-25 | No icons for tabs and apps any more, so the credits for Feather and Lucide are gone | The owner wants a calm window with little in it. Nothing of theirs is used now | lead |
 | 2026-12-25 | The tabs stand in the title bar | It leaves the whole height for the list, so all ten Gaming tweaks fit without scrolling, also on a small laptop | lead |
 | 2026-12-25 | "Continue anyway" stands on the page and not in the left panel, and a finished cleanup leaves nothing ticked | In the new look every main button stands on the same spot. A second, impatient click must never start something | safety-reviewer, lead |
+| 2026-12-25 | Windows 10 and 11 each get their own list. One mark in the data (`windows`), one place that filters | The owner asked for Windows 10. No extra tab, label or question on the screen, so it stays calm | lead |
+| 2026-12-25 | On Windows 10 "Usage data off" leaves the DiagTrack service on | The free security updates seem to need it. Security updates are worth more than one service | lead |
+| 2026-12-25 | Paint 3D, 3D Viewer, Mail, Calendar, People and OneNote for Windows 10 are listed but not ticked | They can't be installed again, or can hold things that are saved nowhere else | lead |
+| 2026-12-25 | No tweak that keeps a PC on Windows 10 | Microsoft says the policy stops working 60 days after support ends, and that has passed | lead |

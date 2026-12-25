@@ -85,11 +85,23 @@ How a change flows: picked items become a plain list of changes. Review shows th
 
 After the preview: fix what people report. Done when no serious bugs are open.
 
+## Phase 10: Windows 10
+
+The owner asked for it on December 25, 2026: the app runs on Windows 10 too, and helps the people who stay on it.
+
+| # | Task | Done when |
+| --- | --- | --- |
+| 10.1 | Start on Windows 10, with its own list of tweaks, apps and guides | The lists are right for 10 and 11, tested on every machine |
+| 10.2 | Help with the free security updates | The app never gets in the way of signing up, and Fix-it can help |
+| 10.3 | A third test machine that is close to Windows 10 | `server22` reports with the others |
+| 10.4 | README and documents | They say what is not tested on Windows 10 |
+| 10.5 | Safety and design review | No "Stop" findings |
+
 ## Testing
 
-- `tests/run.ps1` runs on two machines for every push: `server` (Windows Server, normal Intel/AMD type) and `win11` (real Windows 11, ARM type).
+- `tests/run.ps1` runs on three machines for every push: `server` (Windows Server 2025, normal Intel/AMD type), `win11` (real Windows 11, ARM type) and `server22` (Windows Server 2022, the closest to Windows 10).
 - **They can prove** that settings go on and back, apps are removed or installed, the window opens, and what every screen looks like.
-- **They cannot prove** FPS gains, BIOS steps, gaming graphics cards, a signed-in OneDrive, or Windows 11 on a normal gaming PC. Say so in the README.
+- **They cannot prove** FPS gains, BIOS steps, gaming graphics cards, a signed-in OneDrive, Windows 11 on a normal gaming PC, or a real Windows 10. Say so in the README.
 - Tests that change Windows run only when `$env:GITHUB_ACTIONS` is `true`.
 - A round trip reads the value first, applies, checks, sets the Windows default, checks again, then restores the first value.
 - If a machine cannot run a test, mark it skipped with the reason. Never count a skip as a pass.

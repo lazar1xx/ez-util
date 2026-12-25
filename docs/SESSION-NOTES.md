@@ -19,7 +19,7 @@ Checked against Claude Code's documentation on December 24, 2026.
 
 - The branch is `claude/easy-util-build`. Pushes go to branches only. Tags and branch deletions are refused.
 - `gh pr` and `gh issue` do not work here. Use the built-in GitHub tools, or `gh api repos/{owner}/{repo}/...`.
-- Test results come back on the branches `ci-results-server` and `ci-results-win11`. `tools/ci-results.sh` waits for them and prints them.
+- Test results come back on the branches `ci-results-server`, `ci-results-win11` and `ci-results-server22`. `tools/ci-results.sh` waits for them and prints them.
 - Standard runs are free on public repositories. The `windows-11-arm` machine works only while the repository is public.
 
 ## Network and tools

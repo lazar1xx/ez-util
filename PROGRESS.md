@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 03:00 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 03:05 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -57,8 +57,8 @@ Phase 10: Windows 10. The owner asked for it on December 25, 2026. Next task: 10
 | 10.1 | Start on Windows 10, and give 10 and 11 each their own list of tweaks, apps and guides | working | Waiting for the Windows machines |
 | 10.2 | Help with the free security updates: "Security updates" on Start and "Free update sign-up" in Fix-it | working | Waiting for the Windows machines |
 | 10.3 | A third test machine, `server22` (Windows Server 2022), the closest to Windows 10 that GitHub has | working | |
-| 10.4 | README and documents for Windows 10 | to do | |
-| 10.5 | Safety and design review of phase 10 | to do | |
+| 10.4 | README and documents for Windows 10 | working | |
+| 10.5 | Safety and design review of phase 10 | working | |
 
 ## Parked
 

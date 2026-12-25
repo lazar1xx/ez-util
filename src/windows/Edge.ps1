@@ -86,14 +86,19 @@ function Enable-EuEdgeRemoval {
         $Made.MadeValue = $true
         Set-EuRegistryValue -Path $key -Name 'AllowUninstall' -Value '' -ValueKind String
     }
-    if (-not (Test-Path -LiteralPath $folder)) {
-        Invoke-EuWrite -Kind file -Target $folder -Do { New-Item -Path $folder -ItemType Directory -ErrorAction Stop | Out-Null }
-        $Made.MadeFolder = $true
+    # On Windows 10 the folder of the old Edge can still be there, locked by Windows. Then the uninstaller
+    # gets its chance without the file. The rights on that folder are never changed.
+    try {
+        if (-not (Test-Path -LiteralPath $folder)) {
+            Invoke-EuWrite -Kind file -Target $folder -Do { New-Item -Path $folder -ItemType Directory -ErrorAction Stop | Out-Null }
+            $Made.MadeFolder = $true
+        }
+        if (-not (Test-Path -LiteralPath $file)) {
+            Invoke-EuWrite -Kind file -Target $file -Do { New-Item -Path $file -ItemType File -ErrorAction Stop | Out-Null }
+            $Made.MadeFile = $true
+        }
     }
-    if (-not (Test-Path -LiteralPath $file)) {
-        Invoke-EuWrite -Kind file -Target $file -Do { New-Item -Path $file -ItemType File -ErrorAction Stop | Out-Null }
-        $Made.MadeFile = $true
-    }
+    catch { Write-Verbose "Went on without $file. $($_.Exception.Message)" }
 }
 
 function Disable-EuEdgeRemoval {

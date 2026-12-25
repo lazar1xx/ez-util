@@ -78,3 +78,11 @@ Read the section for your part before you write code. These come from reading Wi
 - Antivirus programs dislike scripts that remove apps or stop updates. Keep the code readable, never hide or encode it, and never turn protection off to get past it. If something is blocked, explain it and stop.
 - Smart App Control can block unsigned scripts. The README explains it. The app never turns it off.
 - When a program is blocked, Windows answers with error 4551 (Smart App Control), 1260 (a rule on the PC), 225 or 226 (antivirus). `Get-EuBlockText` turns these into plain words.
+
+## Windows 10
+
+- GitHub has no Windows 10 machine. `server22` (Windows Server 2022, build 20348) is the closest: the app uses its Windows 10 lists there. It has no Store apps, no WinGet and no `ClipESUConsumer.exe`.
+- On Windows 10 never turn off `DiagTrack`: the sign-up for the free security updates seems to need it.
+- `Microsoft.MSPaint` is Paint 3D. The normal Paint of Windows 10 is a plain program, and on Windows 11 it is `Microsoft.Paint`.
+- `Get-EuData` hides entries for the other version. In a test, set `$global:Eu.Windows` to 10 or 11 to get that list on any machine.
+- The folder `SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe` can still be there and be locked by Windows. Then the empty `MicrosoftEdge.exe` can't be made. The app goes on without it and never changes the rights on that folder. Whether Edge's uninstaller then agrees is not tested.

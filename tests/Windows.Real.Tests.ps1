@@ -3,9 +3,12 @@
 BeforeDiscovery {
     $onTestMachine = $env:GITHUB_ACTIONS -eq 'true' -and [Environment]::OSVersion.Platform -eq 'Win32NT'
     $onWindows11 = $false
+    # Windows Server 2022 comes without WinGet.
+    $noWinget = $false
     if ($onTestMachine) {
         $system = Get-CimInstance -ClassName Win32_OperatingSystem
         $onWindows11 = $system.ProductType -eq 1 -and [int]$system.BuildNumber -ge 22000
+        $noWinget = [int]$system.BuildNumber -eq 20348
     }
 }
 
@@ -246,7 +249,7 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
         $global:Eu.Restore = 'declined'
     }
 
-    It 'finds every app of the Apps tab in WinGet' {
+    It 'finds every app of the Apps tab in WinGet' -Skip:$noWinget {
         $winget = Get-EuWinget
         foreach ($app in (Get-EuData 'apps').apps) {
             $run = Invoke-EuTool -File $winget -Arguments 'show', '--id', $app.winget, '-e', '--source', 'winget', '--accept-source-agreements', '--disable-interactivity' -AnyExit -TimeoutSec 120
@@ -254,10 +257,30 @@ Describe 'Installs and repairs for real' -Skip:(-not $onTestMachine) {
         }
     }
 
-    It 'installs a small app through WinGet' {
+    It 'says plainly that WinGet is missing, on a machine without it' -Skip:(-not $noWinget) {
+        $result = Install-EuApp -Name '7-Zip' -Id '7zip.7zip'
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -Match 'app installer is missing.*Repair app installs'
+    }
+
+    It 'installs a small app through WinGet' -Skip:$noWinget {
         $result = Install-EuApp -Name '7-Zip' -Id '7zip.7zip'
         $result.Status | Should -BeIn 'done', 'skipped' -Because $result.Detail
         (Install-EuApp -Name '7-Zip' -Id '7zip.7zip').Status | Should -Be 'skipped'
+    }
+
+    It 'changes nothing for the free update sign-up when Windows has no check for it' {
+        if (Test-Path -LiteralPath "$env:SystemRoot\System32\ClipESUConsumer.exe") {
+            Set-ItResult -Skipped -Because 'this machine has the check'
+            return
+        }
+        $global:Eu.Windows = 10
+        $was = @(Get-Service -Name DiagTrack -ErrorAction SilentlyContinue | ForEach-Object { "$($_.StartType) $($_.Status)" })
+        $result = Invoke-EuRepair -Id 'update-signup'
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike '*Nothing was changed.'
+        @(Get-Service -Name DiagTrack -ErrorAction SilentlyContinue | ForEach-Object { "$($_.StartType) $($_.Status)" }) | Should -Be $was
+        $global:Eu.Writes.Count | Should -Be 0
     }
 
     It 'turns the flicker fix on, and takes it off again' {

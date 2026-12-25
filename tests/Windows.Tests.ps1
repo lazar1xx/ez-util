@@ -149,6 +149,31 @@ Describe 'Edge is left alone when no browser can be installed' {
     }
 }
 
+Describe 'When Windows guards the folder of the old Edge' {
+    BeforeEach {
+        Initialize-Eu
+        $global:Eu.Restore = 'declined'
+        Mock Get-EuRegistryValue { New-Object psobject -Property @{ Exists = $false; Value = $null } }
+        Mock Set-EuRegistryValue { }
+        Mock Remove-EuRegistryValue { }
+        Mock Remove-Item { throw 'nothing of Windows may be deleted' }
+        # The key and the folder are there, the file is not, and it can't be made.
+        Mock Test-Path { $LiteralPath -notlike '*MicrosoftEdge.exe' }
+        Mock New-Item { throw 'Access to the path is denied.' }
+    }
+
+    It 'goes on without the file, and takes back only its own value' {
+        $made = @{}
+        { Enable-EuEdgeRemoval -Made $made } | Should -Not -Throw
+        Should -Invoke New-Item -Times 1 -Exactly
+        $made.MadeFile | Should -BeNullOrEmpty
+        $made.MadeFolder | Should -BeNullOrEmpty
+        { Disable-EuEdgeRemoval -Made $made } | Should -Not -Throw
+        Should -Invoke Remove-Item -Times 0 -Exactly
+        Should -Invoke Remove-EuRegistryValue -Times 1 -Exactly -ParameterFilter { $Name -eq 'AllowUninstall' }
+    }
+}
+
 Describe 'Windows Update Blocker' {
     BeforeEach {
         Initialize-Eu
