@@ -38,6 +38,8 @@ EZ Util does not promise more FPS. Where there is a published test, the app show
 
 EZ Util works on Windows 10 from version 2004 on. It shows only what fits your version of Windows, so the lists are a little different from Windows 11.
 
+![The Start tab on Windows 10](docs/pictures/windows10.png)
+
 - **Security updates are still free.** Windows 10 stopped getting normal updates in October 2025, but Microsoft gives home users [security updates until October 12, 2027](https://www.microsoft.com/en-us/windows/extended-security-updates). You have to sign up with a Microsoft account. **Security updates** on the Start tab shows how.
 - **No "Enroll now" in Windows Update?** Use **Free update sign-up** in Fix-it. It turns a Windows service back on that this sign-up seems to need, and lets Windows check your PC again. EZ Util itself leaves that service on.
 - **Extra cleaning for Windows 10:** Cortana.

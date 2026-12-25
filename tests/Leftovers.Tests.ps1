@@ -87,11 +87,31 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
         $valuesAfter = Get-RegistryList
 
         $script:newFiles = @($filesAfter | Where-Object { -not $files.Contains($_) } | Sort-Object)
+        # Who made each new temp file: its owner and how it begins. Read now, because some vanish again by themselves.
+        $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $script:others = @{}
+        $about = @(foreach ($path in @($script:newFiles | Where-Object { $_ -match '\\Temp\\' -and $_ -notmatch '\\Packages\\' })) {
+                $owner = 'unknown'
+                $text = ''
+                try {
+                    $owner = (Get-Acl -LiteralPath $path -ErrorAction Stop).Owner
+                    if (Test-Path -LiteralPath $path -PathType Leaf) { $text = (Get-Content -LiteralPath $path -TotalCount 40 -ErrorAction Stop) -join ' ' }
+                }
+                catch { $text = "Not readable: $($_.Exception.Message)" }
+                if ($text.Length -gt 1500) { $text = $text.Substring(0, 1500) }
+                # Windows writes this report when a program fails, with the number of that program in the name. It is
+                # someone else's only when the number, the owner and the text all say so.
+                if ($path -match '\\Windows\\Temp\\FailureReportMetadata_(\d+)\.txt$' -and [int]$Matches[1] -ne $app.Id -and [int]$Matches[1] -ne $PID -and
+                    $owner -eq 'NT AUTHORITY\SYSTEM' -and $text -notlike 'Not readable*' -and $text -notmatch 'powershell|ez.?util') { $script:others[$path] = $true }
+                "$path | owner $owner | $text"
+            })
+        foreach ($line in $about) { Write-Mark $line }
+        Write-Mark "This test is $me, program $PID. The app was program $($app.Id)."
         $script:newValues = @(foreach ($k in $valuesAfter.Keys) {
                 if (-not $values.ContainsKey($k)) { "new: $k = $($valuesAfter[$k])" }
                 elseif ($values[$k] -ne $valuesAfter[$k]) { "changed: $k = $($valuesAfter[$k])" }
             }) + @(foreach ($k in $values.Keys) { if (-not $valuesAfter.ContainsKey($k)) { "gone: $k" } }) | Sort-Object
-        [IO.File]::WriteAllLines((Join-Path $env:EZUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues + @('', 'ERROR REPORTS') + $script:crashes))
+        [IO.File]::WriteAllLines((Join-Path $env:EZUTIL_OUT 'leftovers.txt'), [string[]](@('FILES') + $script:newFiles + @('', 'REGISTRY') + $script:newValues + @('', 'NEW TEMP FILES') + $about + @('', 'ERROR REPORTS') + $script:crashes))
     }
     AfterAll {
         foreach ($n in $script:names) { Set-ItemProperty -LiteralPath $script:mouse -Name $n -Value $script:first.$n }
@@ -120,7 +140,7 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
 
     It 'leaves no file or folder' {
         $me = [regex]::Escape($env:USERPROFILE)
-        $found = @($script:newFiles | Where-Object {
+        $found = @($script:newFiles | Where-Object { -not $script:others[$_] } | Where-Object {
                 $_ -match 'ez.?util' -or
                 # Temp folders. wsu*.tmp is Windows' own store and update service. WER\Temp is where Windows
                 # writes error reports of any program; "does not crash" checks that none is ours. NotifyIcon is the

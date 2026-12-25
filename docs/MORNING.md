@@ -19,6 +19,10 @@ EZ Util now runs on Windows 10 too, with its own lists and extra help for the pe
 - OneDrive with a signed-in account, and a real block by an antivirus
 - The network adapter tweak, and what games gain
 
+## Picture
+
+- [The Start tab on Windows 10](https://github.com/lazar1xx/ez-util/blob/claude/easy-util-build/docs/pictures/windows10.png)
+
 ## What you do on GitHub
 
 **1. Merge the work**
