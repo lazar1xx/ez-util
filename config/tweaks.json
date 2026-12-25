@@ -556,7 +556,19 @@
           "apply": 0,
           "default": {
             "action": "delete"
-          }
+          },
+          "windows": 11
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          },
+          "windows": 10
         },
         {
           "type": "registry",
@@ -621,7 +633,7 @@
           "default": "Enabled"
         }
       ],
-      "buildNote": "Skip any task that is not on this PC. DiagTrack is the only service a preset turns off. On Windows 10 DiagTrack stays on: Windows needs it to offer the free security updates."
+      "buildNote": "Skip any task that is not on this PC. DiagTrack is the only service a preset turns off. On Windows 10 DiagTrack stays on: Windows needs it to offer the free security updates. AllowTelemetry is 1 on Windows 10: on Home and Pro that is the same minimum as 0, and people report that 0 gets in the way of the sign-up."
     },
     {
       "id": "web-search",
@@ -737,7 +749,8 @@
           }
         }
       ],
-      "buildNote": "Microsoft supports these policies on Pro and above. On Home they do nothing, so the label stays and nothing is detected."
+      "buildNote": "Microsoft supports these policies on Pro and above. On Home they do nothing, so the label stays and nothing is detected. Windows 11 only: Windows 10 gets no more feature updates, so there it could only keep Windows 11 away.",
+      "windows": 11
     },
     {
       "id": "delay-security-updates",

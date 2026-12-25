@@ -122,6 +122,9 @@ Describe 'Windows 10 and 11 each get their own list' {
         @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Taskbar news'; Windows = 10 }
         @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Widgets'; Windows = 11 }
         @{ Data = 'debloat'; Part = 'commonJunk'; Item = 'Cortana'; Windows = 10 }
+        @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Mixed Reality Portal'; Windows = 10 }
+        @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Movies & TV'; Windows = 10 }
+        @{ Data = 'tweaks'; Part = 'tweaks'; Item = 'Delay big updates'; Windows = 11 }
         @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Paint'; Windows = 11 }
         @{ Data = 'debloat'; Part = 'usefulToSome'; Item = 'Paint 3D'; Windows = 10 }
         @{ Data = 'repairs'; Part = 'repairs'; Item = 'Free update sign-up'; Windows = 10 }
@@ -153,11 +156,22 @@ Describe 'Windows 10 and 11 each get their own list' {
         @((Get-EuTweak -Id 'usage-data').actions | Where-Object { $_.type -eq 'service' }).name | Should -Contain 'DiagTrack'
     }
 
-    It 'warns about every app that the Microsoft Store no longer has, and never ticks it' {
+    It 'warns about every working app that can not be installed again, and never ticks it' {
         $global:Eu.Windows = 10
-        foreach ($name in 'Paint 3D', '3D Viewer') {
-            $entry = @((Get-EuData 'debloat').usefulToSome | Where-Object { $_.name -eq $name })
-            $entry[0].warning | Should -Match 'no longer in the Microsoft Store'
+        $data = Get-EuData 'debloat'
+        foreach ($package in 'Microsoft.MSPaint', 'Microsoft.Microsoft3DViewer', 'Microsoft.MixedReality.Portal') {
+            @(@($data.special) + @($data.commonJunk) | ForEach-Object { $_.packages }) | Should -Not -Contain $package
+            $entry = @($data.usefulToSome | Where-Object { $_.packages -contains $package })
+            $entry[0].warning | Should -BeLike "You can't install it again.*"
+        }
+    }
+
+    It 'asks Windows 10 for the smallest amount of usage data that Home and Pro have' {
+        foreach ($case in @(10, 1), @(11, 0)) {
+            $global:Eu.Windows = $case[0]
+            $set = @((Get-EuTweak -Id 'usage-data').actions | Where-Object { $_.name -eq 'AllowTelemetry' })
+            $set.Count | Should -Be 1
+            $set[0].apply | Should -Be $case[1]
         }
     }
 }

@@ -111,7 +111,14 @@
       ]
     },
     {
-      "name": "Maps, Movies and Skype",
+      "name": "Maps and Skype", "windows": 10,
+      "packages": [
+        "Microsoft.WindowsMaps",
+        "Microsoft.SkypeApp"
+      ]
+    },
+    {
+      "name": "Maps, Movies and Skype", "windows": 11,
       "packages": [
         "Microsoft.WindowsMaps",
         "Microsoft.ZuneVideo",
@@ -138,15 +145,21 @@
       "packages": [
         "Microsoft.549981C3F5F10"
       ]
-    },
-    {
-      "name": "Mixed Reality Portal", "windows": 10,
-      "packages": [
-        "Microsoft.MixedReality.Portal"
-      ]
     }
   ],
   "usefulToSome": [
+    {
+      "name": "Movies & TV", "windows": 10, "warning": "This is the normal video player of Windows 10. Your video files stay.",
+      "packages": [
+        "Microsoft.ZuneVideo"
+      ]
+    },
+    {
+      "name": "Mixed Reality Portal", "windows": 10, "warning": "You can't install it again. Windows VR headsets, such as the HP Reverb, need it.",
+      "packages": [
+        "Microsoft.MixedReality.Portal"
+      ]
+    },
     {
       "name": "Paint 3D", "windows": 10, "warning": "You can't install it again. It is no longer in the Microsoft Store. The normal Paint stays.",
       "packages": [

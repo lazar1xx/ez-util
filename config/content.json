@@ -250,7 +250,7 @@
         "If the PC passes, copy your files to another drive first.",
         "Then open Windows Update and look for Windows 11."
       ],
-      "note": "If it can\u2019t run Windows 11, stay on Windows 10 and sign up for the security updates. The Start tab shows how.",
+      "note": "Did you change update settings here? Set them back to Windows default first, or Windows 11 may not show up. If your PC can\u2019t run it, sign up for the security updates on the Start tab.",
       "buttons": [
         "Get PC Health Check",
         "Open Windows Update"

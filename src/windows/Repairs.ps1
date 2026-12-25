@@ -63,15 +63,18 @@ function Repair-EuUpdateSignUp {
         }
     }
     $normal = New-Object psobject -Property @{ startup = 'Automatic'; start = $true }
+    $on = ''
     try {
         $answer = Invoke-EuServiceAction -Action (New-Object psobject -Property @{ name = 'DiagTrack'; default = $normal }) -Way Default
         if ($answer -eq 'skipped') { throw 'DiagTrack is not on this PC.' }
+        $on = 'The service it needs is on again. '
         $run = Invoke-EuTool -File $check -Arguments '-evaluateEligibility' -ExpectSec 30 -TimeoutSec 300 -AnyExit
         if ($run.TimedOut) { throw 'The check took too long.' }
+        if ($run.ExitCode -ne 0) { throw "The check ended with code $($run.ExitCode)." }
     }
     catch {
         Write-Verbose $_.Exception.Message
-        return New-EuResult -Name $Name -Status failed -Group fix -Detail 'Windows could not check this PC. Restart it and try again.'
+        return New-EuResult -Name $Name -Status failed -Group fix -Restart:([bool]$on) -Detail "Windows could not check this PC. ${on}Restart the PC and try again."
     }
     New-EuResult -Name $Name -Status done -Group fix -Restart -Detail 'Restart the PC. Then look for Enroll now in Windows Update. It can take a while to show up.'
 }

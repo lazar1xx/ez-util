@@ -284,7 +284,7 @@ try {
         Set-EuView -View tab -Tab Debloat
     }
     Save-Extra 'x-10-Review' {
-        foreach ($name in 'Paint 3D', '3D Viewer', 'Mail, Calendar, People', 'OneNote for Windows 10') { $global:EuUi.Debloat[$name] = $true }
+        foreach ($name in 'Movies & TV', 'Mixed Reality Portal', 'Paint 3D', 'Mail, Calendar, People', 'OneNote for Windows 10') { $global:EuUi.Debloat[$name] = $true }
         Set-EuView -View review -Tab Optimize
     }
     Save-Extra 'x-10-Fix-it' { Set-EuView -View tab -Tab 'Fix-it' }

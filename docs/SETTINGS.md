@@ -67,7 +67,11 @@ The app runs on Windows 11 and on Windows 10 from build 19041 (version 2004). An
 | 11 | `DiagTrack` in "Usage data off" | See below |
 | 11 | Paint and Notepad in the Debloat list | On Windows 10 they are not Store apps |
 | 10 | Taskbar news off: `HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds`, `EnableFeeds`=0, and `HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer`, `HideSCAMeetNow`=1. Default: delete both | [Microsoft, news and interests](https://learn.microsoft.com/en-gb/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services). Microsoft lists the first one for Pro, not Home |
-| 10 | Cortana, Mixed Reality Portal (ticked) | Old apps that Microsoft gave up |
+| 11 | "Delay big updates" | Windows 10 gets no more feature updates. A PC with such a policy [does not move from 10 to 11 by itself](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-prepare), so there it could only keep Windows 11 away |
+| 10 | `AllowTelemetry`=1 instead of 0 in "Usage data off" | On Home and Pro both mean the required minimum. People report that 0 gets in the way of the sign-up below |
+| 10 | Cortana (ticked) | It stopped working in 2023 |
+| 10 | Movies & TV (not ticked) | It is the normal video player of Windows 10 |
+| 10 | Mixed Reality Portal (not ticked, with a warning) | Windows VR headsets need it, and [home users can't download it since November 1, 2026](https://www.theregister.com/2023/12/27/windows_mixed_reality_is_dead/) |
 | 10 | Paint 3D, 3D Viewer, Mail, Calendar, People, OneNote for Windows 10 (not ticked, with a warning) | [They can't be installed again](https://learn.microsoft.com/en-us/Windows/Whats-New/deprecated-features), or can hold things that are saved nowhere else |
 | 10 | "Security updates" on Start, "Move to Windows 11" in Guides, "Free update sign-up" in Fix-it | Below |
 
@@ -75,9 +79,11 @@ The app runs on Windows 11 and on Windows 10 from build 19041 (version 2004). An
 
 **Why `DiagTrack` stays on.** Windows seems to need this service to find out that a PC may sign up. This comes from [answers on Microsoft's forum](https://learn.microsoft.com/en-nz/answers/questions/5585192/no-windows-update-option-visible-still-for-windows) and [several guides](https://www.windowsdigitals.com/kb5126256-installed-cant-enroll-windows-10-esu), not from Microsoft's own documentation. Turning it off is not worth the risk that someone gets no security updates.
 
-**"Free update sign-up"** sets `DiagTrack` to Automatic (the Windows default), starts it, and runs `ClipESUConsumer.exe -evaluateEligibility`, Windows' own check. If that file is missing, updates are missing, and nothing is changed. The hidden switch that some guides add under `FeatureManagement\Overrides` is left out: Microsoft does not document it.
+**"Free update sign-up"** sets `DiagTrack` to Automatic (the Windows default), starts it, and runs `ClipESUConsumer.exe -evaluateEligibility`, Windows' own check. Any other exit code than 0 counts as failed. If that file is missing, updates are missing, and nothing is changed. The hidden switch that some guides add under `FeatureManagement\Overrides` is left out: Microsoft does not document it.
 
 **Left out:** a policy that keeps a PC on Windows 10 (`TargetReleaseVersion`). Microsoft says it [stops working 60 days after a version is no longer supported](https://learn.microsoft.com/en-us/windows/deployment/update/waas-wufb-group-policy), and that day has passed.
+
+**After moving to Windows 11**, "Taskbar news off" is no longer in the list. Its two values stay behind and Windows 11 has no use for them. "Usage data off" can be undone on both.
 
 ## Rules for every PC
 

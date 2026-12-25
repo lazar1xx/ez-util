@@ -331,10 +331,18 @@ Describe 'The free update sign-up on Windows 10' {
         $global:Eu.Restore = 'declined'
         $script:state = 'Manual'
         $script:there = $true
+        $script:code = 0
         Mock Get-EuService { New-Object psobject -Property @{ StartType = $script:state; Status = 'Running' } }
         Mock Test-Path { $script:there }
         Mock Invoke-EuServiceAction { 'done' }
-        Mock Invoke-EuTool { New-Object psobject -Property @{ ExitCode = 0; Output = ''; TimedOut = $false } }
+        Mock Invoke-EuTool { New-Object psobject -Property @{ ExitCode = $script:code; Output = ''; TimedOut = $false } }
+    }
+
+    It 'does not call it done when the check of Windows fails, and says what did change' {
+        $script:code = 5
+        $result = Invoke-EuRepair -Id 'update-signup'
+        $result.Status | Should -Be 'failed'
+        $result.Detail | Should -BeLike '*The service it needs is on again*'
     }
 
     It 'turns the service back on, then lets Windows check the PC' {
