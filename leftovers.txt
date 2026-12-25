@@ -1,0 +1,80 @@
+FILES
+C:\ProgramData\Microsoft\Windows\AppRepository\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe.xml
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\ActivationStore.dat
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\ActivationStore.dat.LOG1
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\ActivationStore.dat.LOG2
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.SecHealthUI_1000.29700.1004.0_x64__8wekyb3d8bbwe\S-1-5-21-1326781838-1725453237-3268527573-500.pckgdep
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe
+C:\ProgramData\Microsoft\Windows\AppRepository\Packages\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe\S-1-5-21-1326781838-1725453237-3268527573-500.pckgdep
+C:\ProgramData\USOShared\Logs\System\MoUxCoreWorker.d081847a-efc1-4124-8280-4d504295f168.1.etl
+C:\ProgramData\USOShared\Logs\System\UpdateSessionOrchestration.c9d7906c-8008-483a-ba75-204d52424258.1.etl
+C:\Users\runneradmin\AppData\Local\Microsoft\Windows\ActionCenterCache
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AC
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AC\INetCache
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AC\INetCookies
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AC\INetHistory
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AC\Temp
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\AppData
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\LocalCache
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\LocalState
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\RoamingState
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\Settings
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\Settings\roaming.lock
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\Settings\settings.dat
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\SystemAppData
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.SecHealthUI_8wekyb3d8bbwe\TempState
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe\AC
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe\AC\INetCache
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe\AC\INetCookies
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe\AC\INetHistory
+C:\Users\runneradmin\AppData\Local\Packages\Microsoft.VCLibs.140.00_8wekyb3d8bbwe\AC\Temp
+C:\Users\runneradmin\AppData\Local\Temp\2\NotifyIconGeneratedAumid_10073101260498297219.png
+
+REGISTRY
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseSpeed = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold1 = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold2 = "0"
+changed: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count | HRZR_PGYFRFFVBA = hex:00,00,00,00,0e,00,00,00,18,00,00,00,e9,b7,06,00,0e,00,00,\
+changed: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count | Zvpebfbsg.JvaqbjfGrezvany_8jrxlo3q8oojr!Ncc = hex:00,00,00,00,00,00,00,00,02,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Notifications\Data | 418A073AA3BC2475 = hex:b8,00,00,00,00,00,00,00,04,00,04,00,01,00,49,01,02,00,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{D4945020-B199-4332-8690-6DCBB8D36566} | DynamicInfo = hex:03,00,00,00,16,a1,62,3d,20,88,dd,01,43,3f,6f,e9,27,94,dd,01,\
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\input\TypingInsights | Insights = hex:02,00,00,00,07,1d,e8,c1,31,cc,83,60,a3,d6,d9,c1,33,0a,68,6b,16,\
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\input\TypingInsights = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}\Count | {1NP14R77-02R7-4R5Q-O744-2RO1NR5198O7}\\JvaqbjfCbjreFuryy\\i1.0\\cbjrefuryy.rkr = hex:00,\
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{01979c6a-42fa-414c-b8aa-eee2c8202018}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{01979c6a-42fa-414c-b8aa-eee2c8202018}.check.101 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{11CD958A-C507-4EF3-B3F2-5FD9DFBD2C78}.check.101 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{2374911B-B114-42FE-900D-54F95FEE92E5}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{34A3697E-0F10-4E48-AF3C-F869B5BABEBB}.check.9001 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{34A3697E-0F10-4E48-AF3C-F869B5BABEBB}.check.9002 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{34A3697E-0F10-4E48-AF3C-F869B5BABEBB}.check.9003 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{34A3697E-0F10-4E48-AF3C-F869B5BABEBB}.check.9004 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{3FF37A1C-A68D-4D6E-8C9B-F79E8B16C482}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{852FB1F8-5CC6-4567-9C0E-7C330F8807C2}.check.100 | CheckSetting = hex:23,00,41,00,43,00,42,00,6c,00,6f,00,62,00,00,00,00,00,00,00,\
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{852FB1F8-5CC6-4567-9C0E-7C330F8807C2}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{96F4A050-7E31-453C-88BE-9634F4E02139}.check.8010 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{A5268B8E-7DB5-465b-BAB7-BDCDA39A394A}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{AA4C798D-D91B-4B07-A013-787F5803D6FC}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{B447B4DB-7780-11E0-ADA3-18A90531A85A}.check.100 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{C8E6F269-B90A-4053-A3BE-499AFCEC98C4}.check.0 | CheckSetting = hex:23,00,41,00,43,00,42,00,6c,00,6f,00,62,00,00,00,00,00,00,00,\
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{C8E6F269-B90A-4053-A3BE-499AFCEC98C4}.check.0 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Checks\{DE7B24EA-73C8-4A09-985D-5BDADCFA9017}.check.800 = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{01979c6a-42fa-414c-b8aa-eee2c8202018} = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{11CD958A-C507-4EF3-B3F2-5FD9DFBD2C78} = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{2374911B-B114-42FE-900D-54F95FEE92E5} = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{34A3697E-0F10-4E48-AF3C-F869B5BABEBB} = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{A5268B8E-7DB5-465b-BAB7-BDCDA39A394A} = 
+new: HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Security and Maintenance\Providers\EventLog\{AA4C798D-D91B-4B07-A013-787F5803D6FC} = 
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore = 
+
+NEW TEMP FILES
+C:\Users\runneradmin\AppData\Local\Temp\2\NotifyIconGeneratedAumid_10073101260498297219.png | owner BUILTIN\Administrators | ‰PNG      IHDR         VÎŽW   sRGB ®Îé   gAMA  ±üa  9IDAT8O­“O+Dq†Ÿk#lìF!î× +ÉGdÅR¥˜š"™4«ÙÚ\ße”Æ—ðlÆ-Œ²›÷p:·;žÍ=ï{Þ{n¿ÓïÂ?‘ <¯Dû‡-àP¹à, Ò¢é˜.1 œ‹1dô´ `=FÙ m`-šÀªzü eàÈ€º¼àÈ;yuàZÙ%{Ù–}œ˜)vÝ@cGK÷ì§ç6¨Œºf´ç qú%Í¨”í(†ã+èOÜŽª®ÑjNGªÊ5Ü p º 4sÀ“ê=Ëú›=|(0tUG ¹x³»À½êŽê×Ÿ’÷.Ýò‹ËžÐsX ®\¯)/‘žt½Â ñ ç´Øž¿|bÚ‹8è1è~´½ˆƒ6]à˜ÕQûV²Uò/þoCu?¡èûòI    IEND®B`‚
+
+ERROR REPORTS

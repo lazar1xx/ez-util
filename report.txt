@@ -1,0 +1,36 @@
+--- app
+PowerShell 5.1.26100.34029 on Microsoft Windows NT 10.0.26100.0
+PASS  Every script parses  54 scripts
+PASS  Scripts, XAML and data are plain ASCII  
+PASS  Every tweak is complete  22 tweaks
+PASS  Other data files load  
+PASS  A window can be drawn and saved as a picture  
+PASS  The app builds into one readable ASCII script  
+      skipped - Round trip on a real Windows test machine.goes on, checks, goes back to the default, checks, and ends as it began: network-adapter: no adapter on this machine has Energy-Efficient Ethernet
+      skipped - Removing apps for real.removes <app> and new accounts do not get it
+      skipped - Removing apps for real.removes <app> and new accounts do not get it
+      skipped - Removing apps for real.skips an app that is not there
+      skipped - Installs and repairs for real.says plainly that WinGet is missing, on a machine without it
+      note - game-mode : after going back, this machine differs from how it started: AllowAutoGameMode was 'False ', now 'True 1'; AutoGameModeEnabled was 'False ', now 'True 1'
+      note - windowed-games : after going back, this machine differs from how it started: DirectXUserGlobalSettings was 'False ', now 'True SwapEffectUpgradeEnable=0;'
+      note - suggested-apps : after going back, this machine differs from how it started: SubscribedContent-310093Enabled was 'False ', now 'True 1'; SubscribedContent-338387Enabled was 'False ', now 'True 1'; SubscribedContent-338388Enabled was 'False ', now 'True 1'; SubscribedContent-338389Enabled was 'False ', now 'True 1'; SubscribedContent-338393Enabled was 'False ', now 'True 1'; SubscribedContent-353694Enabled was 'False ', now 'True 1'; SubscribedContent-353696Enabled was 'False ', now 'True 1'; SubscribedContent-353698Enabled was 'False ', now 'True 1'; Start_IrisRecommendations was 'False ', now 'True 1'; ShowSyncProviderNotifications was 'False ', now 'True 1'; Start_AccountNotifications was 'False ', now 'True 1'
+      note - ad-tracking : after going back, this machine differs from how it started: Enabled was 'False ', now 'True 1'; TailoredExperiencesWithDiagnosticDataEnabled was 'True 2', now 'True 1'
+      note - memory-integrity : after going back, this machine differs from how it started: Enabled was 'False ', now 'True 1'
+      note - usage-data : after going back, this machine differs from how it started: AllowTelemetry was 'True 0', now 'False '; DiagTrack was 'Disabled', now 'Automatic'; Microsoft Compatibility Appraiser Exp was 'off=True', now 'off=False'; Consolidator was 'off=True', now 'off=False'; UsbCeip was 'off=True', now 'off=False'
+      note - windows-update : after going back, this machine differs from how it started: NoAutoUpdate was 'True 0', now 'False '; AUOptions was 'True 4', now 'False '; Schedule Work was 'off=True', now 'off=False'; Scheduled Start was 'off=True', now 'off=False'
+      note - background-store-apps : after going back, this machine differs from how it started: GlobalUserDisabled was 'False ', now 'True 0'
+      note - full-shutdown : after going back, this machine differs from how it started: HiberbootEnabled was 'True 0', now 'True 1'
+      note - Windows Update off. Locked: wuauserv, BITS, UsoSvc, WaaSMedicSvc. Windows did not let these tasks change: Report policies, Schedule Scan Static Task, USO_UxBroker, UUS Failover Task. Windows did not let these tasks change: Refresh Group Policy Cache. Locked with Windows Update Blocker by Sordum.
+PASS  Pester tests  271 passed, 5 skipped
+PASS  Every screen can be pictured  99 pictures
+PART  all checks passed
+--- leftovers
+PowerShell 5.1.26100.34029 on Microsoft Windows NT 10.0.26100.0
+PASS  Every script parses  54 scripts
+PASS  Scripts, XAML and data are plain ASCII  
+PASS  Every tweak is complete  22 tweaks
+PASS  Other data files load  
+PASS  The app builds into one readable ASCII script  
+PASS  Pester tests  6 passed, 0 skipped
+PART  all checks passed
+RESULT  all checks passed
