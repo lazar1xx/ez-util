@@ -1,0 +1,82 @@
+# Runs every check on real Windows machines, then saves the report and the
+# screenshots to a branch, so a cloud session can read them with plain git.
+# Each part gets a fresh machine of its own, so the parts run at the same time.
+name: tests
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: server, part: app }
+          - { os: windows-latest, name: server, part: leftovers }
+          - { os: windows-11-arm, name: win11, part: app }
+          - { os: windows-11-arm, name: win11, part: leftovers }
+          - { os: windows-11-arm, name: win11, part: edge }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run this part in Windows PowerShell 5.1
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\run.ps1 -Out out -Part ${{ matrix.part }}
+      - name: Keep the report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}.${{ matrix.part }}
+          path: out
+          retention-days: 5
+  # The slow repairs and removals. They run when the commit message has [slow] in it.
+  slow:
+    if: contains(github.event.head_commit.message, '[slow]')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: server, part: slow-repairs }
+          - { os: windows-latest, name: server, part: slow-updates }
+          - { os: windows-11-arm, name: win11, part: slow-repairs }
+          - { os: windows-11-arm, name: win11, part: slow-updates }
+          - { os: windows-11-arm, name: win11, part: slow-apps }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run this part in Windows PowerShell 5.1
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\run.ps1 -Out out -Part ${{ matrix.part }}
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}.${{ matrix.part }}
+          path: out
+          retention-days: 5
+  # One report for each machine. A part without a report counts as failed.
+  results:
+    needs: [windows, slow]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: parts
+      - name: Save the reports and screenshots to a branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOW: ${{ contains(github.event.head_commit.message, '[slow]') }}
+        run: tools/ci-save.sh parts

@@ -1,0 +1,45 @@
+{
+  "about": "Installed with WinGet: winget install --id ID -e --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity",
+  "apps": [
+    {
+      "name": "Steam",
+      "winget": "Valve.Steam",
+      "kind": "Game launcher"
+    },
+    {
+      "name": "Epic Games",
+      "winget": "EpicGames.EpicGamesLauncher",
+      "kind": "Game launcher"
+    },
+    {
+      "name": "Battle.net",
+      "winget": "Blizzard.BattleNet",
+      "kind": "Game launcher"
+    },
+    {
+      "name": "EA app",
+      "winget": "ElectronicArts.EADesktop",
+      "kind": "Game launcher"
+    },
+    {
+      "name": "Ubisoft Connect",
+      "winget": "Ubisoft.Connect",
+      "kind": "Game launcher"
+    },
+    {
+      "name": "Discord",
+      "winget": "Discord.Discord",
+      "kind": "Chat"
+    },
+    {
+      "name": "Chrome",
+      "winget": "Google.Chrome",
+      "kind": "Browser"
+    },
+    {
+      "name": "Brave",
+      "winget": "Brave.Brave",
+      "kind": "Browser"
+    }
+  ]
+}

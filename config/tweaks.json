@@ -1,0 +1,1103 @@
+{
+  "about": "One entry per tweak. A preset ticks every tweak that lists it. The Gaming preset also runs the Debloat list. 'default' is what the Windows default switch puts back; 'delete' removes the value.",
+  "groups": [
+    "Performance",
+    "Privacy",
+    "Updates",
+    "Slow PCs",
+    "Unproven"
+  ],
+  "tweaks": [
+    {
+      "id": "game-mode",
+      "name": "Game Mode",
+      "state": "on",
+      "note": "Steadier low FPS, tiny average gain",
+      "group": "Performance",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "https://windowsforum.com/news/windows-11-game-mode-raises-1-lows-not-average-fps.437707/",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AllowAutoGameMode",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\GameBar",
+          "name": "AutoGameModeEnabled",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "gpu-scheduling",
+      "name": "GPU scheduling",
+      "state": "on",
+      "note": "Needed for Nvidia Frame Generation",
+      "group": "Performance",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "Restart",
+      "warning": "",
+      "unproven": false,
+      "restart": true,
+      "windowsDefault": "Windows decides",
+      "proof": "https://www.engadget.com/2300281/hardware-accelerated-gpu-scheduling-not-best-fit-cheap-gpu-reason/",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "kind": "DWord",
+          "apply": 2,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "windowed-games",
+      "name": "Windowed-game boost",
+      "state": "on",
+      "note": "Less delay in DirectX 10 and 11 games",
+      "group": "Performance",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Off",
+      "proof": "https://support.microsoft.com/topic/3f006843-2c7e-4ed0-9a5e-f9389e535952",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registryListItem",
+          "path": "HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+          "name": "DirectXUserGlobalSettings",
+          "kind": "String",
+          "key": "SwapEffectUpgradeEnable",
+          "apply": "1",
+          "default": {
+            "action": "set",
+            "value": "0"
+          },
+          "format": "key=value; pairs. Change only this key and keep every other pair as it is."
+        }
+      ]
+    },
+    {
+      "id": "background-recording",
+      "name": "Background recording",
+      "state": "off",
+      "note": "Recording can cost about 1 FPS",
+      "group": "Performance",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Off",
+      "proof": "https://www.lttlabs.com/articles/2026/08/24/your-screen-recorder-wants-to-steal-your-frames",
+      "methodStatus": "confirmed",
+      "methodSource": "https://www.elevenforum.com/t/enable-or-disable-record-what-happened-for-gaming-captures-in-windows-11.17900/",
+      "buildNote": "HistoricalCaptureEnabled is the switch Record what happened. AppCaptureEnabled would turn off every Game Bar recording, and Game Bar stays alone.",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "HistoricalCaptureEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "suggested-apps",
+      "name": "Suggested apps",
+      "state": "off",
+      "note": "Stops Windows adding apps by itself",
+      "group": "Privacy",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353698Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ad-tracking",
+      "name": "Ad tracking",
+      "state": "off",
+      "note": "More private, no FPS change",
+      "group": "Privacy",
+      "presets": [
+        "Safe",
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "mouse-acceleration",
+      "name": "Mouse acceleration",
+      "state": "off",
+      "note": "Steadier aim, no FPS change",
+      "group": "Performance",
+      "presets": [
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "kind": "String",
+          "apply": "0",
+          "default": {
+            "action": "set",
+            "value": "1"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "kind": "String",
+          "apply": "0",
+          "default": {
+            "action": "set",
+            "value": "6"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "kind": "String",
+          "apply": "0",
+          "default": {
+            "action": "set",
+            "value": "10"
+          }
+        }
+      ],
+      "buildNote": "The registry change alone takes effect at the next sign-in. Also call SystemParametersInfo with SPI_SETMOUSE so it works right away."
+    },
+    {
+      "id": "memory-integrity",
+      "name": "Memory Integrity",
+      "state": "off",
+      "note": "About 2% average in a 2026 test",
+      "group": "Performance",
+      "presets": [],
+      "label": "Warning",
+      "warning": "This can add a little FPS, but it makes it easier for harmful drivers to get in.",
+      "undoWarning": "Old drivers can stop working when this goes back on. Windows Security can check them first, under Device security.",
+      "unproven": false,
+      "restart": true,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+          "name": "Enabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1,
+            "onlyIfThere": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "usage-data",
+      "name": "Usage data",
+      "state": "off",
+      "note": "Windows still sends the required minimum",
+      "group": "Privacy",
+      "presets": [
+        "Gaming"
+      ],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DoNotShowFeedbackNotifications",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "service",
+          "name": "DiagTrack",
+          "apply": "Disabled",
+          "stop": true,
+          "default": {
+            "startup": "Automatic",
+            "start": true
+          }
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "names": [
+            "Microsoft Compatibility Appraiser",
+            "Microsoft Compatibility Appraiser Exp",
+            "ProgramDataUpdater"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "names": [
+            "Consolidator",
+            "UsbCeip"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled"
+        }
+      ],
+      "buildNote": "Skip any task that is not on this PC. DiagTrack is the only service a preset turns off."
+    },
+    {
+      "id": "web-search",
+      "name": "Web results in search",
+      "state": "off",
+      "note": "Search shows only what\u2019s on your PC",
+      "group": "Privacy",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "name": "Recall",
+      "state": "off",
+      "note": "No saved snapshots of your screen",
+      "group": "Privacy",
+      "presets": [],
+      "label": "Windows Pro",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Windows decides",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableClickToDo",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ],
+      "buildNote": "Also turns Click to Do off."
+    },
+    {
+      "id": "delay-feature-updates",
+      "name": "Delay big updates",
+      "state": "",
+      "note": "Holds feature updates for a year",
+      "group": "Updates",
+      "presets": [
+        "Gaming"
+      ],
+      "label": "Windows Pro",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "No delay",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdates",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdatesPeriodInDays",
+          "kind": "DWord",
+          "apply": 365,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ],
+      "buildNote": "Microsoft supports these policies on Pro and above. On Home they do nothing, so the label stays and nothing is detected."
+    },
+    {
+      "id": "delay-security-updates",
+      "name": "Delay security updates",
+      "state": "",
+      "note": "Waits 4 days, in case an update is bad",
+      "group": "Updates",
+      "presets": [],
+      "label": "Windows Pro",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "No delay",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdates",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdatesPeriodInDays",
+          "kind": "DWord",
+          "apply": 4,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "driver-swaps",
+      "name": "Stop driver swaps",
+      "state": "",
+      "note": "Windows won\u2019t replace your drivers",
+      "group": "Updates",
+      "presets": [],
+      "label": "Windows Pro",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Windows may replace drivers",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "windows-update",
+      "name": "Windows Update",
+      "state": "off",
+      "note": "Turns off automatic updates",
+      "group": "Updates",
+      "presets": [],
+      "label": "Warning",
+      "warning": "Your PC will stop getting security fixes, and Microsoft Store downloads can stop working. Turn it back on in Fix-it. Windows Update Blocker, a free tool by Sordum, is downloaded to lock it. Without that lock, other programs can turn it back on.",
+      "unproven": false,
+      "restart": true,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoUpdate",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "AUOptions",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "service",
+          "name": "BITS",
+          "windowsDecides": true,
+          "apply": "Disabled",
+          "stop": true,
+          "default": {
+            "startup": "Manual",
+            "start": false
+          }
+        },
+        {
+          "type": "service",
+          "name": "wuauserv",
+          "apply": "Disabled",
+          "stop": true,
+          "default": {
+            "startup": "Manual",
+            "start": false
+          }
+        },
+        {
+          "type": "service",
+          "name": "UsoSvc",
+          "apply": "Disabled",
+          "stop": true,
+          "default": {
+            "startup": "Automatic",
+            "start": true
+          }
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\InstallService\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled",
+          "normallyOff": [
+            "WakeUpAndContinueUpdates",
+            "WakeUpAndScanForUpdates"
+          ]
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled",
+          "normallyOff": [
+            "Schedule Wake To Work",
+            "Schedule Maintenance Work"
+          ],
+          "windowsDecides": [
+            "Schedule Work"
+          ]
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\UpdateAssistant\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\WaaSMedic\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\WindowsUpdate\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled",
+          "windowsDecides": [
+            "Scheduled Start"
+          ]
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\WindowsUpdate\\",
+          "names": [
+            "*"
+          ],
+          "apply": "Disabled",
+          "default": "Enabled"
+        }
+      ],
+      "buildNote": "The \"Windows default\" switch and the Fix-it button \"Windows Update, Turn on\" run the same code. Turning updates back on also sets WaaSMedicSvc Start to 3 if another tool changed it. Some tasks belong to SYSTEM and may refuse; report them, do not fail the whole job. Tasks listed in normallyOff are off on a normal PC, so the Windows default leaves them off. Windows switches the tasks and the service marked windowsDecides by itself: the Windows default turns them on, and does not call it a problem when Windows turns them off again."
+    },
+    {
+      "id": "startup-delay",
+      "name": "Start programs sooner",
+      "state": "",
+      "note": "They open faster after you sign in",
+      "group": "Slow PCs",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Normal delay",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "Startupdelayinmsec",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        },
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "WaitForIdleState",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "delete"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transparency",
+      "name": "Transparency",
+      "state": "off",
+      "note": "Plainer windows, a little less work",
+      "group": "Slow PCs",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "background-store-apps",
+      "name": "Store apps in background",
+      "state": "off",
+      "note": "Apps stop running when closed",
+      "group": "Slow PCs",
+      "presets": [],
+      "label": "Warning",
+      "warning": "This stops Phone Link and calendar alerts.",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+          "name": "GlobalUserDisabled",
+          "kind": "DWord",
+          "apply": 1,
+          "default": {
+            "action": "set",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-shutdown",
+      "name": "Full shutdown",
+      "state": "",
+      "note": "Slower start, cleaner reset",
+      "group": "Slow PCs",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": false,
+      "restart": false,
+      "windowsDefault": "Fast Startup",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+          "name": "HiberbootEnabled",
+          "kind": "DWord",
+          "apply": 0,
+          "default": {
+            "action": "set",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "usb-power-saving",
+      "name": "USB power saving",
+      "state": "off",
+      "note": "We found no good test showing this helps",
+      "group": "Unproven",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": true,
+      "restart": false,
+      "windowsDefault": "On",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "powercfg",
+          "subgroup": "2a737441-1930-4402-8d77-b2bebba308a3",
+          "setting": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
+          "applyAC": 0,
+          "applyDC": 0,
+          "defaultAC": 1,
+          "defaultDC": 1
+        }
+      ],
+      "buildNote": "Edits one setting inside the current plan with powercfg /setacvalueindex and /setdcvalueindex on SCHEME_CURRENT, then /setactive SCHEME_CURRENT. It never switches the power plan.",
+      "methodSource": "https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/usb-selective-suspend"
+    },
+    {
+      "id": "network-adapter",
+      "name": "Network adapter tweaks",
+      "state": "",
+      "note": "We found no good test showing this helps",
+      "group": "Unproven",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "unproven": true,
+      "restart": false,
+      "windowsDefault": "Adapter defaults",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "netAdapterProperty",
+          "keyword": "*EEE",
+          "apply": 0,
+          "default": "reset"
+        }
+      ],
+      "buildNote": "Turns off Energy-Efficient Ethernet on physical adapters that offer it: Set-NetAdapterAdvancedProperty -RegistryKeyword '*EEE' -RegistryValue 0. Going back uses Reset-NetAdapterAdvancedProperty, which only accepts -DisplayName, so read the display name of the *EEE property first. The connection drops for a moment, so say so in Review.",
+      "methodSource": "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/standardized-inf-keywords-for-power-management"
+    },
+    {
+      "id": "custom-dns",
+      "name": "Custom DNS",
+      "state": "",
+      "note": "We found no good test showing this helps",
+      "group": "Unproven",
+      "presets": [],
+      "label": "",
+      "warning": "",
+      "reviewNote": "Your PC will ask Cloudflare (1.1.1.1) for website addresses instead of your internet provider.",
+      "unproven": true,
+      "restart": false,
+      "windowsDefault": "Automatic",
+      "proof": "",
+      "methodStatus": "confirmed",
+      "actions": [
+        {
+          "type": "dns",
+          "ipv4": [
+            "1.1.1.1",
+            "1.0.0.1"
+          ],
+          "ipv6": [
+            "2606:4700:4700::1111",
+            "2606:4700:4700::1001"
+          ],
+          "default": "reset"
+        }
+      ],
+      "buildNote": "Cloudflare DNS on physical adapters that are up, with Set-DnsClientServerAddress. Going back uses -ResetServerAddresses. Name the provider in Review. A connection with a typed-in address is left alone both ways, because Windows cannot pick a DNS address for it.",
+      "methodSource": "https://developers.cloudflare.com/1.1.1.1/ip-addresses"
+    }
+  ]
+}

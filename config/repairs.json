@@ -1,0 +1,192 @@
+{
+  "repairs": [
+    {
+      "id": "repair-windows",
+      "name": "Repair Windows files",
+      "note": "For crashes and odd errors",
+      "button": "Run",
+      "how": [
+        "DISM /Online /Cleanup-Image /RestoreHealth",
+        "sfc /scannow"
+      ]
+    },
+    {
+      "id": "reset-update",
+      "name": "Reset Windows Update",
+      "note": "For updates that keep failing",
+      "button": "Run",
+      "how": [
+        "Stop BITS, wuauserv and cryptsvc",
+        "Clear %windir%\\SoftwareDistribution\\Download",
+        "Start the services again. If updates were turned off, say so and stop"
+      ]
+    },
+    {
+      "id": "reset-network",
+      "name": "Reset the network",
+      "note": "Custom network settings will be lost",
+      "button": "Run",
+      "how": [
+        "netsh winsock reset",
+        "netsh int ip reset",
+        "ipconfig /flushdns"
+      ],
+      "warning": true,
+      "restart": true
+    },
+    {
+      "id": "repair-installs",
+      "name": "Repair app installs",
+      "note": "For installs that won\u2019t start",
+      "button": "Run",
+      "how": [
+        "Install the Microsoft.WinGet.Client module",
+        "Repair-WinGetPackageManager -AllUsers",
+        "Remove the module and provider again if the app added them, since nothing may be left behind"
+      ]
+    },
+    {
+      "id": "fix-flicker",
+      "name": "Fix screen flicker",
+      "note": "Turns off multiplane overlay",
+      "button": "Run",
+      "how": [
+        "Set HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm OverlayTestMode = 5 (DWord). Default: delete",
+        "If flicker stays, also HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers DisableOverlays = 1 (DWord). Default: delete"
+      ],
+      "restart": true
+    },
+    {
+      "id": "virus-scan",
+      "name": "Virus scan",
+      "note": "Quick scan with Microsoft Defender",
+      "button": "Run",
+      "how": [
+        "Start-MpScan -ScanType QuickScan"
+      ]
+    }
+  ],
+  "putBack": [
+    {
+      "id": "restore-points",
+      "name": "Restore points",
+      "note": "Roll the whole PC back",
+      "button": "Open",
+      "how": [
+        "Open rstrui.exe"
+      ]
+    },
+    {
+      "id": "update-on",
+      "name": "Windows Update",
+      "note": "Turns updates back on",
+      "button": "Turn on",
+      "how": [
+        "Run the Windows default of the windows-update tweak"
+      ]
+    },
+    {
+      "id": "edge-back",
+      "name": "Microsoft Edge",
+      "note": "Installs it again",
+      "button": "Install",
+      "how": [
+        "winget Microsoft.Edge"
+      ]
+    },
+    {
+      "id": "onedrive-back",
+      "name": "OneDrive",
+      "note": "Installs it again",
+      "button": "Install",
+      "how": [
+        "winget Microsoft.OneDrive"
+      ]
+    },
+    {
+      "id": "copilot-back",
+      "name": "Copilot",
+      "note": "Installs it again",
+      "button": "Install",
+      "how": [
+        "Microsoft Store through winget, source msstore"
+      ]
+    },
+    {
+      "id": "flicker-undo",
+      "name": "Screen flicker fix",
+      "note": "Takes the fix off again",
+      "button": "Undo",
+      "how": [
+        "Delete HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm OverlayTestMode, which is the Windows default"
+      ],
+      "restart": true
+    }
+  ],
+  "cleanup": {
+    "quick": [
+      {
+        "id": "temp-files",
+        "name": "Temp files",
+        "note": "Leftovers from apps and Windows",
+        "button": "",
+        "how": [
+          "Clear %TEMP% and %windir%\\Temp, skipping files in use"
+        ],
+        "ticked": true
+      },
+      {
+        "id": "recycle-bin",
+        "name": "Recycle Bin",
+        "note": "Deletes what\u2019s in it for good",
+        "button": "",
+        "how": [
+          "Clear-RecycleBin -Force"
+        ],
+        "ticked": false
+      }
+    ],
+    "deep": [
+      {
+        "id": "old-updates",
+        "name": "Old Windows update files",
+        "note": "Copies Windows no longer needs",
+        "button": "",
+        "how": [
+          "DISM /Online /Cleanup-Image /StartComponentCleanup. Never add /ResetBase"
+        ],
+        "ticked": false
+      },
+      {
+        "id": "system-files",
+        "name": "Leftover system files",
+        "note": "Old error reports and crash files",
+        "button": "",
+        "how": [
+          "Clear the Windows Error Reporting folders, *.dmp in Minidump and LiveKernelReports, MEMORY.DMP, and Delete-DeliveryOptimizationCache. No Disk Cleanup: it can stay open until the mouse moves"
+        ],
+        "ticked": false
+      }
+    ],
+    "open": [
+      {
+        "id": "startup",
+        "name": "Startup programs",
+        "note": "Choose what opens when Windows starts",
+        "button": "Open in Windows",
+        "how": [
+          "ms-settings:startupapps"
+        ]
+      },
+      {
+        "id": "installed",
+        "name": "Programs you don\u2019t use",
+        "note": "You pick what goes. Nothing is removed for you",
+        "button": "Open in Windows",
+        "how": [
+          "ms-settings:appsfeatures"
+        ]
+      }
+    ]
+  }
+}

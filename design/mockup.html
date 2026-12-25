@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1040">
+<title>EZ Util design mockup</title>
+<!-- The approved design. Opens in any browser.
+     Screens:  ?screen=Start | Optimize | Debloat | Cleanup | Fix-it | Apps | Myths | Guides | Review | Working | Finished | No restore point
+     Options:  &theme=dark|light  &mode=Safe|Gaming|Custom  &way=Windows default  &group=Performance|Privacy|Updates|Slow PCs|Unproven
+               &ticked=Game Mode|Memory Integrity  &percent=62  &issue=yes -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.eu[data-theme=dark]{--bg:#0D0F12;--panel:#14171C;--raise:#1A1E24;--line:#23282F;--line2:#2F3640;--tx:#F2F4F1;--sub:#A7B0BA;--acc:#C9F24B;--onacc:#12160A;--accsub:#33400F;--cta:#C9F24B;--ctafg:#12160A;--ctah:#DDFB7E;--ck:#C9F24B;--tick:#12160A;--ckline:#6B7682;--navon:#1F242B;--ic:#C9F24B;--warn:#FFB86B;--warnbg:#2A2219;--hov:#1F242B}
+.eu[data-theme=light]{--bg:#E4E8DF;--panel:#FCFDFA;--raise:#F0F3EB;--line:#DFE4D8;--line2:#C6CDBD;--tx:#171B12;--sub:#515A49;--acc:#C9F24B;--onacc:#12160A;--accsub:#33400F;--cta:#1B2111;--ctafg:#D6F76B;--ctah:#303B1D;--ck:#1B2111;--tick:#D6F76B;--ckline:#78816F;--navon:#FCFDFA;--ic:#4A6500;--warn:#8A4000;--warnbg:#FBEBD8;--hov:#E7EBE0}
+.eu a{color:var(--ic)}.eu a:hover{color:var(--tx)}
+.eu button{font-family:inherit;cursor:pointer}.eu button:disabled{cursor:default}
+.eu button:focus-visible,.eu a:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.eu-b{transition:background-color .16s,color .16s,border-color .16s,opacity .16s}
+.eu-b:active{transform:scale(.985)}
+.eu-q:hover{background:var(--hov)!important}
+.eu-go:hover{background:var(--ctah)!important}
+.eu-slide{transition:transform .22s cubic-bezier(.3,.7,.2,1)}
+.eu-bar{transition:width .12s linear}
+.eu-in{animation:eu-in .2s ease-out}
+.eu-scroll{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+@keyframes eu-in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion: reduce){.eu-b,.eu-slide,.eu-bar{transition:none}.eu-in{animation:none}.eu-b:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="src">
+<div class="eu" data-theme="{{ theme }}" style="width: 1040px; height: 700px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); font-family: Inter, 'Segoe UI Variable', 'Segoe UI', sans-serif; font-size: 15px; line-height: 20px; overflow: hidden">
+  <div style="height: 48px; flex: none; display: flex; align-items: center; justify-content: space-between; padding-left: 24px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="18" height="4" rx="2" fill="var(--ic)"></rect><rect x="2" y="9" width="11" height="4" rx="2" fill="var(--ic)"></rect><rect x="2" y="15" width="18" height="4" rx="2" fill="var(--ic)"></rect></svg>
+      <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px">EZ Util</span>
+    </div>
+    <div style="display: flex">
+      <button class="eu-b eu-q" aria-label="Minimize" style="width: 48px; height: 48px; border: 0; background: transparent; color: var(--sub)"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="currentColor" stroke-width="1.4"></path></svg></button>
+      <button class="eu-b eu-q" aria-label="Maximize" style="width: 48px; height: 48px; border: 0; background: transparent; color: var(--sub)"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4" fill="none"></rect></svg></button>
+      <button class="eu-b eu-q" aria-label="Close" style="width: 48px; height: 48px; border: 0; background: transparent; color: var(--sub)"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.4"></path></svg></button>
+    </div>
+  </div>
+  <div style="flex: 1; min-height: 0; display: flex">
+    <nav aria-label="Sections" style="position: relative; width: 196px; flex: none; box-sizing: border-box; padding: 4px 12px 0; opacity: {{ navOpacity }}">
+      <div class="eu-slide" aria-hidden="true" style="position: absolute; left: 12px; top: 4px; width: 172px; height: 46px; border-radius: 10px; background: var(--navon); transform: {{ navMove }}"></div>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="8">
+          <button class="eu-b" onClick="{{ tab.open }}" disabled="{{ busy }}" aria-current="{{ tab.current }}" style="height: 46px; margin-top: {{ tab.gap }}; display: flex; align-items: center; gap: 12px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: 15px; font-weight: 500; color: {{ tab.fg }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ tab.ic }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tab.d }}"></path></svg>
+            <span>{{ tab.name }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </nav>
+    <main style="flex: 1; min-width: 0; margin: 0 12px 12px 0; background: var(--panel); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden">
+
+      <sc-if value="{{ is.md }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px 28px">
+        <sc-if value="{{ is.start }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Check your hardware first</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">A setup mistake here can cost more FPS than most Windows tweaks give back.</p>
+        </div></sc-if>
+        <sc-if value="{{ is.myths }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Myths</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Popular tweaks this app skips, and the reason for each one.</p>
+        </div></sc-if>
+        <sc-if value="{{ is.guides }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Guides</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Things worth doing by hand, in plain steps.</p>
+        </div></sc-if>
+        <div style="flex: 1; min-height: 0; display: flex; gap: 16px">
+          <div class="eu-scroll" style="width: 292px; flex: none; display: flex; flex-direction: column; gap: 2px; overflow: auto">
+            <sc-for list="{{ md.rows }}" as="r" hint-placeholder-count="8">
+              <button class="eu-b eu-q" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="flex: none; min-height: 46px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 10px; background: {{ r.bg }}; color: {{ r.fg }}; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 500">
+                <span>{{ r.name }}</span><span style="flex: none; font-size: 13px; font-weight: 400; color: var(--sub)">{{ r.side }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <section class="eu-scroll" aria-live="polite" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 24px 26px; border-radius: 14px; background: var(--raise); display: flex; flex-direction: column; gap: 16px; overflow: auto">
+            <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 21px; line-height: 26px">{{ md.name }}</h2>
+            <sc-if value="{{ md.big }}" hint-placeholder-val="{{ true }}"><div style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 46px; line-height: 46px; letter-spacing: -0.03em; color: var(--ic)">{{ md.big }}</div></sc-if>
+            <p style="margin: 0; line-height: 22px; color: var(--sub)">{{ md.cap }}</p>
+            <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{ md.steps }}" as="s" hint-placeholder-count="4">
+                <li style="display: flex; gap: 12px; line-height: 22px"><span style="flex: none; width: 16px; font-weight: 600; color: var(--sub)">{{ s.n }}</span><span>{{ s.t }}</span></li>
+              </sc-for>
+            </ol>
+            <sc-if value="{{ md.note }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 21px; color: var(--sub)">{{ md.note }}</p></sc-if>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <sc-for list="{{ md.buttons }}" as="b" hint-placeholder-count="1">
+                <button class="eu-b eu-q" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">{{ b.t }}</button>
+              </sc-for>
+              <sc-if value="{{ md.link }}" hint-placeholder-val="{{ false }}"><a href="{{ md.link }}" target="_blank" rel="noopener" style="min-height: 44px; display: flex; align-items: center; font-weight: 500">{{ md.linkText }}</a></sc-if>
+            </div>
+          </section>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.optimize }}" hint-placeholder-val="{{ true }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px 0">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Optimize</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Pick how far you want to go. You see every change before it happens.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+            <button class="eu-b" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="min-height: 78px; box-sizing: border-box; padding: 13px 18px; border-radius: 12px; border: 1px solid {{ m.line }}; background: {{ m.bg }}; color: {{ m.fg }}; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px">
+              <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; line-height: 25px">{{ m.name }}</span>
+              <span style="font-size: 14px; line-height: 19px; color: {{ m.sub }}">{{ m.desc }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ is.custom }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div style="display: flex; gap: 4px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+              <button class="eu-b eu-q" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="height: 44px; padding: 0 13px; border: 0; border-radius: 10px; background: {{ g.bg }}; color: {{ g.fg }}; font-size: 14px; font-weight: 500">{{ g.name }}</button>
+            </sc-for>
+          </div>
+          <div style="flex: none; display: flex; padding: 3px; border-radius: 12px; background: var(--raise)">
+            <sc-for list="{{ ways }}" as="w" hint-placeholder-count="2">
+              <button class="eu-b" onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ w.bg }}; color: {{ w.fg }}; font-size: 14px; font-weight: 500">{{ w.name }}</button>
+            </sc-for>
+          </div>
+        </div>
+        </sc-if>
+        <div class="eu-scroll" style="flex: 1; min-height: 0; overflow: auto">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px">
+            <sc-for list="{{ items }}" as="it" hint-placeholder-count="9">
+              <button class="eu-b" onClick="{{ it.flip }}" aria-pressed="{{ it.on }}" style="width: 100%; min-height: 62px; display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--tx); text-align: left">
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="18" height="18" rx="6" fill="{{ it.box }}" stroke="{{ it.boxLine }}" stroke-width="1.5"></rect><path d="M6 10.2l2.7 2.7L14 7.6" fill="none" stroke="{{ it.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span style="display: block; min-width: 0; flex: 1">
+                  <span style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
+                    <span style="font-size: 15px; line-height: 20px; font-weight: 500">{{ it.name }}</span>
+                    <sc-if value="{{ it.tag }}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 13px; line-height: 18px; color: {{ it.tagFg }}">{{ it.tag }}</span></sc-if>
+                  </span>
+                  <span style="display: block; font-size: 14px; line-height: 20px; color: {{ it.noteFg }}">{{ it.note }}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.debloat }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 24px 28px 0">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Debloat</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Common junk is already ticked. Untick anything you want to keep.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{ bigApps }}" as="b" hint-placeholder-count="3">
+            <button class="eu-b eu-q" onClick="{{ b.flip }}" aria-pressed="{{ b.on }}" style="min-height: 112px; box-sizing: border-box; padding: 15px 16px; border: 1px solid var(--line2); border-radius: 12px; background: var(--raise); color: var(--tx); text-align: left; display: flex; flex-direction: column; gap: 6px">
+              <span style="align-self: stretch; display: flex; align-items: center; justify-content: space-between"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; line-height: 22px">{{ b.name }}</span>
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="6" fill="{{ b.box }}" stroke="{{ b.boxLine }}" stroke-width="1.5"></rect><path d="M6 10.2l2.7 2.7L14 7.6" fill="none" stroke="{{ b.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              <span style="font-size: 14px; line-height: 19px; color: var(--sub)">{{ b.note }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 4px">
+          <sc-for list="{{ debTabs }}" as="g" hint-placeholder-count="2">
+            <button class="eu-b eu-q" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: {{ g.bg }}; color: {{ g.fg }}; font-size: 14px; font-weight: 500">{{ g.name }}</button>
+          </sc-for>
+        </div>
+        <div class="eu-scroll" style="flex: 1; min-height: 0; overflow: auto">
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px">
+            <sc-for list="{{ debItems }}" as="it" hint-placeholder-count="15">
+              <button class="eu-b" onClick="{{ it.flip }}" aria-pressed="{{ it.on }}" style="width: 100%; min-height: 45px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--tx); text-align: left; font-size: 15px">
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="18" height="18" rx="6" fill="{{ it.box }}" stroke="{{ it.boxLine }}" stroke-width="1.5"></rect><path d="M6 10.2l2.7 2.7L14 7.6" fill="none" stroke="{{ it.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span>{{ it.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.cleanup }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px 28px 0">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Cleanup</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Frees up space. Your Downloads and personal files are never touched.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <sc-for list="{{ cleanCards }}" as="c" hint-placeholder-count="2">
+            <section style="box-sizing: border-box; padding: 20px 20px 10px; border-radius: 14px; background: var(--raise); display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; line-height: 25px">{{ c.name }}</h2>
+                <span style="font-size: 14px; line-height: 20px; color: var(--sub)">{{ c.desc }}</span>
+              </div>
+              <div>
+                <sc-for list="{{ c.items }}" as="it" hint-placeholder-count="2">
+                  <button class="eu-b" onClick="{{ it.flip }}" aria-pressed="{{ it.on }}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; border-top: 1px solid var(--line2); background: transparent; color: var(--tx); text-align: left">
+                    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" style="flex: none"><rect x="1" y="1" width="18" height="18" rx="6" fill="{{ it.box }}" stroke="{{ it.boxLine }}" stroke-width="1.5"></rect><path d="M6 10.2l2.7 2.7L14 7.6" fill="none" stroke="{{ it.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    <span style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 500">{{ it.name }}</span><span style="font-size: 14px; line-height: 20px; color: var(--sub)">{{ it.note }}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </div>
+        <div>
+          <div style="min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line)">
+            <span style="display: flex; flex-direction: column"><span style="font-weight: 500">Startup programs</span><span style="font-size: 14px; color: var(--sub)">Choose what opens when Windows starts</span></span>
+            <button class="eu-b eu-q" style="height: 44px; padding: 0 18px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Open in Windows</button>
+          </div>
+          <div style="min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line)">
+            <span style="display: flex; flex-direction: column"><span style="font-weight: 500">Programs you don’t use</span><span style="font-size: 14px; color: var(--sub)">You pick what goes. Nothing is removed for you</span></span>
+            <button class="eu-b eu-q" style="height: 44px; padding: 0 18px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Open in Windows</button>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.fix }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Fix-it</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Something not working? Each button does one repair.</p>
+        </div>
+        <div class="eu-scroll" style="flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-content: start">
+          <sc-for list="{{ fixCols }}" as="c" hint-placeholder-count="2">
+            <section>
+              <h2 style="margin: 0 0 12px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 20px; line-height: 25px">{{ c.name }}</h2>
+              <sc-for list="{{ c.items }}" as="f" hint-placeholder-count="6">
+                <div style="min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line)">
+                  <span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{ f.name }}</span><span style="font-size: 14px; line-height: 19px; color: {{ f.fg }}">{{ f.note }}</span></span>
+                  <button class="eu-b eu-q" onClick="{{ f.run }}" aria-label="{{ f.label }}" style="flex: none; min-width: 84px; height: 44px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">{{ f.verb }}</button>
+                </div>
+              </sc-for>
+            </section>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.apps }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px 0">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Apps</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Tick what you want and install it all in one go.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8">
+            <button class="eu-b eu-q" onClick="{{ a.flip }}" aria-pressed="{{ a.on }}" style="min-height: 164px; box-sizing: border-box; padding: 16px; border: 1px solid {{ a.line }}; border-radius: 14px; background: var(--raise); color: var(--tx); text-align: left; display: flex; flex-direction: column; justify-content: space-between">
+              <span style="align-self: stretch; display: flex; align-items: flex-start; justify-content: space-between">
+                <span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 13px; background: var(--line2); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px">{{ a.mark }}</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="6" fill="{{ a.box }}" stroke="{{ a.boxLine }}" stroke-width="1.5"></rect><path d="M6 10.2l2.7 2.7L14 7.6" fill="none" stroke="{{ a.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </span>
+              <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 21px; font-weight: 600">{{ a.name }}</span><span style="font-size: 14px; line-height: 19px; color: var(--sub)">{{ a.kind }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.review }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px 28px 0">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Review your changes</h1>
+          <p style="margin: 0; line-height: 22px; color: var(--sub)">Nothing has changed yet. This is everything that will happen.</p>
+        </div>
+        <div class="eu-scroll" style="flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 20px; padding-bottom: 18px">
+          <sc-if value="{{ rev.hasWarn }}" hint-placeholder-val="{{ true }}">
+          <section aria-label="Read these first" style="flex: none; padding: 16px 18px; border-radius: 12px; background: var(--warnbg); display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{ rev.warns }}" as="w" hint-placeholder-count="1">
+              <div style="display: flex; align-items: flex-start; gap: 12px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3.500L2.500 20h19L12 3.500zM12 10v4.500M12 17.500v.01"></path></svg>
+                <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 600; color: var(--warn)">{{ w.name }}</span><span style="font-size: 14px; line-height: 20px">{{ w.text }}</span></span>
+                <sc-if value="{{ w.edge }}" hint-placeholder-val="{{ false }}">
+                <span style="flex: none; display: flex; padding: 3px; border-radius: 12px; background: var(--panel)">
+                  <sc-for list="{{ browsers }}" as="b" hint-placeholder-count="2"><button class="eu-b" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: {{ b.bg }}; color: {{ b.fg }}; font-size: 14px; font-weight: 500">{{ b.name }}</button></sc-for>
+                </span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </section>
+          </sc-if>
+          <sc-for list="{{ rev.lists }}" as="l" hint-placeholder-count="2">
+            <section style="flex: none; display: flex; flex-direction: column; gap: 10px">
+              <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 18px; line-height: 23px">{{ l.name }}</h2>
+              <ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 20px">
+                <sc-for list="{{ l.items }}" as="i" hint-placeholder-count="8">
+                  <li style="display: flex; align-items: center; gap: 10px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="flex: none"><path d="{{ l.icon }}" fill="none" stroke="var(--ic)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{ i.t }}</span></li>
+                </sc-for>
+              </ul>
+            </section>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.work }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 24px 88px">
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">{{ work.now }}</h1>
+              <p style="margin: 0; line-height: 22px; color: var(--sub)">Keep this window open until it’s done.</p>
+            </div>
+            <span style="flex: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 46px; line-height: 50px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ic)">{{ work.pct }}</span>
+          </div>
+          <div role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ work.num }}" style="height: 12px; border-radius: 6px; background: var(--line2); overflow: hidden"><div class="eu-bar" style="height: 12px; border-radius: 6px; background: var(--ic); width: {{ work.pct }}"></div></div>
+        </div>
+        <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ work.steps }}" as="s" hint-placeholder-count="4">
+            <li style="display: flex; align-items: center; gap: 12px; color: {{ s.fg }}; font-weight: {{ s.weight }}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" fill="{{ s.fill }}" stroke="{{ s.line }}" stroke-width="1.500"></circle><path d="M6.300 10.200l2.500 2.500 4.900-5" fill="none" stroke="{{ s.tick }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{ s.t }}</span></li>
+          </sc-for>
+        </ul>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.done }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 24px 88px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 36px; line-height: 42px; letter-spacing: -0.015em">{{ fin.title }}</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 23px; color: var(--sub)">{{ fin.sub }}</p>
+        </div>
+        <ul style="margin: 0; padding: 0; list-style: none">
+          <sc-for list="{{ fin.rows }}" as="r" hint-placeholder-count="3">
+            <li style="min-height: 58px; box-sizing: border-box; padding: 12px 0; display: flex; align-items: flex-start; gap: 14px; border-top: 1px solid var(--line)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ r.fg }}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ r.d }}"></path></svg><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; line-height: 22px; font-weight: 600">{{ r.t }}</span><span style="font-size: 14px; line-height: 20px; color: var(--sub)">{{ r.s }}</span></span></li>
+          </sc-for>
+        </ul>
+        <div style="display: flex; gap: 10px">
+          <button class="eu-b eu-go" onClick="{{ fin.go }}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 10px; background: var(--cta); color: var(--ctafg); font-size: 15px; font-weight: 600">{{ fin.main }}</button>
+          <sc-if value="{{ fin.later }}" hint-placeholder-val="{{ true }}"><button class="eu-b eu-q" onClick="{{ fin.go }}" style="height: 48px; padding: 0 22px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Later</button></sc-if>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ is.norestore }}" hint-placeholder-val="{{ false }}">
+      <div class="eu-in" style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding: 24px 88px">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500L2.500 20h19L12 3.500zM12 10v4.500M12 17.500v.01"></path></svg>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em">Windows couldn’t make a restore point</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 24px; color: var(--sub)">If you continue, you can’t roll everything back. Nothing has changed so far.</p>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <button class="eu-b eu-go" onClick="{{ retry }}" style="height: 48px; padding: 0 28px; border: 0; border-radius: 10px; background: var(--cta); color: var(--ctafg); font-size: 15px; font-weight: 600">Try again</button>
+          <button class="eu-b eu-q" onClick="{{ stop }}" style="height: 48px; padding: 0 22px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Stop here</button>
+          <button class="eu-b eu-q" onClick="{{ retry }}" style="height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: transparent; color: var(--warn); font-size: 15px; font-weight: 500">Continue anyway</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ foot.show }}" hint-placeholder-val="{{ true }}">
+      <div style="flex: none; min-height: 75px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 28px; border-top: 1px solid var(--line)">
+        <span style="display: flex; flex-direction: column"><span style="font-weight: 600">{{ foot.head }}</span><span style="font-size: 14px; line-height: 20px; color: var(--sub)">{{ foot.text }}</span></span>
+        <span style="flex: none; display: flex; gap: 10px">
+          <sc-if value="{{ foot.back }}" hint-placeholder-val="{{ false }}"><button class="eu-b eu-q" onClick="{{ foot.back }}" style="height: 46px; padding: 0 22px; border: 1px solid var(--line2); border-radius: 10px; background: transparent; color: var(--tx); font-size: 15px; font-weight: 500">Back</button></sc-if>
+          <button class="eu-b eu-go" onClick="{{ foot.go }}" disabled="{{ foot.off }}" style="height: 46px; padding: 0 26px; border: 0; border-radius: 10px; background: var(--cta); color: var(--ctafg); font-size: 15px; font-weight: 600; opacity: {{ foot.op }}">{{ foot.label }}</button>
+        </span>
+      </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</template>
+<script>
+// Small stand-in for the design tool's runtime, so this mockup opens in any browser.
+// It is NOT part of EZ Util. Do not port this script; port the design.
+class DCLogic { constructor(p) { this.props = p || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); this.paint(); } }
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: null, view: null, mode: null, group: null, way: null, custom: {}, flipped: {}, deb: {}, debTab: 'Common junk', clean: { 'Temp files': true }, apps: null, md: {}, browser: 'Chrome', job: null, pct: 0 };
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  start(job) {
+    clearInterval(this.timer);
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ job, view: 'work', pct: 0 });
+    this.timer = setInterval(() => {
+      const pct = Math.min(100, this.state.pct + (calm ? 25 : 1));
+      if (pct >= 100) { clearInterval(this.timer); this.setState({ pct: 100, view: 'done' }); } else this.setState({ pct });
+    }, calm ? 1200 : 55);
+  }
+  renderVals() {
+    const S = this.state, P = this.props, set = (o) => () => this.setState(o);
+    const flows = { Review: 'review', Working: 'work', Finished: 'done', 'No restore point': 'norestore' };
+    const screen = P.screen ?? 'Start';
+    const tab = S.tab ?? (flows[screen] ? 'Optimize' : screen);
+    const view = S.view ?? (S.tab ? 'tab' : flows[screen] ?? 'tab');
+    const mode = S.mode ?? P.mode ?? 'Gaming', way = S.way ?? P.way ?? 'Apply', group = S.group ?? P.group ?? 'Performance';
+    const box = (on) => ({ on, box: on ? 'var(--ck)' : 'transparent', boxLine: on ? 'var(--ck)' : 'var(--ckline)', tick: on ? 'var(--tick)' : 'transparent' });
+    const chip = (on) => ({ on, bg: on ? 'var(--hov)' : 'transparent', fg: on ? 'var(--tx)' : 'var(--sub)' });
+    const seg = (on) => ({ on, bg: on ? 'var(--acc)' : 'transparent', fg: on ? 'var(--onacc)' : 'var(--sub)' });
+
+    const ICONS = {
+      Start: 'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8', Optimize: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
+      Debloat: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6',
+      Cleanup: 'M14 3l-3 9M7 12h9l3 9H4l3-9zM9 21l1-4M14 21v-4',
+      'Fix-it': 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
+      Apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6',
+      Myths: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-2.900 3-2.900 3M12 17h.01',
+      Guides: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'
+    };
+    const names = Object.keys(ICONS), ti = Math.max(0, names.indexOf(tab)), busy = view === 'work';
+    const tabs = names.map((name) => ({ name, d: ICONS[name], gap: name === 'Myths' ? '20px' : '0px', current: name === tab ? 'page' : undefined, fg: name === tab ? 'var(--tx)' : 'var(--sub)', ic: name === tab ? 'var(--ic)' : 'var(--sub)', open: set({ tab: name, view: 'tab' }) }));
+
+    // [name, state, what it does, group, tag, Windows default, preset, warning]
+    const T = [
+      ['Game Mode', 'on', 'Steadier low FPS, tiny average gain', 'Performance', '', 'On', 1],
+      ['GPU scheduling', 'on', 'Needed for Nvidia Frame Generation', 'Performance', 'Restart', 'Windows decides', 1],
+      ['Windowed-game boost', 'on', 'Less delay in DirectX 10 and 11 games', 'Performance', '', 'Off', 1],
+      ['Background recording', 'off', 'Recording can cost about 1 FPS', 'Performance', '', 'On', 1],
+      ['Suggested apps', 'off', 'Stops Windows adding apps by itself', 'Privacy', '', 'On', 1],
+      ['Ad tracking', 'off', 'More private, no FPS change', 'Privacy', '', 'On', 1],
+      ['Mouse acceleration', 'off', 'Steadier aim, no FPS change', 'Performance', '', 'On', 2],
+      ['Memory Integrity', 'off', 'About 2% average in a 2026 test', 'Performance', 'Warning', 'On', 3, 'This can add a little FPS, but it makes it easier for harmful drivers to get in.'],
+      ['Usage data', 'off', 'Windows still sends the required minimum', 'Privacy', '', 'On', 2],
+      ['Web results in search', 'off', 'Search shows only what’s on your PC', 'Privacy', '', 'On', 3],
+      ['Recall', 'off', 'No saved snapshots of your screen', 'Privacy', 'Windows Pro', 'Windows decides', 3],
+      ['Delay big updates', '', 'Holds feature updates for a year', 'Updates', 'Windows Pro', 'No delay', 2],
+      ['Delay security updates', '', 'Waits 4 days, in case an update is bad', 'Updates', 'Windows Pro', 'No delay', 3],
+      ['Stop driver swaps', '', 'Windows won’t replace your drivers', 'Updates', 'Windows Pro', 'Windows may replace drivers', 3],
+      ['Windows Update', 'off', 'Stays off until you turn it back on', 'Updates', 'Warning', 'On', 3, 'Your PC will stop getting security fixes, and Microsoft Store downloads will stop working. This stays off until you turn it back on.'],
+      ['Start programs sooner', '', 'They open faster after you sign in', 'Slow PCs', '', 'Normal delay', 3],
+      ['Transparency', 'off', 'Plainer windows, a little less work', 'Slow PCs', '', 'On', 3],
+      ['Store apps in background', 'off', 'Apps stop running when closed', 'Slow PCs', 'Warning', 'On', 3, 'This stops Phone Link and calendar alerts.'],
+      ['Full shutdown', '', 'Slower start, cleaner reset', 'Slow PCs', '', 'Fast Startup', 3],
+      ['USB power saving', 'off', 'We found no good test showing this helps', 'Unproven', '', 'On', 3, 'u'],
+      ['Network adapter tweaks', '', 'We found no good test showing this helps', 'Unproven', '', 'Adapter defaults', 3, 'u'],
+      ['Custom DNS', '', 'We found no good test showing this helps', 'Unproven', '', 'Automatic', 3, 'u']
+    ];
+    const isCustom = mode === 'Custom', back = isCustom && way !== 'Apply', lvl = mode === 'Safe' ? 1 : 2;
+    const ticked = P.ticked ? String(P.ticked).split('|') : [];
+    const isOn = (t) => isCustom ? (S.custom[t[0]] ?? ticked.includes(t[0])) : !S.flipped[t[0]];
+    const debloatRow = ['Debloat Windows', '', 'Removes Edge, OneDrive, Copilot and more', '', '', '', 2];
+    const shown = isCustom ? T.filter((t) => t[3] === group) : T.filter((t) => t[6] <= lvl).concat(lvl === 2 ? [debloatRow] : []);
+    const items = shown.map((t) => {
+      const on = isOn(t), warn = t[7] && t[7] !== 'u' && on && isCustom && !back;
+      return { ...box(on), name: back ? t[0] : (t[0] + ' ' + t[1]).trim(), note: back ? 'Goes back to: ' + t[5] : warn ? t[7] : t[2], noteFg: warn ? 'var(--warn)' : 'var(--sub)', tag: back ? '' : t[4], tagFg: t[4] === 'Warning' ? 'var(--warn)' : 'var(--sub)',
+        flip: isCustom ? set({ custom: { ...S.custom, [t[0]]: !on } }) : set({ flipped: { ...S.flipped, [t[0]]: on } }) };
+    });
+    const pool = isCustom ? T : shown, chosen = pool.filter(isOn), chosenT = chosen.filter((t) => t !== debloatRow);
+    const modes = [['Safe', 'Low-risk settings only'], ['Gaming', 'Safe, debloat and gaming'], ['Custom', 'Choose every tweak yourself']].map(([name, desc]) => { const on = name === mode; return { name, desc, on, pick: set({ mode: name }), bg: on ? 'var(--acc)' : 'var(--raise)', fg: on ? 'var(--onacc)' : 'var(--tx)', sub: on ? 'var(--accsub)' : 'var(--sub)', line: on ? 'var(--acc)' : 'var(--line2)' }; });
+    const groups = ['Performance', 'Privacy', 'Updates', 'Slow PCs', 'Unproven'].map((name) => ({ name, ...chip(name === group), pick: set({ group: name }) }));
+    const ways = ['Apply', 'Windows default'].map((name) => ({ name, ...seg(name === way), pick: set({ way: name, custom: {} }) }));
+
+    const BIG = [['Edge', 'Chrome or Brave goes in first, so you always have a browser.'], ['OneDrive', 'Your files are copied back to their normal folders first.'], ['Copilot', 'Removes the app. Nothing else depends on it.']];
+    const JUNK = ['Clipchamp', 'News, Weather and Bing', 'Microsoft 365 ads', 'Solitaire', 'Widgets', 'Teams (personal)', 'To Do and Journal', 'Power Automate', 'Feedback Hub', 'Tips and Dev Home', 'Family', 'Quick Assist', 'Maps, Movies and Skype', 'Promoted games', 'LinkedIn'];
+    const KEEP = ['Outlook', 'Phone Link', 'Sticky Notes', 'Alarms', 'Sound Recorder', 'Camera', 'Photos', 'Paint', 'Snipping Tool', 'Media Player', 'Calculator', 'Notepad', 'Xbox app', 'Spotify', 'WhatsApp', 'Netflix', 'PC maker apps'];
+    const all = BIG.map((b) => b[0]).concat(JUNK, KEEP), debOn = (n) => S.deb[n] ?? !KEEP.includes(n);
+    const dItem = (name) => ({ name, ...box(debOn(name)), flip: set({ deb: { ...S.deb, [name]: !debOn(name) } }) });
+    const bigApps = BIG.map(([n, note]) => ({ ...dItem(n), note }));
+    const debTabs = ['Common junk', 'Useful to some people'].map((name) => ({ name, ...chip(name === S.debTab), pick: set({ debTab: name }) }));
+    const debItems = (S.debTab === 'Common junk' ? JUNK : KEEP).map(dItem), debPicked = all.filter(debOn);
+
+    const cl = (name, note) => ({ name, note, ...box(!!S.clean[name]), flip: set({ clean: { ...S.clean, [name]: !S.clean[name] } }) });
+    const cleanCards = [
+      { name: 'Quick clean', desc: 'Safe to run any time', items: [cl('Temp files', 'Leftovers from apps and Windows'), cl('Recycle Bin', 'Deletes what’s in it for good')] },
+      { name: 'Deep clean', desc: 'For slow or full PCs. This can take a while', items: [cl('Old Windows update files', 'Copies Windows no longer needs'), cl('Leftover system files', 'The same files Disk Cleanup removes')] }
+    ];
+    const cleanPicked = Object.keys(S.clean).filter((k) => S.clean[k]);
+
+    const fx = (name, note, verb, warn) => ({ name, note, verb, label: verb + ': ' + name, fg: warn ? 'var(--warn)' : 'var(--sub)', run: () => verb === 'Open' ? null : this.start({ kind: 'fix', name, steps: [name] }) });
+    const fixCols = [
+      { name: 'Repairs', items: [fx('Repair Windows files', 'For crashes and odd errors', 'Run'), fx('Reset Windows Update', 'For updates that keep failing', 'Run'), fx('Reset the network', 'Custom network settings will be lost', 'Run', true), fx('Repair app installs', 'For installs that won’t start', 'Run'), fx('Fix screen flicker', 'Turns off multiplane overlay', 'Run'), fx('Virus scan', 'Quick scan with Microsoft Defender', 'Run')] },
+      { name: 'Put things back', items: [fx('Restore points', 'Roll the whole PC back', 'Open'), fx('Windows Update', 'Turns updates back on', 'Turn on'), fx('Microsoft Edge', 'Installs it again', 'Install'), fx('OneDrive', 'Installs it again', 'Install'), fx('Copilot', 'Installs it again', 'Install')] }
+    ];
+
+    const APPS = [['Steam', 'S', 'Game launcher'], ['Epic Games', 'E', 'Game launcher'], ['Battle.net', 'B', 'Game launcher'], ['EA app', 'EA', 'Game launcher'], ['Ubisoft Connect', 'U', 'Game launcher'], ['Discord', 'D', 'Chat'], ['Chrome', 'C', 'Browser'], ['Brave', 'Br', 'Browser']];
+    const picked = S.apps ?? ticked.filter((x) => APPS.some((a) => a[0] === x));
+    const apps = APPS.map(([name, mark, kind]) => { const on = picked.includes(name); return { name, mark, kind, ...box(on), line: on ? 'var(--ic)' : 'var(--line2)', flip: set({ apps: on ? picked.filter((x) => x !== name) : picked.concat(name) }) }; });
+
+    // [name, side text, big number, caption, steps, note, buttons, link]
+    const MD = {
+      Start: [
+        ['Two RAM sticks', 'Up to 12%', '12%', 'lower average FPS with one stick instead of two, across 13 games at 1080p.', ['Press Ctrl + Shift + Esc to open Task Manager.', 'Click Performance, then Memory.', 'Find “Slots used”. It should say 2 or more.', 'If it says 1, add a second matching stick.'], '', ['Open Task Manager'], 'https://www.techspot.com/article/3066-single-stick-vs-dual-channel-ram'],
+        ['RAM speed', '2 to 12%', '2–12%', 'more average FPS at 1080p. The gain depends on your processor.', ['In Task Manager, click Performance, then Memory.', 'Compare “Speed” with the number on your RAM’s box.', 'If it’s lower, restart and press Del or F2 to open the BIOS.', 'Turn on XMP or EXPO, then save and restart.'], 'If the PC crashes afterward, pick a lower speed.', ['Open Task Manager'], 'https://www.techspot.com/review/2866-ddr5-ram-stock-vs-xmp-expo/'],
+        ['Resizable BAR', '2 to 4%', '2–4%', 'more average FPS in supported games. A few games lose FPS.', ['Look for “Resizable BAR” in your graphics card’s app.', 'If it’s off, restart and open the BIOS.', 'Turn on Above 4G Decoding and Resizable BAR.', 'Save and restart.'], 'It matters most on Intel Arc. One card kept only about 77% of its speed without it.', [], 'https://techpowerup.com/review/nvidia-pci-express-resizable-bar-performance-test/27.html'],
+        ['Monitor refresh rate', '', '', 'This doesn’t raise FPS. It lets you see the frames you already have.', ['Open Settings, then System, then Display.', 'Click Advanced display.', 'Pick the highest refresh rate in the list.'], '', ['Open display settings'], ''],
+        ['Games on an SSD', '', '4 minutes', 'and more to load one game from a hard drive.', ['In Task Manager, click Performance.', 'Each drive says SSD or HDD under its name.', 'Move your games to the SSD from inside your launcher.'], '', ['Open Task Manager'], 'https://www.techspot.com/article/3023-ssd-gaming-comparison-load-times'],
+        ['Free space', '', '', 'Low disk space is one of the main reasons Microsoft gives for a slow PC.', ['Open Settings, then System, then Storage.', 'If the drive is nearly full, uninstall games you don’t play.', 'Then use the Cleanup tab.'], '', ['Open storage settings'], ''],
+        ['BIOS updates', '', '', 'A must for 13th and 14th gen Intel. Updates lower the risk of crashes and permanent damage.', ['Press Windows + R, type msinfo32 and press Enter.', 'Note your “BIOS Version/Date” and board model.', 'Find that board on its maker’s website and compare.', 'Follow the maker’s steps. Don’t turn the PC off partway.'], '', ['Open System Information'], ''],
+        ['Ethernet cable', '', '6–13 ms', 'typical delay that Wi-Fi added in router tests. A cable adds almost none.', ['Run a cable from your PC to the router.', 'Check that Windows shows a wired connection.'], 'This helps ping, not FPS.', [], 'https://www.rtings.com/router/learn/research/wireless-latency']
+      ],
+      Myths: [
+        ['Max performance driver mode', '', '33–42 W', 'more power used at idle, with no steady FPS gain.', [], 'EZ Util leaves this driver setting alone.', [], 'https://www.thefpsreview.com/2019/12/04/nvidia-geforce-driver-power-mode-settings-compared/11/'],
+        ['Ultimate power plan', '', '', 'It barely differed from High Performance, and we found no solid test showing that either beats Balanced.', [], 'EZ Util never changes your power plan. Some AMD chips need Balanced.', [], 'https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/'],
+        ['Timer resolution tools', '', '', 'On Windows 11, a background timer tool may not affect your game at all.', [], 'EZ Util leaves the timer alone.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/'],
+        ['Forced HPET', '', '', 'Forcing this timer caused large FPS drops on Intel chips in 2018 tests.', [], 'EZ Util never forces it.', [], 'https://at-web1.www.anandtech.com/show/12678/a-timely-discovery-examining-amd-2nd-gen-ryzen-results/5'],
+        ['SystemResponsiveness', '', '', 'Setting it to 0 does nothing. Windows changes it back to 20.', [], 'EZ Util leaves it out.', [], 'https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service'],
+        ['Nagle and throttling edits', '', '', 'One informal test saw lower ping in one game and no clear change in the others.', [], 'EZ Util leaves them out.', [], 'https://www.makeuseof.com/i-tested-the-windows-network-tweaks-gamers-swear-by-and-only-one-lowered-my-ping/'],
+        ['Turning off SysMain', '', '', 'It changed little on a PC with 16 GB of RAM. With 4 GB, an app opened slower.', [], 'EZ Util leaves this service on.', [], 'https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/'],
+        ['Secure Boot and TPM off', '', '', 'Battlefield 6 needs both turned on.', [], 'EZ Util never touches them.', [], 'https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6'],
+        ['RAM cleaners', '', '', 'They help only when free memory runs out and causes stutter.', [], 'EZ Util doesn’t include one.', [], 'https://www.ghacks.net/2018/10/29/remove-stutter-in-windows-10-games-with-intelligent-standby-list-cleaner/']
+      ],
+      Guides: [
+        ['Undervolt your GPU', '', '47–75 W', 'saved on one RTX 4090, at about the same FPS.', ['Install MSI Afterburner and open its voltage curve.', 'Note the speed your card normally holds in a game.', 'Hold that speed at a slightly lower voltage, then apply.', 'Play a demanding game. If it crashes, go back up a step.'], 'Every card is different, so there are no ready-made numbers here.', [], 'https://hwbusters.com/news/rtx-4090-undervolt-claws-back-47w-under-dlss-5-and-the-frame-rate-never-moves/'],
+        ['G-Sync and FreeSync', '', '', 'Smooths out tearing. Cap your FPS at least 3 below your refresh rate.', ['Turn on G-Sync or FreeSync in your monitor’s own menu.', 'Turn it on in your graphics card’s app too.', 'Set an FPS cap: 141 for 144 Hz, 162 for 165 Hz or 237 for 240 Hz.'], '', [], 'https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/'],
+        ['Launchers and overlays', '', '3–7%', 'of your FPS can go to Steam or Radeon game recording.', ['In Steam, open Settings, then Game Recording, and turn it off.', 'In the AMD or Nvidia app, turn off instant replay.', 'Turn off Nvidia game filters. They cost 2 to 10%.', 'Stop launchers from opening when Windows starts.'], '', ['Open startup apps'], 'https://www.lttlabs.com/articles/2026/08/24/your-screen-recorder-wants-to-steal-your-frames'],
+        ['Official drivers', '', '', 'Get drivers only from the company that made the part.', ['Pick your graphics card’s maker below.', 'Download the driver for your exact model.', 'Install it, then restart.'], 'For everything else, use your motherboard maker’s support page.', ['Nvidia', 'AMD', 'Intel'], '']
+      ]
+    };
+    const list = MD[tab] ?? MD.Start, mi = S.md[tab] ?? 0, cur = list[mi];
+    const md = { rows: list.map((r, i) => ({ name: r[0], side: r[1], on: i === mi, bg: i === mi ? 'var(--hov)' : 'transparent', fg: i === mi ? 'var(--tx)' : 'var(--sub)', pick: set({ md: { ...S.md, [tab]: i } }) })), name: cur[0], big: cur[2], cap: cur[3], steps: cur[4].map((t, i) => ({ n: String(i + 1), t })), note: cur[5], buttons: cur[6].map((t) => ({ t })), link: cur[7], linkText: tab === 'Guides' ? 'Where this comes from' : cur[7].includes('microsoft.com') || cur[7].includes('ea.com') ? 'See the source' : 'See the test' };
+
+    // Review
+    const fromDebloat = tab === 'Debloat', undo = back && !fromDebloat, withDeb = fromDebloat || chosen.includes(debloatRow);
+    const setN = fromDebloat ? [] : chosenT, appN = withDeb ? debPicked : [];
+    const warns = [];
+    if (!undo) setN.forEach((t) => { if (t[7] && t[7] !== 'u') warns.push({ name: (t[0] + ' ' + t[1]).trim(), text: t[7] }); });
+    if (!back && setN.some((t) => t[7] === 'u')) warns.push({ name: 'Unproven tweaks', text: 'We found no good test showing these help.' });
+    if (appN.includes('Edge')) warns.unshift({ name: 'Edge will be removed', text: 'Import your bookmarks and passwords into Chrome or Brave first. If you have neither, we install the one you pick.', edge: true });
+    if (appN.includes('Sticky Notes')) warns.push({ name: 'Sticky Notes will be removed', text: 'Copy any notes you want to keep first.' });
+    const lists = [];
+    if (setN.length) lists.push({ name: undo ? 'Settings going back to normal' : 'Settings to change', icon: 'M2.5 7.5l3 3 6-7', items: setN.map((t) => ({ t: undo ? t[0] : t[0] + ' ' + t[1] })) });
+    if (appN.length) lists.push({ name: 'Apps to remove', icon: 'M3 7h8', items: appN.map((t) => ({ t })) });
+    const rev = { warns, hasWarn: warns.length > 0, lists };
+    const browsers = ['Chrome', 'Brave'].map((name) => ({ name, ...seg(name === S.browser), pick: set({ browser: name }) }));
+    const total = setN.length + appN.length, plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const applyJob = { kind: 'apply', set: setN.length, app: appN.length, back: undo, restart: setN.some((t) => ['GPU scheduling', 'Memory Integrity', 'Windows Update'].includes(t[0])) || appN.length > 0, steps: ['Making a restore point'].concat(setN.length ? ['Changing settings'] : [], appN.length ? ['Removing apps'] : [], ['Checking everything worked']) };
+
+    // Progress and finish
+    const job = S.job ?? applyJob, num = S.job ? S.pct : Number(P.percent ?? 62), at = Math.min(job.steps.length - 1, Math.floor(num / 100 * job.steps.length));
+    const work = { num, pct: num + '%', now: job.steps[at], steps: job.steps.map((t, i) => ({ t, fg: i <= at ? 'var(--tx)' : 'var(--sub)', weight: i === at ? 600 : 400, fill: i < at ? 'var(--ck)' : 'transparent', line: i <= at ? 'var(--ck)' : 'var(--ckline)', tick: i < at ? 'var(--tick)' : 'transparent' })) };
+    const OK = 'M5 12.5l4.500 4.500L19 7', BAD = 'M12 3.5L2.5 20h19L12 3.5zM12 10v4.5M12 17.5v.01';
+    const ok = (t, s) => ({ t, s, d: OK, fg: 'var(--ic)' }), rows = [], issue = !!P.issue && !S.job;
+    if (job.kind === 'apply') {
+      rows.push(ok('Restore point made', 'Open it from Fix-it if you ever want to roll back.'));
+      if (job.set) rows.push(ok(plural(job.set, 'setting') + (job.back ? ' back to normal' : ' changed'), 'To undo one, use “Windows default” in Custom.'));
+      if (job.app) rows.push(ok(plural(job.app - (issue ? 1 : 0), 'app') + ' cleared', 'Any you didn’t have were skipped.'));
+      if (issue) rows.push({ t: 'OneDrive was left alone', s: 'Some files are only online. Download them, then try again. Nothing was lost.', d: BAD, fg: 'var(--warn)' });
+    } else if (job.kind === 'clean') rows.push(ok('Cleaned up', job.steps.length + ' of ' + job.steps.length + ' finished. Files in use were skipped.'));
+    else if (job.kind === 'install') rows.push(ok(plural(job.steps.length, 'app') + ' installed', job.names));
+    else rows.push(ok(job.name, 'This finished without errors.'));
+    const goHome = () => this.setState({ tab, view: 'tab', job: null, custom: {}, apps: [] });
+    const fin = { title: issue ? 'Almost everything worked' : 'All done', sub: job.kind === 'apply' && job.restart ? 'Restart your PC to finish.' : 'You can close the app or keep going.', rows, main: job.kind === 'apply' && job.restart ? 'Restart now' : 'Done', later: job.kind === 'apply' && job.restart, go: goHome };
+
+    const F = (head, text, label, go, off, backFn) => ({ show: true, head, text, label, go, off: !!off, op: off ? 0.4 : 1, back: backFn });
+    const review = set({ tab, view: 'review' });
+    let foot = { show: false };
+    if (view === 'review') foot = F('A restore point comes first', 'If Windows can’t make one, we stop and ask.', undo ? 'Put back ' + total : 'Apply ' + plural(total, 'change'), () => this.start(applyJob), !total, set({ tab, view: 'tab' }));
+    else if (view === 'tab') {
+      if (tab === 'Start') foot = F('Nothing here changes your PC', 'EZ Util never scans it either.', 'Next: Optimize', set({ tab: 'Optimize', view: 'tab' }));
+      if (tab === 'Optimize') foot = F(plural(chosen.length, back ? 'setting' : 'tweak') + ' picked', 'Windows makes a restore point first.', 'Review changes', review, !chosen.length);
+      if (tab === 'Debloat') foot = F(plural(debPicked.length, 'app') + ' picked', 'Any you don’t have are skipped.', 'Review removals', review, !debPicked.length);
+      if (tab === 'Cleanup') foot = F(cleanPicked.length + ' picked', 'Files in use are skipped.', 'Clean now', () => this.start({ kind: 'clean', steps: cleanPicked.map((c) => 'Clearing ' + c.charAt(0).toLowerCase() + c.slice(1)) }), !cleanPicked.length);
+      if (tab === 'Apps') foot = F(plural(picked.length, 'app') + ' picked', 'Downloaded with Windows’ own app installer.', 'Install selected', () => this.start({ kind: 'install', names: picked.join(', '), steps: picked.map((a) => 'Installing ' + a) }), !picked.length);
+    }
+    const inTab = (n) => view === 'tab' && tab === n;
+    const is = { md: view === 'tab' && !!MD[tab], start: tab === 'Start', myths: tab === 'Myths', guides: tab === 'Guides', optimize: inTab('Optimize'), custom: isCustom, debloat: inTab('Debloat'), cleanup: inTab('Cleanup'), fix: inTab('Fix-it'), apps: inTab('Apps'), review: view === 'review', work: view === 'work', done: view === 'done', norestore: view === 'norestore' };
+    return { theme: P.theme ?? 'dark', busy, navOpacity: busy ? 0.45 : 1, navMove: 'translateY(' + (ti * 50 + (ti > 5 ? 20 : 0)) + 'px)', tabs, is, md, modes, groups, ways, items, bigApps, debTabs, debItems, cleanCards, fixCols, apps, rev, browsers, work, fin, foot, retry: () => this.start(applyJob), stop: set({ tab, view: 'tab' }) };
+  }
+}
+(function () {
+  const q = Object.fromEntries(new URLSearchParams(location.search)), app = new Component(q), root = document.getElementById('app');
+  const get = (ctx, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), ctx);
+  const one = /^\{\{\s*([\w.$]+)\s*\}\}$/, many = /\{\{\s*([\w.$]+)\s*\}\}/g;
+  const val = (t, ctx) => { const m = t.match(one); return m ? get(ctx, m[1]) : t.replace(many, (_, p) => get(ctx, p) ?? ''); };
+  let ids = 0; const idOf = new WeakMap();
+  function make(node, ctx, key, out) {
+    if (!idOf.has(node)) idOf.set(node, ++ids);
+    if (node.nodeType === 3) { if (node.data.trim()) { const t = document.createTextNode(node.data.replace(many, (_, p) => get(ctx, p) ?? '')); t.k = idOf.get(node) + key; out.push(t); } return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-if') { if (val(node.getAttribute('value'), ctx)) node.childNodes.forEach((c) => make(c, ctx, key, out)); return; }
+    if (tag === 'sc-for') { (val(node.getAttribute('list'), ctx) || []).forEach((it, i) => { const c2 = Object.assign({}, ctx, { [node.getAttribute('as')]: it, $index: i }); node.childNodes.forEach((c) => make(c, c2, key + '.' + i, out)); }); return; }
+    const el = document.createElementNS(node.namespaceURI, tag === node.localName ? node.nodeName.toLowerCase() === tag ? tag : node.nodeName : tag); el.k = idOf.get(node) + key;
+    for (const a of node.attributes) {
+      const v = val(a.value, ctx);
+      if (a.name === 'onclick') { el.onclick = typeof v === 'function' ? v : null; continue; }
+      if (a.name === 'disabled') { if (v) el.setAttribute('disabled', ''); continue; }
+      if (v === undefined || v === null || (v === false && !a.name.startsWith('aria-'))) continue;
+      el.setAttribute(a.name, String(v));
+    }
+    const kids = []; node.childNodes.forEach((c) => make(c, ctx, key, kids)); kids.forEach((c) => el.appendChild(c)); out.push(el);
+  }
+  function morph(a, b) {
+    if (a.nodeType === 3) { if (a.data !== b.data) a.data = b.data; return; }
+    for (const x of [...a.attributes]) if (!b.hasAttribute(x.name)) a.removeAttribute(x.name);
+    for (const x of b.attributes) if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+    a.onclick = b.onclick; kidsOf(a, [...b.childNodes]);
+  }
+  function kidsOf(a, next) {
+    const old = new Map([...a.childNodes].map((c) => [c.k, c]));
+    next.forEach((n, i) => { const o = old.get(n.k); let use = n; if (o) { old.delete(n.k); morph(o, n); use = o; } if (a.childNodes[i] !== use) a.insertBefore(use, a.childNodes[i] || null); });
+    old.forEach((o) => o.remove());
+  }
+  app.paint = () => { const out = []; document.getElementById('src').content.childNodes.forEach((n) => make(n, app.renderVals(), '', out)); kidsOf(root, out); };
+  app.paint();
+})();
+</script>
+</body>
+</html>
