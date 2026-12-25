@@ -113,6 +113,9 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
             if ($a.type -like 'registry*') { $own[($a.path -replace '^HKCU:', 'HKEY_CURRENT_USER' -replace '^HKLM:', 'HKEY_LOCAL_MACHINE') + ' | ' + $a.name] = 1 }
         }
         $own['HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore | SystemRestorePointCreationFrequency'] = 1
+        # Windows installs and updates its own Store apps at any moment, and lists each one here. This app only
+        # changes the mouse in this test, and never writes to this list.
+        $store = '\\Software\\RegisteredApplications(\\PackagedApps)?( = $| \| [^=]+ = "Software\\\\Classes\\\\Local Settings\\\\.+\\\\Repository\\\\Packages\\\\Microsoft\.)'
         $found = @($script:newValues | Where-Object {
                 $place = $_ -replace '^(new|changed|gone): ' -replace ' = .*$'
                 $own.ContainsKey($place) -or $_ -match 'ez.?util' -or
@@ -120,7 +123,7 @@ Describe 'Nothing left behind' -Skip:(-not $canChange) {
                 # Policies, and any key that is not Microsoft's. Firefox is on the test machine, and its own
                 # scheduled task can write its key at any moment.
                 $place -match '^HKEY_LOCAL_MACHINE\\SOFTWARE\\(Policies\\|[^\\]+$)' -or
-                $place -match '^HKEY_CURRENT_USER\\(?!Software\\(Classes|Microsoft|Mozilla)(\\| |$))'
+                ($place -match '^HKEY_CURRENT_USER\\(?!Software\\(Classes|Microsoft|Mozilla)(\\| |$))' -and $_ -notmatch $store)
             })
         $picked = '\\Control Panel\\Mouse \| Mouse(Speed|Threshold[12]) = "0"$'
         @($found | Where-Object { $_ -match $picked }).Count | Should -Be 3
