@@ -35,18 +35,11 @@
                 <StackPanel x:Name="Tabs" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="36,0,0,0"/>
                 <ContentControl x:Name="Side" Grid.Row="1" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
 
-                <Grid Grid.Row="1" Grid.RowSpan="2" Grid.Column="1">
-                    <Grid.ColumnDefinitions>
-                        <!-- On a wide screen the page stops growing and stays at the left, near the choices. -->
-                        <ColumnDefinition Width="10000*" MaxWidth="1000"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <ContentControl x:Name="Page" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-                        <ContentControl.RenderTransform>
-                            <TranslateTransform/>
-                        </ContentControl.RenderTransform>
-                    </ContentControl>
-                </Grid>
+                <ContentControl x:Name="Page" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
 
                 <ContentControl x:Name="SideEnd" Grid.Row="2" Margin="28,16,28,28" Focusable="False" IsTabStop="False" HorizontalContentAlignment="Stretch"/>
                 <StackPanel x:Name="Foot" Grid.Row="2" Margin="28,16,28,28">

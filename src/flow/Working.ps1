@@ -71,7 +71,7 @@ function New-EuWorkPage {
     $all = New-EuStack -Children @($pct, $now, $bar)
     $all.VerticalAlignment = 'Center'
     $all.Margin = '36,0,36,48'
-    $all
+    New-EuLimit $all
 }
 
 function Update-EuWork {

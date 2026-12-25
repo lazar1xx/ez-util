@@ -11,7 +11,7 @@ function New-EuFixPage {
         if ($f.warning) { $color = 'warn' }
         $b = New-EuButton -Text $f.button -Style EuSecond -Do fix -Arg $f.id -Name ($f.button + ': ' + $f.name) -Height 36
         $b.MinWidth = 84
-        New-EuPlainRow (New-EuRowWords $f.name (New-EuText $f.note -Size 14 -Line 20 -Color $color) $b)
+        New-EuPlainRow (New-EuRowWords $f.name (New-EuText $f.note -Size 14 -Line 20 -Color $color) $b -NameWidth 236)
     }
     New-EuPage -Children @(New-EuList $rows)
 }

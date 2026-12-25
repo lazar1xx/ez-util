@@ -263,12 +263,13 @@ function New-EuSwitch([object[]]$Options, [string]$Now, [string]$Do) {
     New-EuBorder -Child $sides -Brush line2 -Thickness '1' -Radius 9 -Padding '3'
 }
 
-# The name of a row, its note on the same line, and something small at the end.
+# The name of a row, its note on the same line, and something small at the end. In a row without a
+# box the name is 36 wider, so all notes start at the same place.
 function New-EuRowWords {
-    param($Name, $Note, $Tail = $null, [string]$NameColor = '')
+    param($Name, $Note, $Tail = $null, [string]$NameColor = '', [double]$NameWidth = 200)
     if ($Name -is [string]) { $Name = New-EuText $Name -Line 20 -Weight SemiBold -Color $NameColor }
     if ($Note -is [string]) { $Note = New-EuText $Note -Size 14 -Line 20 -Color sub }
-    $g = New-EuGrid -Columns '200', '16', '*', 'Auto'
+    $g = New-EuGrid -Columns $NameWidth, '16', '*', 'Auto'
     Add-EuCell $g $Name 0
     Add-EuCell $g $Note 2
     if ($Tail) {
@@ -326,6 +327,15 @@ function New-EuSection([string]$Title, [string]$Note, $Body) {
     New-EuStack -Gap 10 -Children @($top, $Body)
 }
 
+# On a wide screen a page stops growing and stays at the left, near the choices.
+function New-EuLimit($Content) {
+    $g = New-EuGrid -Columns '*', '*'
+    $g.ColumnDefinitions[0].Width = New-Object Windows.GridLength 10000, ([Windows.GridUnitType]::Star)
+    $g.ColumnDefinitions[0].MaxWidth = 1000
+    Add-EuCell $g $Content 0
+    $g
+}
+
 # The right side of the window: parts under each other, scrolling when they do not fit.
 function New-EuPage {
     param([object[]]$Children, [double]$Gap = 26)
@@ -336,5 +346,5 @@ function New-EuPage {
     if ($ui.Narrow) { $edge = 24 }
     $all.Margin = "$edge,26,$edge,24"
     if ($ui.Short) { $all.Margin = "$edge,10,$edge,14" }
-    New-EuScroll $all
+    New-EuScroll (New-EuLimit $all)
 }
