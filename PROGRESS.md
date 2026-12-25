@@ -1,6 +1,6 @@
 # Progress
 
-Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 02:31 UTC
+Active session: cse_01PAdN9b6Zxr3hvHfrnHR4kS, 2026-12-25 02:47 UTC
 
 Update this file in the same commit as the work. Status is one of: to do, working, done, parked, not possible here.
 
@@ -53,7 +53,7 @@ Next task: none. The new look is built. The owner has the next steps in `docs/MO
 | 9.1 | The new look and logo on every screen | done | All checks passed on both machines. All 89 pictures were made, from a small laptop up to 4K, and looked at next to the drawing. Not tested: the logo on a real taskbar |
 | 9.2 | Design and safety review of phase 9 | done | No "Stop". Three "Fix soon" and some smaller points, all fixed and tested on both machines: "Continue anyway" and "Done" no longer stand where "Clean now" was |
 | 9.3 | New README pictures, documents and a pull request for v0.1.1-preview | done | Pictures from `win11`. The start line in the README works once the owner publishes `v0.1.1-preview` |
-| 9.4 | Old Windows update files: ask for a restart instead of showing a DISM number | working | Found by the owner on a laptop. Waiting for the Windows machines |
+| 9.4 | Old Windows update files: ask for a restart instead of showing a DISM number | done | Found by the owner on a laptop. All checks passed on both machines, with the real cleanup and the real repair. The message itself is tested with the same number faked, not with a real waiting update. Not in a release yet |
 
 ## Parked
 
