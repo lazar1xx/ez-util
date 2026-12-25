@@ -89,3 +89,4 @@ Read the section for your part before you write code. These come from reading Wi
 - Windows guards some values with a driver of its own (UCPD): the news on the taskbar (`EnableFeeds`, `AllowNewsAndInterests`) and the default apps. Writing them fails, also for an administrator. `server22` does not have it, so a pass there proves nothing for these. The app never goes around it.
 - `server22` starts with Windows Update turned off.
 - `Start-Process -Wait` also waits for every program that the started one leaves running. In tests use `WaitForExit` with a limit.
+- On `server22` a link in `C:\ProgramData` leads back to itself. Never list a whole drive or folder there with a command that follows links.

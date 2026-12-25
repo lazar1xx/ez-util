@@ -11,7 +11,18 @@ BeforeAll {
     function Get-FileList {
         $all = New-Object System.Collections.Generic.HashSet[string]([StringComparer]::OrdinalIgnoreCase)
         foreach ($root in $env:USERPROFILE, "$env:SystemRoot\Temp", $env:ProgramData, $env:PUBLIC) {
-            foreach ($line in @(& "$env:SystemRoot\System32\cmd.exe" /d /c "dir /s /b /a `"$root`" 2>nul")) { [void]$all.Add($line) }
+            # A link is listed, but not followed: on Windows Server 2022 one in ProgramData leads back to ProgramData.
+            $todo = New-Object System.Collections.Generic.Stack[string]
+            $todo.Push($root)
+            while ($todo.Count) {
+                try {
+                    foreach ($item in (New-Object IO.DirectoryInfo $todo.Pop()).EnumerateFileSystemInfos()) {
+                        [void]$all.Add($item.FullName)
+                        if (($item.Attributes -band [IO.FileAttributes]::Directory) -and -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { $todo.Push($item.FullName) }
+                    }
+                }
+                catch { Write-Verbose $_.Exception.Message }
+            }
             Write-Mark "$root listed, $($all.Count) so far"
         }
         foreach ($item in @(Get-ChildItem -LiteralPath "$env:SystemDrive\" -Force)) { [void]$all.Add($item.FullName) }
