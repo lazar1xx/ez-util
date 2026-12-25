@@ -1,0 +1,26 @@
+FILES
+
+REGISTRY
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseSpeed = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold1 = "0"
+changed: HKEY_CURRENT_USER\Control Panel\Mouse | MouseThreshold2 = "0"
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Notifications\Data | 418A073AA3BC1C75 = hex:92,0e,00,00,00,00,00,00,04,00,04,00,01,00,ed,01,02,00,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{22026B38-35EA-4CF9-BD2E-DDAD7EAABEAB} | DynamicInfo = hex:03,00,00,00,fb,d6,0d,3c,7a,88,dd,01,cf,cb,49,1b,28,94,dd,01,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{BF66B872-58B4-47A8-B4DA-6E98228C1E70} | DynamicInfo = hex:03,00,00,00,7b,f7,1f,3c,7a,88,dd,01,28,60,3a,1b,28,94,dd,01,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{C0FE5C75-36CC-4FA3-AEBB-94F569CABD40} | DynamicInfo = hex:03,00,00,00,60,ec,c2,3c,7a,88,dd,01,7a,19,40,1b,28,94,dd,01,\
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SPP | LastIndex = dword:00000002
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore | RPSessionInterval = dword:00000001
+changed: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\VFUProvider | StartTime = hex(b):5c,83,4e,0b,28,94,dd,01
+gone: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\2\ApplicationViewManagement\W32:00000000000A00AA
+gone: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\2\ApplicationViewManagement\W32:00000000000A00AA | VirtualDesktop
+new: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\2\ApplicationViewManagement\W32:00000000000901D0 | VirtualDesktop = hex:10,00,00,00,30,30,44,56,d6,93,61,d0,35,c7,b7,47,bf,ac,76,\
+new: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\SessionInfo\2\ApplicationViewManagement\W32:00000000000901D0 = 
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SPP\Clients | {09F7EDC5-294E-4180-AF6A-FB0E6A0E9513} = hex(7):5c,00,5c,00,3f,00,5c,00,56,00,\
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore | LastIndex = dword:00000002
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\Volatile | NestingLevel = dword:00000000
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\Volatile | StartNesting = hex(b):00,00,00,00,00,00,00,00
+new: HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\Volatile = 
+
+NEW TEMP FILES
+
+ERROR REPORTS
